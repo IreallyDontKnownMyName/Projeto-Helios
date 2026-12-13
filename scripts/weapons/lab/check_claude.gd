@@ -21,6 +21,7 @@ func _ready() -> void:
 	_check_weapon_offers()
 	await _check_weapons()
 	await _check_screens()
+	await _check_run_rewards()
 	print("\n%d verificações, %d falhas" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -202,4 +203,65 @@ func _check_screens() -> void:
 	reward2._select(0)
 	_expect(player.get_weapon().level == 2, "melhorar arma sobe o nível")
 	print("Debrief após recompensas: ", " | ".join(RunLoadout.describe(player)))
+	player.queue_free()
+
+
+func _close_open_screen(rewards: RunRewards, index: int) -> StringName:
+	await get_tree().create_timer(0.6).timeout
+	var screen = rewards._open_screen
+	if screen == null:
+		return &""
+	var chosen: StringName = screen._ids[index]
+	screen._select(index)
+	await get_tree().process_frame
+	return chosen
+
+
+func _check_run_rewards() -> void:
+	var player := _new_player()
+	var rewards := RunRewards.new()
+	add_child(rewards)
+	rewards.setup(player)
+	rewards.reset_run()
+	var finished: Array[StringName] = []
+	rewards.choice_finished.connect(func(kind: StringName, _choice: StringName) -> void: finished.append(kind))
+
+	rewards.report_progress(1, 0.2)
+	_expect(not rewards.is_busy(), "sem escolha antes do primeiro limite")
+	rewards.report_progress(1, 1.0)
+	_expect(rewards.is_busy() and get_tree().paused, "progresso abre escolha e pausa")
+	_expect(rewards._queue.size() == 1, "segunda escolha do estágio fica na fila")
+	rewards.boss_defeated(1)
+	_expect(rewards._queue.size() == 2, "recompensa de arma entra na fila depois")
+	await _close_open_screen(rewards, 0)
+	_expect(rewards._open_screen != null and get_tree().paused, "próxima tela abre em seguida, ainda pausado")
+	await _close_open_screen(rewards, 2)
+	await _close_open_screen(rewards, 1)
+	_expect(finished == [RunRewards.POWERUP, RunRewards.POWERUP, RunRewards.WEAPON], "ordem: 2 powerups e depois a arma")
+	_expect(not rewards.is_busy() and not get_tree().paused, "fila vazia despausa")
+	_expect(RunLoadout.powerups.size() == 2, "estágio 1 aplicou 2 powerups")
+	rewards.report_progress(1, 1.0)
+	rewards.boss_defeated(1)
+	_expect(not rewards.is_busy(), "estágio 1 não repete escolhas")
+	_expect(rewards.remaining_powerups(1) == 0 and rewards.remaining_powerups(2) == 2, "contagem de escolhas restantes")
+	rewards.report_progress(3, 1.0)
+	rewards.boss_defeated(3)
+	_expect(not rewards.is_busy(), "estágio 3 não oferece escolhas")
+
+	rewards.report_progress(2, 0.5)
+	_expect(rewards.is_busy(), "estágio 2 abre escolha")
+	rewards.reset_run()
+	_expect(not rewards.is_busy() and not get_tree().paused, "reiniciar fecha telas e despausa")
+	_expect(RunLoadout.powerups.is_empty(), "reiniciar limpa o registro")
+	await get_tree().process_frame
+	rewards.report_progress(2, 0.5)
+	_expect(rewards.is_busy(), "após reiniciar, escolhas voltam a aparecer")
+	var waited := [false]
+	var waiter := func() -> void:
+		await rewards.wait_until_free()
+		waited[0] = true
+	waiter.call()
+	await _close_open_screen(rewards, 0)
+	_expect(waited[0], "wait_until_free retorna quando a fila esvazia")
+	rewards.queue_free()
 	player.queue_free()

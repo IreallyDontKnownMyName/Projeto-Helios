@@ -51,7 +51,7 @@ func open(player: Node) -> void:
 			"icon": info["icon"],
 			"color": info["color"],
 		})
-	_show_choices("Recompensa", "Melhore sua arma ou troque por uma nova. Suas melhorias continuam valendo.", entries)
+	_show_choices("Recompensa", "Melhore sua arma ou troque por uma nova. Suas melhorias continuam valendo.", entries, loadout_footer(player))
 
 
 func _on_selected(choice: StringName) -> void:

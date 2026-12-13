@@ -23,6 +23,7 @@ var _title: Label
 var _subtitle: Label
 var _row: HBoxContainer
 var _hint: Label
+var _footer: Label
 
 
 func _init() -> void:
@@ -36,8 +37,11 @@ func is_open() -> bool:
 
 
 ## entries: Array de Dictionary com id, title, subtitle, body, icon, color.
-func _show_choices(title: String, subtitle: String, entries: Array[Dictionary]) -> void:
+## footer: texto opcional abaixo dos cartões (ex.: configuração atual de Elias).
+func _show_choices(title: String, subtitle: String, entries: Array[Dictionary], footer := "") -> void:
 	_build()
+	_footer.text = footer
+	_footer.visible = footer != ""
 	for card in _cards:
 		card.queue_free()
 	_cards.clear()
@@ -142,6 +146,14 @@ func _build() -> void:
 	_hint = _make_label(18, Color(1, 1, 1, 0.55))
 	_hint.text = "Clique em um cartão ou pressione 1, 2 ou 3"
 	column.add_child(_hint)
+
+	_footer = _make_label(16, Color(0.7, 0.85, 1.0, 0.8))
+	column.add_child(_footer)
+
+
+## Resumo de uma linha da configuração atual, para o rodapé.
+static func loadout_footer(player: Node) -> String:
+	return "Configuração atual — " + "  ·  ".join(RunLoadout.describe(player))
 
 
 func _make_label(size: int, color: Color) -> Label:
