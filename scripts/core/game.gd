@@ -380,9 +380,14 @@ func _on_ultimate_shield_requested(amount: float) -> void:
 func _on_ultimate_activated(id: StringName, origin: Vector2, direction: Vector2) -> void:
 	var name := String(ULTIMATE_NAMES.get(id, "Ultimate"))
 	hud.call("show_banner", name + "!", 1.4)
-	AudioManager.play_sfx("ultimate", -3.0, 0.0)
-	if id == &"beam":
-		_show_solar_beam(origin, direction)
+	match id:
+		&"beam":
+			AudioManager.play_sfx("solar_beam", -8.0, 0.0)
+			_show_solar_beam(origin, direction)
+		&"shield":
+			AudioManager.play_sfx("shield_on", -9.0, 0.0)
+		_:
+			AudioManager.play_sfx("ultimate", -3.0, 0.0)
 
 
 func _show_solar_beam(origin: Vector2, direction: Vector2) -> void:

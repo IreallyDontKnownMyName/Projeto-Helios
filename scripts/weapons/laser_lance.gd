@@ -9,6 +9,7 @@ var _time := 0.0
 
 
 func _init() -> void:
+	trigger_sfx = "laser_lance"
 	weapon_id = &"laser_lance"
 	display_name = "Lança-Laser"
 	role = "Inimigos alinhados"

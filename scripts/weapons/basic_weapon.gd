@@ -3,6 +3,7 @@ extends WeaponBase
 
 
 func _init() -> void:
+	shot_sfx = "shoot"
 	weapon_id = &"basic"
 	display_name = "Canhão de Serviço"
 	role = "Arma padrão da nave"

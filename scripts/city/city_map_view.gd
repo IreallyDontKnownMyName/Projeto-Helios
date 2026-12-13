@@ -123,7 +123,8 @@ func _draw_roads(view: Vector2) -> void:
 func _draw_services(view: Vector2, font: Font) -> void:
 	for service in SERVICE_POSITIONS:
 		var center: Vector2 = SERVICE_POSITIONS[service] * view
-		var status := String(services.get(service, ""))
+		var forecast: Dictionary = services.get(service, {})
+		var status := String(forecast.get("status", ""))
 		var color: Color = STATUS_COLORS.get(status, STATUS_COLORS[""])
 		draw_circle(center, 34.0, Color(color.r, color.g, color.b, 0.09))
 		draw_arc(center, 31.0, 0.0, TAU, 32, color, 2.0)
@@ -137,6 +138,7 @@ func _draw_services(view: Vector2, font: Font) -> void:
 		_draw_centered(font, display.to_upper(), center + Vector2(0, 49), 12,
 			Color(0.86, 0.93, 0.96, 0.92))
 		if not status_text.is_empty():
+			status_text += "  %d/%d" % [int(forecast["points"]), int(forecast["threshold"])]
 			_draw_centered(font, status_text, center + Vector2(0, 64), 10, color)
 
 

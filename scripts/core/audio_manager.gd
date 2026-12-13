@@ -6,11 +6,17 @@ extends Node
 ## falta de arquivo.
 
 const SAMPLE_RATE := 22050
-const SFX_POOL_SIZE := 8
+const SFX_POOL_SIZE := 12
+const SFX_MIN_GAP_MS := {
+	"drone_shot": 90,
+	"explosion_small": 130,
+}
 const SFX_BUS := "SFX"
 const MUSIC_BUS := "Music"
 
 var _sfx_streams: Dictionary = {}
+var _recorded_streams: Dictionary = {}
+var _last_sfx_at: Dictionary = {}
 var _music_streams: Dictionary = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _music_player: AudioStreamPlayer
@@ -90,17 +96,37 @@ func get_bus_volume(key: String) -> float:
 
 
 func play_sfx(sfx_name: String, volume_db: float = -6.0, pitch_jitter: float = 0.06) -> void:
-	var stream := _external_stream("sfx", sfx_name)
-	if stream == null:
-		stream = _sfx_streams.get(sfx_name) as AudioStream
+	var gap := int(SFX_MIN_GAP_MS.get(sfx_name, 0))
+	var now := Time.get_ticks_msec()
+	if now - int(_last_sfx_at.get(sfx_name, -gap)) < gap:
+		return
+	var stream := _get_sfx_stream(sfx_name)
 	if stream == null or _sfx_players.is_empty():
 		return
+	if gap > 0:
+		_last_sfx_at[sfx_name] = now
 	var player := _sfx_players[_sfx_index % _sfx_players.size()]
 	_sfx_index += 1
 	player.stream = stream
 	player.volume_db = volume_db
 	player.pitch_scale = 1.0 + _rng.randf_range(-pitch_jitter, pitch_jitter)
 	player.play()
+
+
+## Usado por armas cujo som precisa parar junto com o disparo.
+func create_sfx_player(sfx_name: String, volume_db: float) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.bus = SFX_BUS
+	player.volume_db = volume_db
+	player.stream = _get_sfx_stream(sfx_name)
+	return player
+
+
+func _get_sfx_stream(sfx_name: String) -> AudioStream:
+	if not _recorded_streams.has(sfx_name):
+		_recorded_streams[sfx_name] = _external_stream("sfx", sfx_name)
+	var recording := _recorded_streams[sfx_name] as AudioStream
+	return recording if recording != null else _sfx_streams.get(sfx_name) as AudioStream
 
 
 func play_music(track_name: String) -> void:
@@ -134,6 +160,8 @@ func shutdown() -> void:
 		player.stop()
 		player.stream = null
 	_sfx_streams.clear()
+	_recorded_streams.clear()
+	_last_sfx_at.clear()
 	_music_streams.clear()
 	for bus_name in [MUSIC_BUS, SFX_BUS]:
 		var index := AudioServer.get_bus_index(bus_name)

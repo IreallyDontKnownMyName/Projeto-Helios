@@ -51,7 +51,7 @@ const EMERGENCY_MEASURES := {
 		"future": {"hospital": 1, "water": 1, "comms": 1},
 		"pressure_delta": 0,
 		"summary": "Prepara equipamentos para correntes induzidas pela tempestade.",
-		"detail": "Medidas de proteção ajudam a reduzir a exposição dos equipamentos e a recuperar a rede.",
+		"detail": "A tempestade pode induzir correntes em linhas longas e sobrecarregar transformadores. Monitorar a rede e preparar proteções ajuda a reduzir danos e facilita a recuperação.",
 		"tag": "PROTEÇÃO DE REDE",
 	},
 	"community_team": {
@@ -62,7 +62,7 @@ const EMERGENCY_MEASURES := {
 		"future": {"hospital": 1, "water": 1, "comms": 1},
 		"pressure_delta": 0,
 		"summary": "Gente treinada e peças locais aceleram a volta dos serviços.",
-		"detail": "É uma capacidade durável: conhecimento e manutenção continuam depois do apagão.",
+		"detail": "Uma equipe treinada identifica falhas e usa peças disponíveis sem esperar novas entregas. O treinamento e a manutenção continuam úteis no próximo teste.",
 		"tag": "CAPACIDADE LOCAL",
 	},
 	"water_handpump": {
@@ -73,7 +73,7 @@ const EMERGENCY_MEASURES := {
 		"future": {"water": 1},
 		"pressure_delta": 1,
 		"summary": "Distribui água sem depender da rede elétrica.",
-		"detail": "A estrutura e as equipes treinadas continuam úteis nos próximos anos.",
+		"detail": "O reservatório guarda água e a bomba manual permite distribuí-la durante a queda da rede. A estrutura continua disponível se receber manutenção.",
 		"tag": "EMERGÊNCIA DURÁVEL",
 	},
 	"comms_radio": {
@@ -84,7 +84,7 @@ const EMERGENCY_MEASURES := {
 		"future": {"comms": 1},
 		"pressure_delta": 2,
 		"summary": "Mantém alertas e coordenação durante o apagão.",
-		"detail": "As baterias exigem manutenção e reposição, mas a rede de rádio permanece.",
+		"detail": "O rádio mantém as equipes em contato mesmo se parte da infraestrutura de comunicação cair. A autonomia depende das baterias, que precisam de manutenção.",
 		"tag": "EMERGÊNCIA DURÁVEL",
 	},
 	"solar_trailer": {
@@ -95,7 +95,7 @@ const EMERGENCY_MEASURES := {
 		"future": {},
 		"pressure_delta": 4,
 		"summary": "Alimenta cargas críticas enquanto houver sol e carga.",
-		"detail": "A bateria é pequena e o equipamento móvel não substitui uma microrrede.",
+		"detail": "Os painéis geram energia com luz, e a bateria sustenta cargas selecionadas por tempo limitado. O equipamento móvel atende ao primeiro teste.",
 		"tag": "EMERGÊNCIA",
 	},
 	"hospital_generator": {
@@ -106,7 +106,7 @@ const EMERGENCY_MEASURES := {
 		"future": {},
 		"pressure_delta": 12,
 		"summary": "Mantém UTI e centro cirúrgico por algumas horas.",
-		"detail": "Depende de combustível entregue durante a crise. Não protege a rede no futuro.",
+		"detail": "O gerador abastece os circuitos prioritários do hospital enquanto houver diesel. No modelo, oferece cobertura imediata e eleva a pressão extrativa.",
 		"tag": "EMERGÊNCIA",
 	},
 	"fuel_reserve": {
@@ -117,7 +117,7 @@ const EMERGENCY_MEASURES := {
 		"future": {},
 		"pressure_delta": 10,
 		"summary": "Estende geradores e bombas por mais algumas horas.",
-		"detail": "Compra tempo, mas aumenta a extração e não cria resiliência de longo prazo.",
+		"detail": "Mais combustível prolonga a autonomia dos equipamentos que já usam motores. A reserva se consome ao longo da resposta e eleva a pressão extrativa.",
 		"tag": "EMERGÊNCIA",
 	},
 }
@@ -130,7 +130,7 @@ const RESILIENCE_MEASURES := {
 		"points": {"hospital": 1, "water": 1, "comms": 1},
 		"pressure_delta": -6,
 		"summary": "Oficinas locais recuperam peças, cabos e baterias.",
-		"detail": "Diminui a necessidade de extrair e importar material novo para cada reparo.",
+		"detail": "Recuperar peças em condições de uso acelera reparos e reduz a compra de materiais novos. No jogo, isso melhora a cobertura e reduz a pressão extrativa.",
 		"tag": "CIRCULARIDADE",
 	},
 	"efficiency": {
@@ -140,7 +140,7 @@ const RESILIENCE_MEASURES := {
 		"points": {"hospital": 1, "water": 1, "comms": 1},
 		"pressure_delta": -3,
 		"summary": "Melhora bombas e iluminação para manter serviços com menos energia.",
-		"detail": "Iluminação eficiente, bombas melhores e gestão de carga reduzem a pressão sobre a rede.",
+		"detail": "Com menor consumo, uma mesma reserva de energia atende as cargas prioritárias por mais tempo. A medida ajuda os três serviços no próximo teste.",
 		"tag": "EFICIÊNCIA",
 	},
 	"smart_grid": {
@@ -150,7 +150,7 @@ const RESILIENCE_MEASURES := {
 		"points": {"hospital": 1, "water": 1, "comms": 2},
 		"pressure_delta": -1,
 		"summary": "Protege transformadores e limita a propagação de falhas.",
-		"detail": "Isola falhas e reduz o tempo de restauração depois da tempestade.",
+		"detail": "Sensores detectam falhas e permitem isolar trechos avariados. Os trechos preservados podem voltar a operar mais cedo, com maior ganho nas comunicações neste cenário.",
 		"tag": "REDE",
 	},
 	"community_storage": {
@@ -160,7 +160,7 @@ const RESILIENCE_MEASURES := {
 		"points": {"hospital": 1, "water": 2, "comms": 1},
 		"pressure_delta": 2,
 		"summary": "Baterias e reservatórios distribuídos nos bairros.",
-		"detail": "Aumenta a autonomia local. A fabricação de novas baterias tem custo extrativo.",
+		"detail": "Baterias guardam energia e reservatórios armazenam água perto de onde serão usados. Isso ganha tempo durante uma falha e exige materiais para instalar a capacidade.",
 		"tag": "ARMAZENAMENTO",
 	},
 	"solar_microgrid": {
@@ -169,8 +169,8 @@ const RESILIENCE_MEASURES := {
 		"site": "all",
 		"points": {"hospital": 2, "water": 1, "comms": 1},
 		"pressure_delta": -3,
-		"summary": "Uma rede local com painéis e baterias pode alimentar cargas críticas separada da rede principal.",
-		"detail": "Reduz o uso de combustível. As baterias ainda exigem minerais; combine com reaproveitamento.",
+		"summary": "Painéis e baterias podem sustentar circuitos essenciais do hospital.",
+		"detail": "Uma microrrede preparada para se isolar sustenta cargas críticas quando a rede principal falha. A bateria cobre períodos sem geração e sua fabricação exige materiais.",
 		"tag": "GERAÇÃO LIMPA",
 	},
 	"wind_microgrid": {
@@ -180,7 +180,7 @@ const RESILIENCE_MEASURES := {
 		"points": {"hospital": 1, "water": 2, "comms": 1},
 		"pressure_delta": -2,
 		"summary": "A geração eólica complementa a solar quando há vento.",
-		"detail": "Diversifica a geração local e reduz a dependência de combustível.",
+		"detail": "A turbina abastece a rede local quando há vento. O armazenamento permite atender cargas prioritárias durante quedas na geração.",
 		"tag": "GERAÇÃO LIMPA",
 	},
 	"extraction_boost": {
@@ -190,7 +190,7 @@ const RESILIENCE_MEASURES := {
 		"points": {"hospital": 2, "water": 2, "comms": 0},
 		"pressure_delta": 20,
 		"summary": "Mais mineração e combustível para sustentar a rede atual.",
-		"detail": "Compra continuidade no curto prazo, deixa as comunicações de lado e aumenta a pressão extrativa.",
+		"detail": "No cenário, o reforço atende o hospital e o abastecimento de água. A cidade depende de mais combustível e materiais e precisa de outra medida para sustentar as comunicações.",
 		"tag": "ARMADILHA",
 	},
 }
@@ -299,9 +299,14 @@ func remove_measure(id: String) -> bool:
 	return true
 
 
-func get_service_statuses() -> Dictionary:
+func get_service_forecast() -> Dictionary:
 	var result := resilience_result if has_final_result() else _build_result(phase)
 	var services: Dictionary = result["services"]
+	return services.duplicate(true)
+
+
+func get_service_statuses() -> Dictionary:
+	var services := get_service_forecast()
 	var statuses := {}
 	for service in SERVICES:
 		statuses[service] = services[service]["status"]

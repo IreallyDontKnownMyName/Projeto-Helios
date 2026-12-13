@@ -40,7 +40,11 @@ var projectile_root: Node = null
 var aim_direction := Vector2.RIGHT
 var firing := false
 
+var shot_sfx := ""
+var trigger_sfx := ""
+
 var _cooldown := 0.0
+var _trigger_audio: AudioStreamPlayer
 
 
 func setup(owner_player: Node, root: Node = null) -> void:
@@ -54,7 +58,18 @@ func set_aim(direction: Vector2) -> void:
 
 
 func set_firing(pressed: bool) -> void:
+	if firing == pressed:
+		return
 	firing = pressed
+	if trigger_sfx.is_empty():
+		return
+	if firing:
+		if _trigger_audio == null:
+			_trigger_audio = AudioManager.create_sfx_player(trigger_sfx, -13.0)
+			add_child(_trigger_audio)
+		_trigger_audio.play()
+	elif _trigger_audio != null:
+		_trigger_audio.stop()
 
 
 func get_stat(key: StringName) -> float:
@@ -94,6 +109,8 @@ func _physics_process(delta: float) -> void:
 	_cooldown -= delta
 	if firing and _cooldown <= 0.0:
 		_fire()
+		if not shot_sfx.is_empty():
+			AudioManager.play_sfx(shot_sfx, -15.0, 0.03)
 		fired.emit()
 		_cooldown = get_fire_interval()
 	elif _cooldown < 0.0:

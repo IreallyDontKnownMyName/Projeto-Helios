@@ -41,6 +41,7 @@ func _behaviour(delta: float) -> void:
 	if _shot_timer <= 0.0:
 		_shot_timer = SHOT_INTERVAL + randf_range(-0.25, 0.35)
 		fire_bullet(chase, SHOT_SPEED, 1.0, BODY_COLOR, 5.0)
+		AudioManager.play_sfx("drone_shot", -24.0, 0.10)
 	queue_redraw()
 
 

@@ -86,11 +86,11 @@ func restart_simulation() -> void:
 
 
 func _refresh_all(focus_measure: String = "") -> void:
-	var statuses := model.get_service_statuses()
+	var forecast := model.get_service_forecast()
 	_refresh_header()
 	_refresh_phase_copy()
 	_refresh_measure_cards(focus_measure)
-	_city_map.call("set_state", statuses, model.get_installed_ids(), model.phase, true)
+	_city_map.call("set_state", forecast, model.get_installed_ids(), model.phase, true)
 
 
 func _refresh_header() -> void:
@@ -104,19 +104,19 @@ func _refresh_header() -> void:
 	var pressure := model.get_pressure()
 	_pressure_bar.value = pressure
 	_pressure_value.text = "%d / 100" % pressure
-	_pressure_bar.tooltip_text = "Índice do jogo para a dependência de combustível e materiais novos."
+	_pressure_bar.tooltip_text = "Índice do jogo para a dependência de combustível e materiais novos. Acompanhe a cobertura e busque baixar este valor no segundo teste."
 
 
 func _refresh_phase_copy() -> void:
 	if model.phase == CityModel.PHASE_RESILIENCE:
 		_phase_title.text = "Cuide da rede existente"
-		_phase_body.text = "O que foi mantido ajuda no próximo teste. Reduza o consumo e reaproveite equipamentos."
+		_phase_body.text = "Use os novos créditos para chegar a %d pontos por serviço. A base durável pode trazer até %d do primeiro plano." % [CityModel.RESILIENCE_FULL_POINTS, CityModel.FUTURE_CARRY_CAP]
 	elif model.phase == CityModel.PHASE_RESULT:
 		_phase_title.text = "Resultado do teste"
 		_phase_body.text = "Veja quais serviços ficaram ativos."
 	else:
 		_phase_title.text = "Medidas de emergência"
-		_phase_body.text = "Prepare o hospital, a água e as comunicações para a queda da rede."
+		_phase_body.text = "A tempestade ameaça a rede. Combine medidas até somar %d pontos para cada serviço no mapa." % CityModel.EMERGENCY_FULL_POINTS
 	_action_button.text = "Testar apagão"
 	_action_button.disabled = model.phase == CityModel.PHASE_RESULT
 
@@ -177,38 +177,56 @@ func _make_measure_card(id: String) -> PanelContainer:
 			COLOR_DOWN if pressure_delta > 0 else (COLOR_ACTIVE if pressure_delta < 0 else COLOR_MUTED))
 	box.add_child(pressure_label)
 
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	box.add_child(actions)
+
 	var install_button := Button.new()
 	install_button.name = "MeasureButton"
 	install_button.text = "Remover" if installed else "Aplicar · %d créditos" % int(info.get("cost", 0))
-	var details := "\n".join([_effects_text(info), String(info.get("detail", ""))])
-	install_button.tooltip_text = details
-	card.tooltip_text = details
 	install_button.disabled = not model.can_edit_plan() if installed else not affordable
-	install_button.custom_minimum_size = Vector2(0, 32)
+	install_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_button(install_button, false)
 	install_button.pressed.connect(_on_measure_pressed.bind(id))
-	box.add_child(install_button)
+	actions.add_child(install_button)
+
+	var explain := Button.new()
+	explain.text = "Como funciona"
+	explain.toggle_mode = true
+	_style_button(explain, false)
+	actions.add_child(explain)
+
+	var details := _make_label(_effects_text(info), 10, COLOR_TEXT)
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.hide()
+	box.add_child(details)
+	explain.toggled.connect(func(expanded: bool) -> void:
+		details.visible = expanded
+		explain.text = "Fechar" if expanded else "Como funciona"
+	)
 	return card
 
 
 func _effects_text(info: Dictionary) -> String:
+	var effects := _format_service_points(info.get("points", {}))
+	var lines := PackedStringArray([String(info.get("detail", "")), "Pontos neste teste · " + effects])
+	if model.is_emergency_phase():
+		var future := _format_service_points(info.get("future", {}))
+		if future.is_empty():
+			lines.append("Cobertura temporária, válida no primeiro teste.")
+		else:
+			lines.append("Base durável · %s. Somando as medidas, passam até %d ponto por serviço ao segundo teste." % [future, CityModel.FUTURE_CARRY_CAP])
+	return "\n\n".join(lines)
+
+
+func _format_service_points(effects: Dictionary) -> String:
 	var parts := PackedStringArray()
-	var effects: Dictionary = info.get("points", {})
 	for service in CityModel.SERVICES:
-		if not effects.has(service):
-			continue
-		var short_name := String(CityModel.SERVICE_INFO[service].get("short_name", service))
-		parts.append("%s +%d" % [short_name, int(effects[service])])
-	var text := "Cobertura: " + ", ".join(parts)
-	var future: Dictionary = info.get("future", {})
-	if not future.is_empty():
-		var future_parts := PackedStringArray()
-		for service in CityModel.SERVICES:
-			if future.has(service):
-				var short_name := String(CityModel.SERVICE_INFO[service].get("short_name", service))
-				future_parts.append("%s +%d" % [short_name, int(future[service])])
-		text += " · Base durável: " + ", ".join(future_parts)
-	return text
+		var points := int(effects.get(service, 0))
+		if points > 0:
+			var short_name := String(CityModel.SERVICE_INFO[service]["short_name"])
+			parts.append("%s +%d" % [short_name, points])
+	return " · ".join(parts)
 
 
 func _on_measure_pressed(id: String) -> void:
@@ -322,6 +340,7 @@ func _add_result_overlines(result: Dictionary, final: bool) -> void:
 	var title := "%d DE %d SERVIÇOS ATIVOS" % [active, total]
 	var color := COLOR_ACTIVE if active == total else (COLOR_PARTIAL if active > 0 else COLOR_DOWN)
 	_add_label(_result_content, title, 19, color)
+	_add_label(_result_content, String(result.get("summary", "")), 10, COLOR_MUTED, true)
 
 
 func _add_service_rows(result: Dictionary) -> void:
@@ -466,7 +485,7 @@ func _add_campaign_section(final: bool) -> void:
 func _add_education_note() -> void:
 	_add_section_title("NOTA EDUCATIVA")
 	_add_label(_result_content,
-		"Tempestades geomagnéticas podem induzir correntes na rede e afetar transformadores. Uma microrrede preparada para operar isolada pode alimentar cargas essenciais durante um apagão. O índice de extração é uma simplificação do jogo.",
+		"Tempestades geomagnéticas podem induzir correntes na rede e afetar transformadores. Uma microrrede preparada para operar isolada pode alimentar cargas essenciais durante um apagão. Os pontos de cobertura e o índice de extração representam as escolhas deste cenário fictício.",
 		11, Color(0.62, 0.74, 0.78, 1), true)
 
 

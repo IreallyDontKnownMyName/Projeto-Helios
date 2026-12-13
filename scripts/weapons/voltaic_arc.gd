@@ -13,6 +13,7 @@ var max_targets := BASE_TARGETS
 
 
 func _init() -> void:
+	shot_sfx = "voltaic_arc"
 	weapon_id = &"voltaic_arc"
 	display_name = "Arco Voltaico"
 	role = "Inimigos espalhados"

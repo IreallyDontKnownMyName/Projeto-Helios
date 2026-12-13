@@ -8,6 +8,7 @@ var pellets := BASE_PELLETS
 
 
 func _init() -> void:
+	shot_sfx = "fragment_cannon"
 	weapon_id = &"fragment_cannon"
 	display_name = "Canhão de Fragmentos"
 	role = "Estilo agressivo"

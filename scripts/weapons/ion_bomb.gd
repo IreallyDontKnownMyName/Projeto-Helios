@@ -7,6 +7,7 @@ var blast_radius := BASE_BLAST
 
 
 func _init() -> void:
+	shot_sfx = "ion_launch"
 	weapon_id = &"ion_bomb"
 	display_name = "Bomba de Íons"
 	role = "Grupos e alvos próximos"

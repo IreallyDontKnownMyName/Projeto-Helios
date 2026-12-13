@@ -156,6 +156,7 @@ func _die() -> void:
 		return
 	_dead = true
 	is_dead = true
+	AudioManager.play_sfx("explosion_small", -17.0, 0.10)
 	_on_death()
 	died.emit(self)
 	var game_state := get_node_or_null("/root/GameState")

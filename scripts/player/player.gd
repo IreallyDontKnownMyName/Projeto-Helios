@@ -178,6 +178,8 @@ func _update_shield_regen(delta: float) -> void:
 		_shield_recharge_progress -= interval
 		shield += 1
 		_emit_shield()
+		if shield == 1:
+			AudioManager.play_sfx("shield_on", -12.0, 0.0)
 		queue_redraw()
 
 
@@ -203,7 +205,7 @@ func take_damage(amount: int = 1) -> void:
 		shield -= absorbed
 		remaining -= absorbed
 		_emit_shield()
-		AudioManager.play_sfx("shield", -6.0)
+		AudioManager.play_sfx("shield_off" if shield == 0 else "shield", -12.0, 0.0)
 		if remaining <= 0:
 			return
 	_lose_life()
@@ -211,7 +213,10 @@ func take_damage(amount: int = 1) -> void:
 
 func _lose_life() -> void:
 	lives = maxi(0, lives - 1)
-	AudioManager.play_sfx("life_lost", -4.0, 0.0)
+	if lives == 0:
+		AudioManager.play_sfx("explosion_large", -9.0, 0.0)
+	else:
+		AudioManager.play_sfx("life_lost", -4.0, 0.0)
 	_emit_lives()
 	life_lost.emit(lives)
 	if lives <= 0:
@@ -287,13 +292,7 @@ func equip_weapon(weapon: Node2D) -> void:
 		weapon.call("setup", self, get_tree().current_scene)
 	if weapon.has_signal("upgraded"):
 		weapon.connect("upgraded", Callable(self, "_on_weapon_upgraded"))
-	if weapon.has_signal("fired"):
-		weapon.connect("fired", Callable(self, "_on_weapon_fired"))
 	_on_weapon_upgraded(int(weapon.get("level")) if weapon.get("level") != null else 1)
-
-
-func _on_weapon_fired() -> void:
-	AudioManager.play_sfx("shoot", -12.0, 0.10)
 
 
 func _on_weapon_upgraded(_new_level: int) -> void:

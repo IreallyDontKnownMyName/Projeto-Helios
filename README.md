@@ -94,11 +94,19 @@ redes locais de sustentar cargas essenciais durante interrupções.
 
 ## Áudio
 
-- O projeto usa áudio **procedural placeholder** para tiros, dano, escudo, vidas,
-  ultimate, chefes, interface e jingles; não depende de arquivos externos.
-- Se existirem arquivos em `assets/audio/music/<nome>.ogg|wav` ou
-  `assets/audio/sfx/<nome>.ogg|wav`, eles têm prioridade. Arquivos ausentes são
-  ignorados sem bloquear o jogo.
+- Os 13 efeitos gravados foram convertidos para WAV e ficam em `assets/audio/sfx/`.
+  Cada efeito acompanha uma ação. A bomba tem um som no lançamento e outro ao
+  explodir. O Lança-Laser e o Anel de Contenção soam quando o jogador pressiona
+  o disparo, e o áudio para ao soltar.
+- `Piu` é o tiro básico. `Piu 2 drone` acompanha os drones. `Pa 12` é o
+  Canhão de Fragmentos, `Zap` é o Arco Voltaico e `Lazerzaooo max` é a
+  ultimate Raio Solar.
+- `Boozinho` acompanha inimigos comuns e a explosão da bomba. `Boon` sinaliza
+  a destruição de um chefe ou a derrota da nave. `Shield ativando` toca ao
+  recuperar um escudo vazio ou ativar Escudo Solar. `Shield desativar` toca
+  quando a última carga de escudo é consumida.
+- O Godot procura arquivos `.ogg` ou `.wav` pelo nome do efeito. Músicas e
+  efeitos sem gravação continuam usando os sons procedurais do projeto.
 - Barramentos `Master`, `Music` e `SFX`; volumes configuráveis na tela inicial.
 - Músicas finais devem ser escolhidas/licenciadas pela equipe conforme
   `docs/AUDIO_NECESSARIO.md`.

@@ -13,6 +13,7 @@ var _spin := 0.0
 
 
 func _init() -> void:
+	trigger_sfx = "containment_ring"
 	weapon_id = &"containment_ring"
 	display_name = "Anel de Contenção"
 	role = "Combate de perto"

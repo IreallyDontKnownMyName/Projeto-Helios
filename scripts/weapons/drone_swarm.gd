@@ -50,6 +50,7 @@ func _tick(delta: float) -> void:
 			"max_distance": 620.0,
 			"style": ProjectileScript.Style.PELLET,
 		})
+		AudioManager.play_sfx("drone_shot", -21.0, 0.05)
 		_drone_cooldowns[i] = get_fire_interval() * randf_range(0.9, 1.1)
 
 

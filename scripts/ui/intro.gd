@@ -13,8 +13,8 @@ const DEPARTURE := [
 ]
 const RETURN := [
 	["A SEMENTE FICOU PARA TRAS", "A extracao falhou. A Malha Helio entrou em ressonancia com a semente e trouxe Elias de volta a Terra, nos nossos dias."],
-	["O PRIMEIRO APAGAO", "Uma tempestade geomagnetica pode derrubar a rede. Proteja o hospital, o abastecimento de agua e as comunicacoes da cidade."],
-	["CINCO ANOS PARA PREPARAR A REDE", "Cuide das estruturas que ja existem. Repare equipamentos, economize energia e mantenha os servicos essenciais com menos extracao."],
+	["O PRIMEIRO APAGAO", "A tempestade pode afetar os transformadores. Sem energia, a UTI, as bombas de agua e a central de alertas ficam em risco."],
+	["CINCO ANOS PARA PREPARAR A REDE", "Depois do primeiro teste, invista em uma rede que dure. Leia como cada medida funciona e compare os servicos ativos e a pressao extrativa."],
 ]
 
 var cards: Array = DEPARTURE

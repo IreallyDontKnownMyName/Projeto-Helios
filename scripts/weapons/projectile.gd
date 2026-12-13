@@ -88,6 +88,7 @@ func current_damage() -> float:
 
 
 func _explode() -> void:
+	AudioManager.play_sfx("explosion_small", -12.0, 0.02)
 	for enemy in WeaponCombat.enemies_in_circle(get_tree(), global_position, explode_radius):
 		WeaponCombat.hit(enemy, damage, global_position)
 	_spawn_fx(FxScript.Kind.BURST, explode_radius, 0.35)
