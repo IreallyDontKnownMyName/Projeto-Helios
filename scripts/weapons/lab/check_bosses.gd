@@ -20,6 +20,10 @@ const LOADOUTS := {
 	"Guardião do Periastro": {"level": 3, "powerups": [&"damage", &"fire_rate", &"damage", &"speed"]},
 }
 const TIME_LIMIT := 180.0
+## Distância do jogador ao chefe. Armas de curto alcance lutam de perto, como
+## o jogador faria; as outras ficam a uma distância segura.
+const DEFAULT_DISTANCE := 360.0
+const CLOSE_RANGE := {&"containment_ring": 150.0, &"fragment_cannon": 180.0}
 const ARENA := Rect2(0, 0, 1280, 720)
 
 var _failures := 0
@@ -30,6 +34,12 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var weapons: Array[StringName] = [WeaponCatalog.BASIC]
 	weapons.append_array(WeaponCatalog.SPECIAL_IDS)
+	# Filtro opcional: godot ... check_bosses.tscn -- weapons=laser_lance,ion_bomb
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("weapons="):
+			weapons.clear()
+			for id in arg.trim_prefix("weapons=").split(","):
+				weapons.append(StringName(id))
 	print("Segundos para derrotar cada chefe (jogador parado, atirando sem parar)")
 	var header := "%-21s" % "Arma"
 	for boss_name in BOSSES:
@@ -51,7 +61,7 @@ func _fight(scene_path: String, weapon_id: StringName, loadout: Dictionary) -> f
 	var player := PlayerScript.new()
 	player.manual_control = false
 	player.invulnerable = true
-	player.position = Vector2(640, 600)
+	player.position = Vector2(640, 240 + CLOSE_RANGE.get(weapon_id, DEFAULT_DISTANCE))
 	add_child(player)
 	for powerup in loadout["powerups"]:
 		PowerupCatalog.apply(player, powerup)

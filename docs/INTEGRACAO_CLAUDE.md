@@ -151,6 +151,25 @@ Dano em 4 s contra alvos de treino (1 s mirando em cada grupo), sem powerups:
 | Canhão de Fragmentos | 1 | 8 | 46 | 6 | 128 | 47 |
 | Anel de Contenção | 1 | 0 | 0 | 0 | 405 | 101 |
 
+## Armas contra os chefes reais
+`check_bosses` no Godot 4.8, com o jogador parado, invulnerável e atirando sem parar. As armas de curto alcance (Anel e Fragmentos) lutam a 150–180 px do chefe; as outras, a 360 px. Carga de cada momento da run: Coletor-Mãe com arma Nv. 1 + Dano + Cadência; Rainha com Nv. 2 + Dano ×2, Cadência e Velocidade; Guardião com Nv. 3 e os mesmos 4 powerups.
+
+Segundos para vencer:
+
+| Arma | Coletor-Mãe | Rainha das Marés | Guardião do Periastro |
+| --- | --- | --- | --- |
+| Canhão de Serviço | 8.6 | 5.0 | 4.1 |
+| Lança-Laser | 10.4 | 6.3 | 4.8 |
+| Bomba de Íons | 9.7 | 6.1 | 4.9 |
+| Enxame de Drones | 13.2 | 5.3 | 3.6 |
+| Arco Voltaico | 12.7 | 7.3 | 5.8 |
+| Canhão de Fragmentos | 8.2 | 3.4 | 2.8 |
+| Anel de Contenção | 13.7 | 8.4 | 6.8 |
+
+Todas as armas vencem os três chefes, `defeated` é emitido uma única vez e as armas ficam numa faixa parecida entre si (nenhuma é obrigatória). **Mas as lutas são curtas demais:** os três chefes têm 600 de vida, e a arma básica causa cerca de 60 de dano por segundo no início, chegando a uns 150 com as melhorias. Mesmo contando a esquiva, uma luta real duraria uns 10 a 20 segundos.
+
+Sugestão para lutas de 1 a 1,5 minuto, considerando que o jogador acerta cerca de 60% do tempo enquanto esquiva: **Coletor-Mãe ~3500, Rainha das Marés ~6000, Guardião do Periastro ~9000** de vida. `max_health` é exportado, então dá para ajustar na cena do chefe ou na integração sem mexer no código. A referência de dano das armas para os inimigos comuns é a mesma: arma básica ≈ 60 de dano por segundo sem melhorias.
+
 ## Balanceamento pendente
 - Valores tirados só dos alvos de treino; ajustar com a vida real dos inimigos e bosses. Os números ficam no `_init()` de cada arma e em `PowerupCatalog.POWERUPS`.
 - O Anel de Contenção é muito forte contra quem encosta; depende de quantos inimigos de contato a base tiver.
