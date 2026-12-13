@@ -18,6 +18,18 @@ Antes de começar, traga a main atualizada para a sua branch (`git merge origin/
 ### main — estável
 Direção do jogo, lista de artes finais, regras compartilhadas e, futuramente, apenas uma versão integrada que abre e funciona. Não implementar features experimentais diretamente aqui.
 
+### safe — Parte 1
+
+Versão integrada do shooter para a hackathon. Fonte do combate, da arte e do
+balanceamento usados na `tempo`.
+
+### tempo — Parte 2
+
+Continuação a partir de `safe`. Mantém o combate e integra a tentativa de
+extração e a simulação da cidade. O modelo, o mapa e as telas próprias ficam em
+`scripts/city/` e `scenes/city/`. As cenas `CityTest` e `SmokeTest` verificam a
+simulação e a transição a partir da campanha.
+
 ### deepseek — base jogável ampla
 Leia docs/AGENT_DEEPSEEK.md. Estrutura Godot e fundação: project.godot, cena principal, menus, HUD, pausa, resultado/debrief, jogador (movimento, dash, mira, vidas, escudo, respawn), os seis inimigos comuns, fluxo dos três estágios e o estado da run entre estágios. Dono de project.godot, cenas principais, scripts/core, scripts/player, scripts/enemies, scripts/stages, scripts/ui e assets/placeholders/base.
 

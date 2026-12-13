@@ -1,6 +1,6 @@
 class_name SolarGame
 extends Node
-## Fluxo principal: seleção de ultimate -> 3 estágios -> vitória/debrief.
+## Campanha de combate e transição para a simulação no presente.
 
 const STAGE_SCENES: Array[PackedScene] = [
 	preload("res://scenes/stages/Stage1.tscn"),
@@ -11,6 +11,8 @@ const STAGE_CLEAR_SCENE := preload("res://scenes/ui/StageClear.tscn")
 const GAME_OVER_SCENE := preload("res://scenes/ui/GameOver.tscn")
 const VICTORY_SCENE := preload("res://scenes/ui/Victory.tscn")
 const ULTIMATE_SCRIPT := preload("res://scripts/bosses/ultimate.gd")
+const EXTRACTION_PROMPT_SCENE := preload("res://scenes/city/ExtractionPrompt.tscn")
+const CITY_SCENE := preload("res://scenes/city/CitySimulation.tscn")
 const SOLAR_BEAM_TEXTURE := preload("res://assets/art/projectiles/solar_beam.png")
 const SOLAR_BEAM_WIDTH := 58.0
 
@@ -30,10 +32,12 @@ const ULTIMATE_NAMES := {
 @onready var hud: Control = $UI/HUD
 @onready var pause_menu: Control = $UI/PauseMenu
 @onready var overlay_root: Control = $UI/OverlayRoot
+@onready var city_root: Control = $UI/CityRoot
 
 var stage: Stage = null
 var current_stage_index: int = 0
 var state: String = "playing"
+var city: Control = null
 var _paused: bool = false
 var _overlay: Control = null
 var _ultimate: Node = null
@@ -174,7 +178,7 @@ func _on_stage_cleared() -> void:
 	AudioManager.play_sfx("victory", -5.0, 0.0)
 
 	if current_stage_index >= STAGE_SCENES.size() - 1:
-		_show_victory()
+		_show_extraction_prompt()
 	else:
 		_show_stage_clear()
 
@@ -198,6 +202,63 @@ func _advance_stage() -> void:
 	_load_stage(current_stage_index + 1)
 
 
+# --- Desfecho da Parte 2: extração e cidade ------------------------------------
+
+func _show_extraction_prompt() -> void:
+	state = "extraction"
+	hud.visible = false
+	_record_shooter_win()
+
+	var prompt := EXTRACTION_PROMPT_SCENE.instantiate() as Control
+	if prompt == null:
+		_show_victory()
+		return
+	_overlay = prompt
+	if prompt.has_signal("extraction_requested"):
+		prompt.connect("extraction_requested", Callable(self, "_on_extraction_requested"))
+	if prompt.has_signal("city_requested"):
+		prompt.connect("city_requested", Callable(self, "_enter_city"))
+	if prompt.has_signal("menu_requested"):
+		prompt.connect("menu_requested", Callable(self, "_go_to_menu"))
+	overlay_root.add_child(prompt)
+
+
+func _on_extraction_requested() -> void:
+	if state != "extraction":
+		return
+	state = "extraction_failed"
+	AudioManager.play_sfx("boss_warning", -6.0, 0.0)
+
+
+func _enter_city() -> void:
+	if state != "extraction_failed":
+		return
+	var screen := CITY_SCENE.instantiate() as Control
+	if screen == null:
+		_show_victory()
+		return
+
+	state = "city"
+	player.hide()
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	_ultimate.process_mode = Node.PROCESS_MODE_DISABLED
+	_clear_overlay()
+
+	var lines := RunLoadout.describe(player)
+	lines.append("Campanha: %d pontos · %d eliminações" % [GameState.score, GameState.kills])
+	lines.append_array(SaveData.permanent_summary())
+	if screen.has_method("setup_context"):
+		screen.call("setup_context", lines)
+	if screen.has_signal("menu_requested"):
+		screen.connect("menu_requested", Callable(self, "_go_to_menu"))
+	city = screen
+	city_root.add_child(screen)
+
+
+func get_city() -> Control:
+	return city
+
+
 func _show_game_over() -> void:
 	state = "game_over"
 	GameState.finish_run(false)
@@ -217,10 +278,15 @@ func _show_game_over() -> void:
 		overlay.call("setup", GameState.score, GameState.kills)
 
 
+func _record_shooter_win() -> void:
+	if GameState.run_active:
+		GameState.finish_run(true)
+		SaveData.record_run(true, GameState.score, GameState.kills)
+
+
 func _show_victory() -> void:
 	state = "victory"
-	GameState.finish_run(true)
-	SaveData.record_run(true, GameState.score, GameState.kills)
+	_record_shooter_win()
 	AudioManager.stop_music()
 	AudioManager.play_music("victory")
 	var overlay := VICTORY_SCENE.instantiate() as Control

@@ -5,13 +5,13 @@ Este documento é a fonte de verdade do protótipo. Use-o para orientar implemen
 
 ## 1. Conceito
 
-**Gênero:** shooter roguelike 2D de visão superior, com combate em tempo real e padrões bullet hell.
+**Gênero:** shooter roguelike 2D de visão superior com bullet hell, seguido de uma simulação urbana de resiliência energética na branch `tempo`.
 
 **Plataforma inicial:** PC. O projeto deve ser feito em Godot e publicado como código-fonte no GitHub, acompanhado de instruções para abrir e executar.
 
-**Premissa em uma frase:** Depois de uma supercivilização consumir energia demais do Sol e provocar seu colapso, um piloto atravessa três regiões hostis para recuperar um núcleo estelar capaz de reacendê-lo.
+**Premissa em uma frase:** Um piloto tenta extrair uma semente estelar para salvar o Sol e, após a falha, volta à Terra no presente para ajudar uma cidade a enfrentar apagões.
 
-**Fantasia do jogador:** ser um piloto sozinho contra forças cósmicas, sobreviver a ondas de projéteis e trazer uma possibilidade de futuro para casa.
+**Fantasia do jogador:** sobreviver à expedição de Elias e tomar decisões coletivas que mantenham os serviços essenciais da cidade funcionando.
 
 ## 2. História — fonte de verdade
 
@@ -25,7 +25,7 @@ O Sol não está literalmente sem combustível. A extração descontrolada da Ma
 
 ### A missão
 
-Os cientistas descobrem que uma estrela próxima possui um **núcleo de ignição**: uma estrutura ficcional extremamente densa e estável que pode servir como catalisador para reorganizar os campos do Sol. O núcleo não substitui o Sol nem contém uma estrela inteira. É uma pequena semente de energia e estabilidade, capaz de iniciar a recuperação se for integrada ao coração da Malha Hélio.
+Os cientistas descobrem que uma estrela de Alfa Centauri possui um **núcleo de ignição**: uma estrutura ficcional extremamente densa e estável que pode servir como catalisador para reorganizar os campos do Sol. O núcleo não substitui o Sol nem contém uma estrela inteira. É uma pequena semente de energia e estabilidade, capaz de iniciar a recuperação se for integrada ao coração da Malha Hélio.
 
 Extrair a semente é perigoso. A operação pode ferir a estrela próxima e, se executada sem precisão, não salvará ninguém. A equipe prepara uma nave automatizada para a travessia, mas as falhas da Malha e as tempestades eletromagnéticas impedem o controle remoto. Um piloto precisa conduzir a nave, abrir caminho e executar a extração manualmente.
 
@@ -39,13 +39,13 @@ A estrela próxima abriga **formas de vida nativas** feitas de plasma e energia.
 
 1. **Cinturão das Cinzas** — Elias cruza destroços de satélites, coletores solares avariados e naves de resgate à deriva. Os perigos são máquinas de manutenção descontroladas e armamentos que continuam seguindo protocolos antigos. O estágio apresenta movimento, disparo, esquiva e leitura de padrões. Termina no boss **Coletor-Mãe**.
 2. **Coroa de Vidro** — A nave entra na atmosfera externa da estrela próxima. Plasma, arcos elétricos e distorções magnéticas criam perigos ambientais e padrões de projéteis mais densos. A defesa automatizada da estação de extração interpreta qualquer aproximação como ameaça, e a fauna estelar reage à presença da nave. Termina na boss **Rainha das Marés**.
-3. **Coração da Fornalha** — Elias chega ao núcleo e enfrenta o **Guardião do Periastro**, uma máquina construída para impedir qualquer extração. Este estágio é apenas a luta contra o chefe. Ao derrotá-lo, Elias extrai a semente de ignição. A estrela próxima sobrevive, mas perde parte de sua estabilidade; a missão não é uma vitória sem custo.
+3. **Coração da Fornalha** — Elias chega ao núcleo e enfrenta o **Guardião do Periastro**, uma máquina construída para impedir qualquer extração. Este estágio é apenas a luta contra o chefe. Ao derrotá-lo, Elias escolhe o último Legado Solar e chega ao ponto de extração da semente.
 
 ### Desfecho
 
-Elias retorna ao Sistema Solar com a semente. A integração com a Malha Hélio não restaura a civilização instantaneamente, mas estabiliza o Sol e interrompe o apagão. As luzes voltam primeiro em pequenas estações, depois em cidades e habitats. A humanidade ganha tempo para reconstruir a Malha com limites e aprender a viver sem extrair tudo que uma estrela pode oferecer.
+Ao acionar a tentativa de extração, o campo da nave entra em ressonância com o núcleo. A semente fica em Alfa Centauri, e a Malha Hélio devolve Elias à Terra no presente. Uma tempestade geomagnética ameaça a rede da cidade, que precisa preparar o hospital, o abastecimento de água e as comunicações.
 
-O final deve transmitir alívio, perda e possibilidade. Elias é recebido como alguém que abriu o caminho, não como um salvador que resolveu todos os problemas sozinho. A última ideia da história é que sobreviver foi um esforço coletivo e que o futuro depende de escolhas diferentes das que causaram a crise.
+A cidade decide o que instalar com os recursos disponíveis e testa sua resposta a um apagão. Cinco anos depois, um segundo teste mostra o que os investimentos conseguiram manter e o custo extrativo do caminho escolhido. A Malha Hélio e a viagem no tempo pertencem à ficção da campanha. O clima espacial e a resiliência elétrica fornecem a base educativa da simulação. [NOAA](https://www.spaceweather.gov/impacts/electric-power-transmission)
 
 ## 3. Regras de tom e continuidade para IAs
 
@@ -55,7 +55,7 @@ O final deve transmitir alívio, perda e possibilidade. Elias é recebido como a
 - Os inimigos são máquinas, drones, defesas automatizadas, fenômenos estelares e a fauna nativa da estrela próxima. Os aliens são criaturas do ambiente, não uma civilização invasora nem vilões: não dar a eles planos, motivações malignas ou culpa pelo Apagão.
 - Não introduzir facções ou personagens centrais novos sem necessidade para a demo.
 - A semente de ignição é tecnologia especulativa, não uma explicação científica real. Tratá-la com consistência como catalisador, não como combustível infinito ou cura instantânea.
-- A estrela próxima não deve ser destruída. A extração é custosa e arriscada, mas preserva sua sobrevivência.
+- Alfa Centauri permanece com a semente após a tentativa.
 - Manter nomes e fatos deste documento consistentes em diálogos, menus, descrições, arte e textos de encerramento.
 
 ## 4. Estrutura de gameplay
@@ -66,10 +66,16 @@ O final deve transmitir alívio, perda e possibilidade. Elias é recebido como a
 2. **Estágio 1 (Cinturão das Cinzas):** sobreviver às ondas e escolher **2 powerups** durante a fase. Derrotar o boss Coletor-Mãe, escolher a recompensa de arma e escolher o **Legado Solar**.
 3. **Estágio 2 (Coroa de Vidro):** sobreviver às ondas e escolher **2 powerups** durante a fase. Derrotar a boss Rainha das Marés, escolher a recompensa de arma e o **Legado Solar**.
 4. **Estágio 3 (Coração da Fornalha):** apenas a luta contra o Guardião do Periastro, seguida da escolha de **Legado Solar**.
-5. Ao vencer, exibir o encerramento/debrief da missão com a configuração final de Elias (powerups, arma e legado permanente).
+5. Registrar a conclusão do combate e mostrar a tentativa de extrair a semente. Sua falha abre a simulação no presente. O relatório da cidade inclui a configuração final de Elias.
 6. Se Elias perder as 3 vidas, encerrar a tentativa e permitir reiniciar a expedição do zero, preservando o legado permanente.
 
 Total por run: 4 escolhas de powerup em-run, 2 recompensas de arma e 3 escolhas de Legado Solar.
+
+### Simulação no presente
+
+- **Hoje.** O jogador investe 8 créditos em medidas de emergência, revê o plano e testa o primeiro apagão.
+- **Cinco anos depois.** Um novo orçamento de 8 créditos financia investimentos duráveis. A previsão da cobertura combina o que permaneceu das medidas de emergência com o plano atual.
+- **Resultado.** Mostrar os serviços ativos, parciais e descobertos, suas contribuições e a evolução do índice de pressão extrativa. Uma nova tentativa permite comparar o desempenho na mesma sessão.
 
 ### Vida e escudo
 
@@ -217,7 +223,8 @@ Antes da partida, o jogador escolhe uma ultimate, que fica fixa durante a run. E
 - Após os bosses 1 e 2, o jogador pode melhorar a arma atual ou escolher uma de 2 armas sorteadas, seguindo as regras do sorteio; os upgrades passam para a arma nova.
 - Cada uma das 6 armas especiais tem comportamento visualmente distinto.
 - Perder uma vida faz Elias reaparecer no mesmo ponto; perder as 3 permite iniciar uma nova tentativa sem estado quebrado ou recompensa indevida.
-- O encerramento mostra que o Sol foi estabilizado, reconhece o custo da missão e deixa uma perspectiva de reconstrução.
+- O Guardião e o último Legado levam à tentativa de extração. Ela falha, preserva a semente em Alfa Centauri e abre a cidade no presente.
+- A cidade apresenta previsões atualizadas pelo plano, dois testes e reinício. Planos distintos produzem coberturas e pressões extrativas diferentes.
 - Os textos e recursos do jogo respeitam a história e as regras de continuidade deste documento.
 
 ## 8. Ideias futuras

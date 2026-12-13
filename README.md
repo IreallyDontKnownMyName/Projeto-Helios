@@ -1,9 +1,9 @@
-# Apagão Solar — campanha jogável
+# Apagão Solar — campanha e simulação
 
-Shooter roguelike 2D top-down de ficção científica. Elias Varga atravessa três
-estágios, enfrenta os três chefes e recupera a semente de ignição para estabilizar
-o Sol. A branch `safe` fecha o escopo da Parte 1 para a hackathon. A campanha usa
-save local, áudio procedural, arte fornecida pela equipe e imagens provisórias.
+Elias Varga atravessa três estágios em busca da semente de ignição. Na branch
+`tempo`, a tentativa de extração falha e Elias volta à Terra no presente, onde o
+jogador prepara uma cidade para o próximo apagão. O combate se baseia na `safe`,
+a versão da Parte 1.
 
 ## Requisitos e execução
 
@@ -41,13 +41,42 @@ Pela linha de comando:
 2. **Coroa de Vidro** — ondas de 8, 10 e 12 Sentinelas, Medusas e Enxames; duas escolhas de
    powerup; chefe Rainha das Marés; recompensa de arma; Legado Solar.
 3. **Coração da Fornalha** — apenas o Guardião do Periastro, em três fases;
-   escolha de Legado Solar antes do debrief final.
+   escolha de Legado Solar antes da tentativa de extração em Alfa Centauri.
 
 Elias tem 3 vidas e um escudo com cargas recarregáveis. Ao perder uma vida, ele
 continua/volta no ponto em que estava com invencibilidade curta. O jogador mantém
 vidas, atributos e arma entre os estágios; perder as 3 vidas encerra a tentativa.
 O Canhão de Serviço começa com 4,8 disparos por segundo. A melhoria de Cadência
 continua disponível para todas as armas.
+
+## Parte 2 — a cidade no presente
+
+Depois do último Legado Solar, selecione **Tentar extrair a semente em Alfa
+Centauri** e depois **Acordar na Terra**. Para testar a simulação diretamente,
+abra `scenes/city/CitySimulation.tscn` e pressione **F6**. A cena
+`scenes/city/ExtractionPrompt.tscn` também abre a transição completa com **F6**.
+
+1. No presente, use os 8 créditos para preparar o hospital, a água e as
+   comunicações. O mapa mostra a cobertura prevista. Você pode remover medidas
+   e recuperar os créditos até iniciar o teste.
+2. Teste o apagão e confira a cobertura de cada serviço. Avance cinco anos para
+   investir o novo orçamento em geração local, armazenamento, eficiência ou
+   reaproveitamento.
+3. Simule o segundo apagão. O relatório compara a cobertura e o índice de
+   pressão extrativa. **Jogar de novo** conserva a última tentativa para uma
+   comparação na mesma sessão.
+
+Para reproduzir um plano com cobertura total, combine gerador solar móvel,
+proteção de transformadores e equipe comunitária no presente. Depois, escolha
+eficiência, reaproveitamento e armazenamento comunitário. Um plano de emergência
+com gerador a diesel, reserva de combustível e bomba manual deixa as comunicações
+sem cobertura.
+
+A simulação usa um índice didático de 0 a 100 e uma cidade fictícia. O contexto
+real vem dos efeitos de tempestades geomagnéticas na rede e da capacidade de
+redes locais de sustentar cargas essenciais durante interrupções.
+[NOAA](https://www.spaceweather.gov/impacts/electric-power-transmission) ·
+[Departamento de Energia dos EUA](https://www.energy.gov/cmei/systems/solar-integration-distributed-energy-resources-and-microgrids-basics)
 
 ## Progresso permanente e save
 
@@ -79,6 +108,8 @@ continua disponível para todas as armas.
 ```
 project.godot                     configuração principal e autoloads
 scenes/core/Game.tscn             partida/campanha
+scenes/city/                      tentativa de extração e simulação
+scripts/city/                     modelo, mapa e interface da cidade
 scenes/player/Player.tscn         Elias
 scenes/enemies/                   seis inimigos comuns
 scenes/stages/Stage1–3.tscn       ondas e fluxo dos estágios
@@ -130,6 +161,9 @@ GODOT="$HOME/Desktop/Godot.app/Contents/MacOS/Godot"
 # teste integrado da campanha, save, áudio, armas e chefes
 "$GODOT" --headless --path . --scene res://tests/SmokeTest.tscn
 
+# teste da cidade, cenários de cobertura e transição
+"$GODOT" --headless --path . --scene res://tests/CityTest.tscn
+
 # laboratório de armas/powerups
 "$GODOT" --headless --path . --scene res://scenes/weapons/lab/check_claude.tscn
 ```
@@ -143,12 +177,9 @@ Também foram executadas as verificações da main:
 "$GODOT" --headless --path . --script res://scripts/bosses/check_restart.gd
 ```
 
-O SmokeTest verifica a transição pelos três estágios e o debrief. Ele também
-confere vidas, escudo, recompensas, gravação do legado e o efeito do Raio Solar.
-Em Godot 4.7.2 no macOS, foram **214 verificações e 0 falhas**. Uma
-partida automatizada com eventos de teclado e mouse também percorreu as ondas e
-venceu os três chefes com o Canhão de Serviço, fazendo as nove escolhas e
-testando pausa, movimento, dash e Raio Solar.
+O SmokeTest cobre os três estágios, o save e a passagem da tentativa de extração
+para a cidade. O CityTest cobre orçamento, previsão e revisão do plano,
+comparação entre tentativas e resultados com serviços ativos ou descobertos.
 
 ### Checklist manual
 
@@ -159,7 +190,7 @@ testando pausa, movimento, dash e Raio Solar.
 5. Pausar com Esc, reiniciar e voltar ao menu.
 6. Passar por uma escolha de powerup, derrotar o primeiro chefe, escolher arma e
    Legado.
-7. Repetir nos estágios 2 e 3; conferir vitória/debrief.
+7. Repetir nos estágios 2 e 3. Tentar a extração, entrar na cidade e simular os dois apagões.
 8. Fechar e abrir o jogo; conferir que legado e volumes permaneceram.
 9. Testar save ausente/inválido e o botão de apagar progresso.
 

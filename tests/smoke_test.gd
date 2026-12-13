@@ -500,10 +500,22 @@ func _test_game_flow() -> void:
 				final_legacy.call("_select", 0)
 			await get_tree().process_frame
 			await get_tree().process_frame
-			_check(game.state == "victory", "derrotar o chefe final leva a victory")
-			_check(game.get_overlay() != null, "tela de vitória/debrief aparece")
-			var focused := get_viewport().gui_get_focus_owner()
-			_check(focused != null and focused.name == &"RetryButton", "vitória dá foco ao botão de jogar novamente")
+			_check(game.state == "extraction", "último legado leva à tentativa de extração")
+			var extraction := game.get_overlay()
+			_check(extraction != null, "ação de extrair a semente em Alfa Centauri aparece")
+			if extraction != null:
+				var focused := get_viewport().gui_get_focus_owner()
+				_check(focused != null and focused.name == &"PrimaryButton",
+						"tentativa de extração recebe foco para uso com Enter")
+				extraction.call("_on_primary_pressed")
+				await get_tree().process_frame
+				_check(game.state == "extraction_failed", "tentativa de extração falha")
+				extraction.call("_on_primary_pressed")
+				await get_tree().process_frame
+				await get_tree().process_frame
+				_check(game.state == "city", "falha na extração leva à cidade no presente")
+				_check(game.get_city() != null, "mapa de construção e gestão é integrado")
+				_check(not game.get_node("UI/HUD").visible, "HUD de combate fica oculto na cidade")
 
 	get_tree().paused = false
 	game.queue_free()
