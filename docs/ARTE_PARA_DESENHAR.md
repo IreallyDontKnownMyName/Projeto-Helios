@@ -68,6 +68,13 @@ Desenhar ícones quadrados simples e legíveis em tamanho pequeno.
 - [ ] Telas de pausa, derrota e resultado/vitória.
 - [ ] Elementos gráficos para controles e dicas de esquiva.
 
+### Ultimates
+- [ ] Ícones de escolha para Pulso Solar, Raio Solar e Escudo Solar.
+- [ ] Efeito circular do pulso e dissipação de projéteis.
+- [ ] Feixe da ultimate Raio Solar, distinguível do Lança-Laser lendário.
+- [ ] Efeito de ativação e aparência do escudo da ultimate.
+- [ ] Indicador de recarga e estado pronto da ultimate na HUD.
+
 ## Prioridade 2 — acabamento narrativo e feedback
 - [ ] Retrato de Elias para diálogos, briefing ou tela de resultado.
 - [ ] Ilustrações de briefing para os três estágios.
