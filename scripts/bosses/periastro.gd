@@ -1,6 +1,11 @@
 extends Node2D
 
 const BOSS_ART := preload("res://assets/placeholders/enemies/enemies_atlas.png")
+const SHIELD_PANEL_ART := preload("res://assets/art/bosses/boss_shield_panel.png")
+const SHIELD_PANEL_RADIUS := 76.0
+const SHIELD_PANEL_SCALE := 1.0
+## Metade do ângulo coberto pelo sprite (30 px de meia largura a 76 px do centro).
+const SHIELD_PANEL_HALF_ANGLE := 0.38
 const PROJECTILE_SCRIPT = preload("res://scripts/bosses/enemy_projectile.gd")
 const SPIRAL_STEPS := 18
 const SPIRAL_ANGLE_STEP := 0.12
@@ -83,7 +88,7 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void:
 	# Ataques com origem conhecida podem ser bloqueados por dois painéis orbitais.
 	if phase == 2 and source_position != Vector2.INF:
 		var source_angle := global_position.angle_to_point(source_position)
-		if absf(wrapf(source_angle - elapsed, -PI, PI)) < 0.30 or absf(wrapf(source_angle - elapsed - PI, -PI, PI)) < 0.30:
+		if absf(wrapf(source_angle - elapsed, -PI, PI)) < SHIELD_PANEL_HALF_ANGLE or absf(wrapf(source_angle - elapsed - PI, -PI, PI)) < SHIELD_PANEL_HALF_ANGLE:
 			return
 	# Na terceira fase, o núcleo pulsa por 2 segundos em cada ciclo de 8.
 	if phase == 3 and fmod(phase_time, 8.0) < 2.0:
@@ -284,7 +289,7 @@ func _draw() -> void:
 	_draw_body(colors[phase - 1])
 	if phase == 2 and _show_panels():
 		for offset in [0.0, PI]:
-			draw_arc(Vector2.ZERO, 62.0, elapsed + offset - 0.30, elapsed + offset + 0.30, 12, Color.CYAN, 9.0)
+			_draw_shield_panel(elapsed + offset)
 	if phase == 3:
 		var safe := _safe_arena()
 		var flame := Color(1.0, 0.18, 0.03, 0.24)
@@ -292,6 +297,13 @@ func _draw() -> void:
 		draw_rect(Rect2(to_local(Vector2(arena_rect.position.x, safe.end.y)), Vector2(arena_rect.size.x, arena_rect.end.y - safe.end.y)), flame)
 		draw_rect(Rect2(to_local(Vector2(arena_rect.position.x, safe.position.y)), Vector2(safe.position.x - arena_rect.position.x, safe.size.y)), flame)
 		draw_rect(Rect2(to_local(Vector2(safe.end.x, safe.position.y)), Vector2(arena_rect.end.x - safe.end.x, safe.size.y)), flame)
+
+## Escudo giratório: lado ciano virado para fora, deitado sobre o círculo.
+func _draw_shield_panel(angle: float) -> void:
+	var size := SHIELD_PANEL_ART.get_size() * SHIELD_PANEL_SCALE
+	draw_set_transform(Vector2.from_angle(angle) * SHIELD_PANEL_RADIUS, angle - PI * 0.5, Vector2.ONE)
+	draw_texture_rect(SHIELD_PANEL_ART, Rect2(-size * 0.5, size), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _show_panels() -> bool:
 	return true
