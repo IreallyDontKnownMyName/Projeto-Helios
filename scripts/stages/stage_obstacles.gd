@@ -1,7 +1,8 @@
 extends Node2D
 ## Obstáculos que flutuam pela arena e quicam nas paredes.
 ##
-## Cada obstáculo bloqueia o jogador e os inimigos comuns (empurra para fora),
+## Cada obstáculo causa dano ao encostar no jogador e o empurra para fora,
+## sem mudar a própria trajetória. Também bloqueia os inimigos comuns,
 ## absorve os tiros inimigos e os projéteis do jogador. Os chefes passam por
 ## baixo deles. Laser, arco e anel atingem inimigos direto, então não são
 ## bloqueados. A arte vem de assets/tiles/<estágio>_obstaculo.png.
@@ -16,6 +17,8 @@ const SETTINGS := {
 	2: {"count": 3, "speed": 60.0},
 	3: {"count": 2, "speed": 70.0},
 }
+## Dano ao jogador por contato (uma carga de escudo ou uma vida).
+const CONTACT_DAMAGE := 1
 ## Raio de colisão: um pouco menor que o desenho, para o contato parecer justo.
 const RADIUS := 24.0
 ## Faixa onde nascem: longe das linhas de entrada dos inimigos e do jogador.
@@ -78,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	_separate_obstacles()
 	for item in _items:
 		var center: Vector2 = to_global(item["pos"])
-		_push_player(item, center)
+		_push_player(center)
 		_push_enemies(center)
 		_absorb_enemy_shots(center)
 	queue_redraw()
@@ -115,7 +118,9 @@ func _separate_obstacles() -> void:
 			second["vel"] = (second["vel"] as Vector2).bounce(normal)
 
 
-func _push_player(item: Dictionary, center: Vector2) -> void:
+## Encostar no obstáculo causa dano e empurra o jogador para fora.
+## O movimento do obstáculo não muda com o contato.
+func _push_player(center: Vector2) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player == null or not player.visible:
 		return
@@ -123,18 +128,14 @@ func _push_player(item: Dictionary, center: Vector2) -> void:
 	var offset := player.global_position - center
 	if offset.length() >= reach:
 		return
+	if player.has_method("take_damage"):
+		# O Player ignora dano repetido durante a invulnerabilidade após um acerto.
+		player.call("take_damage", CONTACT_DAMAGE)
 	var normal := offset.normalized() if offset.length() > 0.001 else Vector2.DOWN
 	var target := center + normal * reach
-	var clamped := Vector2(
+	player.global_position = Vector2(
 		clampf(target.x, ARENA.position.x, ARENA.end.x),
 		clampf(target.y, ARENA.position.y, ARENA.end.y))
-	player.global_position = clamped
-	if clamped.distance_to(center) < reach - 1.0:
-		# Jogador encostado na parede: o obstáculo é que volta, para não esmagar.
-		item["vel"] = (item["vel"] as Vector2).bounce(normal)
-		item["pos"] = to_local(clamped - normal * reach)
-	elif (item["vel"] as Vector2).dot(normal) > 0.0:
-		item["vel"] = (item["vel"] as Vector2).bounce(normal)
 
 
 func _push_enemies(center: Vector2) -> void:
