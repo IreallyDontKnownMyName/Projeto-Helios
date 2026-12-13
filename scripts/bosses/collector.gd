@@ -73,15 +73,6 @@ func _on_enter_phase() -> void:
 	summon_points.clear()
 	summon_timer = maxf(summon_timer, 1.5)
 
-func _draw() -> void:
-	super._draw()
-	if dead or summon_warning <= 0.0:
-		return
-	for point in summon_points:
-		draw_arc(to_local(point), 24.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.2, 0.9), 3.0)
-		draw_line(to_local(point) + Vector2(-8, 0), to_local(point) + Vector2(8, 0), Color.WHITE, 2.0)
-		draw_line(to_local(point) + Vector2(0, -8), to_local(point) + Vector2(0, 8), Color.WHITE, 2.0)
-
 func _has_panels() -> bool:
 	return true
 

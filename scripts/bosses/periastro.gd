@@ -276,32 +276,6 @@ func _draw() -> void:
 		draw_rect(Rect2(to_local(Vector2(arena_rect.position.x, safe.end.y)), Vector2(arena_rect.size.x, arena_rect.end.y - safe.end.y)), flame)
 		draw_rect(Rect2(to_local(Vector2(arena_rect.position.x, safe.position.y)), Vector2(safe.position.x - arena_rect.position.x, safe.size.y)), flame)
 		draw_rect(Rect2(to_local(Vector2(safe.end.x, safe.position.y)), Vector2(arena_rect.end.x - safe.end.x, safe.size.y)), flame)
-		draw_rect(Rect2(to_local(safe.position), safe.size), Color(1.0, 0.25, 0.05, 0.8), false, 5.0)
-		if phase_time < 3.0:
-			draw_rect(Rect2(to_local(arena_rect.position + arena_rect.size * 0.2), arena_rect.size * 0.6), Color(1.0, 0.65, 0.1, 0.7), false, 3.0)
-		if fmod(phase_time, 8.0) < 2.0:
-			draw_arc(Vector2.ZERO, 52.0, 0.0, TAU, 32, Color.WHITE, 5.0)
-	draw_arc(Vector2.ZERO, 45.0, 0.0, TAU, 40, Color.WHITE, 3.0)
-	for i in range(phase):
-		draw_circle(Vector2.from_angle(elapsed + i * TAU / phase) * 24.0, 5.0, Color.WHITE)
-	if warning_kind >= 0:
-		var direction := Vector2.from_angle(warning_angle)
-		if warning_kind == 0:
-			draw_arc(Vector2.ZERO, 70.0, warning_angle - 0.52, warning_angle + 0.52, 20, Color.CYAN, 5.0)
-		elif warning_kind == 1:
-			draw_line(Vector2.ZERO, direction.rotated(-0.5) * 700.0, Color(1.0, 0.8, 0.2, 0.7), 3.0)
-			draw_line(Vector2.ZERO, direction.rotated(0.5) * 700.0, Color(1.0, 0.8, 0.2, 0.7), 3.0)
-		elif warning_kind == ATTACK_CROSS:
-			for arm in range(4):
-				draw_line(Vector2.ZERO, direction.rotated(arm * PI * 0.5) * 500.0, Color(1.0, 0.65, 0.25, 0.6), 4.0)
-		elif warning_kind == 3:
-			draw_arc(Vector2.ZERO, 75.0, 0.0, TAU, 40, Color(1.0, 0.3, 0.3, 0.7), 4.0)
-			# As faixas ciano indicam as duas brechas entre os braços da espiral.
-			var arc_end := warning_angle + float(SPIRAL_STEPS - 1) * SPIRAL_ANGLE_STEP
-			for offset in [0.0, PI]:
-				draw_arc(Vector2.ZERO, 82.0, arc_end + offset, warning_angle + PI + offset, 20, Color.CYAN, 6.0)
-		else:
-			draw_arc(Vector2.ZERO, 60.0, 0.0, TAU, 40, Color(1.0, 0.8, 0.2), 3.0)
 
 func _show_panels() -> bool:
 	return true

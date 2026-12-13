@@ -408,10 +408,6 @@ func _draw() -> void:
 	if not _alive:
 		return
 
-	if shield > 0:
-		var ring_alpha := 0.18 + 0.08 * float(mini(shield, 4))
-		draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 48, Color(0.35, 0.85, 1.0, ring_alpha), 2.0)
-
 	if _ultimate_shield_extra > 0:
 		# Anel dourado do Escudo Solar; pisca nos últimos 2 segundos.
 		var blink := _ultimate_shield_time > 2.0 or fmod(_ultimate_shield_time, 0.3) > 0.12
