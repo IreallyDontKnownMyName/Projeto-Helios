@@ -9,6 +9,14 @@ Os projéteis usam colisão provisória por distância de 16 unidades ao centro 
 
 As fases mudam em 2/3 e 1/3 da vida. Na fase 2, dois painéis giratórios bloqueiam ataques vindos de suas direções. Na fase 3, após 3 segundos de aviso, a área segura encolhe ao longo de 40 segundos até 60% da largura e altura; fora dela o jogador recebe dano uma vez por segundo. A cada 8 segundos o núcleo fica vulnerável por 2 segundos e recebe 50% a mais de dano. As espirais têm dois braços separados. O chefe anuncia padrões durante 0,9 a 1,1 segundo e faz pausas entre ataques. O arco ciano aponta a abertura do anel; linhas amarelas delimitam o leque; o círculo anuncia o padrão radial e a linha vermelha anuncia a rajada. As cores e formas são placeholders.
 
+## Chefes dos estágios 1 e 2
+
+Instancie scenes/bosses/collector.tscn ou scenes/bosses/tide_queen.tscn. Ambos usam os mesmos sinais, jogador, dano, arena e regras de remoção do Guardião. O Coletor muda de fase em metade da vida e usa painéis giratórios; a Rainha muda de fase em metade da vida e alterna anéis e um arco elétrico anunciado por uma linha amarela.
+
+Configure drone_scene no Coletor e swarm_scene na Rainha com a PackedScene de inimigo correspondente. Conecte summon_requested(scene, where) no controlador do estágio e instancie a cena recebida na posição global where; sem essa conexão ou sem cena configurada, a invocação não acontece. A Rainha só pede invocações na segunda fase. A demonstração isolada não inclui cenas de inimigos comuns, portanto não mostra invocações.
+
+Todos os bosses entram no grupo enemies. Os projéteis são provisórios, desenhados e atualizados pelo próprio boss, com colisão por distância; ainda não são nós em enemy_projectiles ou na camada física 5. A integração com as armas e o jogador reais precisa adaptar as colisões e testar os painéis com a origem dos disparos.
+
 ## Ultimates
 O componente scripts/bosses/ultimate.gd é independente do Player. Antes da partida, crie o componente como filho de um nó ativo e chame choose com uma das opções:
 - &"pulse": 100 de dano a alvos em raio de 300 unidades e remoção de projéteis compatíveis na área.
@@ -20,7 +28,7 @@ Ao pressionar o botão de ultimate, chame activate(origin_global, direction, tar
 A recarga padrão é de 18 segundos. O jogador pode escolher antes da primeira ativação; após a primeira ativação a escolha fica travada pelo restante da instância. Crie uma instância nova ao reiniciar a partida. activated(id, origin, direction) permite exibir o efeito; charge_changed(remaining, maximum) atualiza a HUD. A lógica do escudo permanece com o Player para respeitar o contrato da base.
 
 ## Arena de demonstração
-scenes/bosses/demo_periastro.tscn inclui um piloto temporário. Escolha 1 (pulso), 2 (raio) ou 3 (escudo), mova com WASD ou setas, mire com o mouse, atire com o botão esquerdo e use a ultimate com Q. Após vitória ou derrota, pressione R.
+scenes/bosses/demo_periastro.tscn inclui um piloto temporário. Antes da escolha de ultimate, use 7 para Coletor-Mãe, 8 para Rainha das Marés ou 9 para Guardião. Escolha 1 (pulso), 2 (raio) ou 3 (escudo), mova com WASD ou setas, mire com o mouse, atire com o botão esquerdo e use a ultimate com Q. Após vitória ou derrota, pressione R.
 
 Para usar antes da base existir, copie scenes/bosses e scripts/bosses para um projeto Godot 4 vazio, preservando os caminhos; configure a janela em 1280 × 720 e execute a cena de demonstração. O disparo da demo é um acerto instantâneo simplificado.
 
