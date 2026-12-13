@@ -1,5 +1,8 @@
 extends Node2D
 const PROJECTILE_SCRIPT = preload("res://scripts/bosses/enemy_projectile.gd")
+const SPIRAL_STEPS := 18
+const SPIRAL_ANGLE_STEP := 0.12
+const SPIRAL_INTERVAL := 0.12
 ## Guardião autocontido. O integrador chama take_damage e conecta defeated.
 signal defeated
 signal phase_changed(phase: int)
@@ -27,6 +30,7 @@ var flame_damage_timer := 0.0
 var spiral_timer := 0.0
 var spiral_remaining := 0
 var spiral_angle := 0.0
+var spiral_base_angle := 0.0
 
 func get_hit_radius() -> float:
 	return 38.0
@@ -92,6 +96,8 @@ func _on_enter_phase() -> void:
 	warning_kind = -1
 	warning_time = 0.0
 	attack_timer = 1.5
+	if phase == 3:
+		spiral_base_angle = global_position.angle_to_point(player.global_position) if is_instance_valid(player) else 0.0
 
 func _process(delta: float) -> void:
 	if dead:
@@ -112,12 +118,12 @@ func _process(delta: float) -> void:
 			attack_timer = 1.45 if phase < 3 else 2.4
 	else:
 		attack_timer -= delta
-		if attack_timer <= 0.0 and is_instance_valid(player):
+		if attack_timer <= 0.0 and spiral_remaining == 0 and is_instance_valid(player):
 			_prepare_attack()
 	queue_redraw()
 
 func _prepare_attack() -> void:
-	warning_angle = global_position.angle_to_point(player.global_position)
+	warning_angle = spiral_base_angle if phase == 3 else global_position.angle_to_point(player.global_position)
 	warning_kind = 3 if phase == 3 else attack_index % (phase + 1)
 	attack_index += 1
 	warning_time = 0.9
@@ -144,7 +150,7 @@ func _fire_warned() -> void:
 		3:
 			# Dois braços abertos, espaçados e emitidos ao longo do tempo.
 			spiral_angle = warning_angle
-			spiral_remaining = 18
+			spiral_remaining = SPIRAL_STEPS
 			spiral_timer = 0.0
 
 func _safe_arena() -> Rect2:
@@ -159,9 +165,9 @@ func _update_final_phase(delta: float) -> void:
 		if spiral_timer <= 0.0:
 			_spawn(spiral_angle, projectile_speed * 0.8)
 			_spawn(spiral_angle + PI, projectile_speed * 0.8)
-			spiral_angle += 0.18
+			spiral_angle += SPIRAL_ANGLE_STEP
 			spiral_remaining -= 1
-			spiral_timer += 0.12
+			spiral_timer += SPIRAL_INTERVAL
 	flame_damage_timer -= delta
 	if phase_time >= 3.0 and is_instance_valid(player) and not _safe_arena().has_point(player.global_position) and flame_damage_timer <= 0.0:
 		if player.has_method("take_damage"):
@@ -230,6 +236,10 @@ func _draw() -> void:
 			draw_line(Vector2.ZERO, direction.rotated(0.5) * 700.0, Color(1.0, 0.8, 0.2, 0.7), 3.0)
 		elif warning_kind == 3:
 			draw_arc(Vector2.ZERO, 75.0, 0.0, TAU, 40, Color(1.0, 0.3, 0.3, 0.7), 4.0)
+			# As faixas ciano indicam as duas brechas entre os braços da espiral.
+			var arc_end := warning_angle + float(SPIRAL_STEPS - 1) * SPIRAL_ANGLE_STEP
+			for offset in [0.0, PI]:
+				draw_arc(Vector2.ZERO, 82.0, arc_end + offset, warning_angle + PI + offset, 20, Color.CYAN, 6.0)
 		else:
 			draw_arc(Vector2.ZERO, 60.0, 0.0, TAU, 40, Color(1.0, 0.8, 0.2), 3.0)
 

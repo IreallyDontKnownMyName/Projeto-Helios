@@ -57,6 +57,28 @@ func run_checks() -> void:
 	boss.warning_time = 0.01
 	boss._process(0.02)
 	check(boss.spiral_remaining == 18 and boss.attack_timer >= 2.16, "espiral tem tempo para terminar antes do próximo aviso")
+	for i in range(18):
+		boss._update_final_phase(0.12)
+	check(boss.bullets.size() == 36 and boss.spiral_remaining == 0, "espiral emite todos os projéteis dos dois braços")
+	var angles: Array[float] = []
+	for bullet in boss.bullets:
+		angles.append(fposmod(bullet.velocity.angle(), TAU))
+	angles.sort()
+	var largest_gap := 0.0
+	for i in range(angles.size()):
+		var next_angle := angles[(i + 1) % angles.size()]
+		var gap := fposmod(next_angle - angles[i], TAU)
+		largest_gap = maxf(largest_gap, gap)
+	check(largest_gap >= 1.0, "espiral mantém uma brecha angular ampla")
+	boss._clear_all_projectiles()
+	boss.spiral_remaining = 2
+	boss.spiral_timer = 0.0
+	boss.attack_timer = 0.0
+	boss.warning_kind = -1
+	boss._process(0.01)
+	check(boss.spiral_remaining == 1 and boss.warning_kind == -1, "não interrompe espiral se o quadro atrasar")
+	boss.spiral_remaining = 0
+	boss._clear_all_projectiles()
 	boss.phase_time = 3.0
 	var ultimate = load("res://scripts/bosses/ultimate.gd").new()
 	arena.add_child(ultimate)
