@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<!-- PLACEHOLDER: substituir pela arte final mantendo o mesmo nome de arquivo. -->
+<rect x="6" y="6" width="116" height="116" rx="18" fill="#10131c" stroke="#4dffe6" stroke-width="6"/>
+<g fill="none" stroke="#4dffe6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><circle cx="64" cy="58" r="34"/><path d="M58 52 L72 58 L58 64 Z" fill="#4dffe6"/></g>
+<text x="64" y="116" font-family="sans-serif" font-size="16" font-weight="bold" fill="#4dffe6" text-anchor="middle">ANEL</text>
+</svg>

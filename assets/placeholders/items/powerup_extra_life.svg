@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<!-- PLACEHOLDER: substituir pela arte final mantendo o mesmo nome de arquivo. -->
+<rect x="6" y="6" width="116" height="116" rx="18" fill="#10131c" stroke="#ff73b3" stroke-width="6"/>
+<g fill="none" stroke="#ff73b3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M64 96 C30 72 24 56 30 44 C38 28 58 30 64 46 C70 30 90 28 98 44 C104 56 98 72 64 96 Z" fill="#ff73b3" fill-opacity="0.35"/></g>
+<text x="64" y="116" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ff73b3" text-anchor="middle">VIDA</text>
+</svg>

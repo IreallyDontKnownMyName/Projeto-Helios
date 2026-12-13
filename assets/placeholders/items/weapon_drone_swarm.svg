@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<!-- PLACEHOLDER: substituir pela arte final mantendo o mesmo nome de arquivo. -->
+<rect x="6" y="6" width="116" height="116" rx="18" fill="#10131c" stroke="#73ff8c" stroke-width="6"/>
+<g fill="none" stroke="#73ff8c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M40 34 L52 46 L40 58 L28 46 Z"/><path d="M88 34 L100 46 L88 58 L76 46 Z"/><path d="M64 66 L76 78 L64 90 L52 78 Z"/></g>
+<text x="64" y="116" font-family="sans-serif" font-size="16" font-weight="bold" fill="#73ff8c" text-anchor="middle">DRONES</text>
+</svg>
