@@ -1,21 +1,23 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
-[ext_resource type="PackedScene" path="res://scenes/ui/ScreenFrame.tscn" id="2_frame"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/main_menu/main_menu.png" id="2_backdrop"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/main_menu/planet_lava_sheet.png" id="3_lava"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/main_menu/planet_star_sheet.png" id="4_star"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_controls"]
-bg_color = Color(0.025, 0.045, 0.07, 0.97)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.32, 0.65, 0.8, 0.55)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
+bg_color = Color(0.025, 0.035, 0.06, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.88, 0.7, 0.3, 0.8)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 8
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 18
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -27,9 +29,86 @@ grow_vertical = 2
 mouse_filter = 0
 script = ExtResource("1_menu")
 
-[node name="ScreenFrame" parent="." instance=ExtResource("2_frame")]
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("2_backdrop")
+expand_mode = 1
+stretch_mode = 0
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="LavaPlanet" type="Sprite2D" parent="."]
+position = Vector2(0, 720)
+texture_filter = 1
+texture = ExtResource("3_lava")
+hframes = 8
+vframes = 8
+scale = Vector2(2, 2)
+
+[node name="Star" type="Sprite2D" parent="."]
+position = Vector2(1280, 0)
+texture_filter = 1
+texture = ExtResource("4_star")
+hframes = 8
+vframes = 9
+scale = Vector2(2, 2)
+
+[node name="IniciarButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 620.0
+offset_top = 402.0
+offset_right = 1240.0
+offset_bottom = 472.0
+focus_mode = 2
+mouse_default_cursor_shape = 2
+tooltip_text = "Iniciar expedição"
+
+[node name="ConfiguracoesButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 620.0
+offset_top = 472.0
+offset_right = 1240.0
+offset_bottom = 534.0
+focus_mode = 2
+mouse_default_cursor_shape = 2
+tooltip_text = "Configurações e controles"
+
+[node name="SairButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 620.0
+offset_top = 536.0
+offset_right = 1240.0
+offset_bottom = 608.0
+focus_mode = 2
+mouse_default_cursor_shape = 2
+tooltip_text = "Sair do jogo"
+
+[node name="SettingsPanel" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="SettingsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.01, 0.012, 0.025, 0.84)
+
+[node name="Center" type="CenterContainer" parent="SettingsPanel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,137 +117,82 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Content" type="VBoxContainer" parent="Center"]
+[node name="Card" type="PanelContainer" parent="SettingsPanel/Center"]
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
-custom_minimum_size = Vector2(560, 0)
-theme_override_constants/separation = 12
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
+
+[node name="Margin" type="MarginContainer" parent="SettingsPanel/Center/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 28
+
+[node name="Content" type="VBoxContainer" parent="SettingsPanel/Center/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
 mouse_filter = 2
 
-[node name="Title" type="Label" parent="Center/Content"]
+[node name="Title" type="Label" parent="SettingsPanel/Center/Card/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
-theme_override_colors/font_outline_color = Color(1, 0.38, 0.12, 0.24)
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 62
-text = "APAGÃO SOLAR"
+theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
+theme_override_font_sizes/font_size = 38
+text = "CONFIGURAÇÕES"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Center/Content"]
+[node name="Subtitle" type="Label" parent="SettingsPanel/Center/Card/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.57, 0.66, 0.77, 1)
-theme_override_font_sizes/font_size = 19
-text = "O sol apagou. Três setores ainda resistem."
-horizontal_alignment = 1
-
-[node name="Spacer" type="Control" parent="Center/Content"]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="StartButton" type="Button" parent="Center/Content"]
-custom_minimum_size = Vector2(400, 52)
-layout_mode = 2
-size_flags_horizontal = 4
-focus_mode = 2
-text = "Iniciar"
-
-[node name="ControlsButton" type="Button" parent="Center/Content"]
-custom_minimum_size = Vector2(400, 52)
-layout_mode = 2
-size_flags_horizontal = 4
-focus_mode = 2
-toggle_mode = true
+theme_override_colors/font_color = Color(0.62, 0.72, 0.82, 1)
+theme_override_font_sizes/font_size = 17
 text = "Controles"
-
-[node name="QuitButton" type="Button" parent="Center/Content"]
-custom_minimum_size = Vector2(400, 52)
-layout_mode = 2
-size_flags_horizontal = 4
-focus_mode = 2
-text = "Sair"
-
-[node name="ControlsPanel" type="PanelContainer" parent="Center/Content"]
-visible = false
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_controls")
-
-[node name="Margin" type="MarginContainer" parent="Center/Content/ControlsPanel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 14
-
-[node name="VBox" type="VBoxContainer" parent="Center/Content/ControlsPanel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 6
-mouse_filter = 2
-
-[node name="Header" type="Label" parent="Center/Content/ControlsPanel/Margin/VBox"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.44, 0.87, 0.98, 1)
-theme_override_font_sizes/font_size = 16
-text = "CONTROLES"
 horizontal_alignment = 1
 
-[node name="Move" type="Label" parent="Center/Content/ControlsPanel/Margin/VBox"]
+[node name="Move" type="Label" parent="SettingsPanel/Center/Card/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.78, 0.84, 0.9, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 1)
+theme_override_font_sizes/font_size = 17
 text = "WASD / setas — mover"
 
-[node name="Aim" type="Label" parent="Center/Content/ControlsPanel/Margin/VBox"]
+[node name="Aim" type="Label" parent="SettingsPanel/Center/Card/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.78, 0.84, 0.9, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 1)
+theme_override_font_sizes/font_size = 17
 text = "Mouse — mirar"
 
-[node name="Shoot" type="Label" parent="Center/Content/ControlsPanel/Margin/VBox"]
+[node name="Shoot" type="Label" parent="SettingsPanel/Center/Card/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.78, 0.84, 0.9, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 1)
+theme_override_font_sizes/font_size = 17
 text = "Clique esquerdo / Espaço — atirar"
 
-[node name="Pause" type="Label" parent="Center/Content/ControlsPanel/Margin/VBox"]
+[node name="Pause" type="Label" parent="SettingsPanel/Center/Card/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.78, 0.84, 0.9, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 1)
+theme_override_font_sizes/font_size = 17
 text = "Esc — pausar"
 
-[node name="FooterLeft" type="Label" parent="."]
-layout_mode = 1
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -38.0
-offset_right = 520.0
-offset_bottom = -16.0
+[node name="Spacer" type="Control" parent="SettingsPanel/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.45, 0.55, 0.66, 1)
-theme_override_font_sizes/font_size = 12
-text = "PROTÓTIPO JOGÁVEL · VISUAL GEOMÉTRICO"
 
-[node name="FooterRight" type="Label" parent="."]
-layout_mode = 1
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -320.0
-offset_top = -38.0
-offset_right = -24.0
-offset_bottom = -16.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.45, 0.55, 0.66, 1)
-theme_override_font_sizes/font_size = 12
-text = "GODOT 4.7 · v0.1"
-horizontal_alignment = 2
+[node name="FullscreenToggle" type="CheckButton" parent="SettingsPanel/Center/Card/Margin/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.9, 0.86, 0.7, 1)
+theme_override_font_sizes/font_size = 18
+text = "Tela cheia"
+
+[node name="CloseButton" type="Button" parent="SettingsPanel/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(240, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Voltar"
