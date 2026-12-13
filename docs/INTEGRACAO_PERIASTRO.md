@@ -15,3 +15,11 @@ As fases mudam em 2/3 e 1/3 da vida. O chefe anuncia padrões durante 0,9 a 1,1 
 4. Ajuste colisão, tamanho de arena e balanceamento na integração com o Player real.
 
 O repositório ainda não contém project.godot nem Player. Este módulo não foi executado no Godot e não deve ser considerado validado até a integração.
+
+## Arena de demonstração
+
+A cena scenes/bosses/demo_periastro.tscn contém um piloto temporário, ataque e reinício. Abra a cena e execute-a no editor Godot 4 depois que o projeto principal existir. Na demonstração, use WASD ou setas para mover, mouse para mirar e botão esquerdo para disparar. Após vitória ou derrota, pressione R.
+
+Para usar antes da base existir, copie as pastas scenes/bosses e scripts/bosses para um projeto Godot 4 vazio, mantendo os caminhos. Configure a janela com resolução de 1280 × 720, importe o projeto e execute a cena de demonstração. Ela usa acerto instantâneo simplificado e vida provisória apenas para avaliar padrões, não representa a implementação definitiva da arma ou do jogador.
+
+**Estado de validação:** a cena e os scripts foram preparados, mas não executados: o Godot não estava instalado no ambiente e a rede estava indisponível para obtê-lo. Os passos acima precisam ser realizados e os erros corrigidos antes de integrar a main.
