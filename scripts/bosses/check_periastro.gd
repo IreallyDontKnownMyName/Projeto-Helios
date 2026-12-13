@@ -2,6 +2,7 @@ extends SceneTree
 var failures := 0
 var defeated_count := 0
 var shield_received := 0.0
+var summon_count := 0
 func _initialize() -> void:
 	call_deferred("run_checks")
 func check(condition: bool, label: String) -> void:
@@ -74,6 +75,9 @@ func run_checks() -> void:
 	check(not demo.choosing and demo.boss.is_processing(), "demo inicia após escolha")
 	demo.queue_free()
 	await process_frame
+	player = Node2D.new()
+	player.position = Vector2(640, 500)
+	root.add_child(player)
 	for path in ["res://scenes/bosses/collector.tscn", "res://scenes/bosses/tide_queen.tscn"]:
 		var encounter = load(path).instantiate()
 		root.add_child(encounter)
@@ -84,6 +88,18 @@ func run_checks() -> void:
 		encounter.warning_kind = 2
 		encounter._fire_warned()
 		check(encounter.bullets.size() > 0, path + ": anel de projéteis")
+		encounter.drone_scene = PackedScene.new()
+		encounter.summon_requested.connect(func(_scene, _where): summon_count += 1)
+		encounter.player = player
+		encounter.summon_timer = 0.0
+		encounter._process(0.1)
+		check(summon_count > 0, path + ": solicita invocação")
+		summon_count = 0
+		if path.contains("tide_queen"):
+			encounter.warning_kind = 4
+			encounter.arc_y = 500.0
+			encounter._fire_warned()
+			check(encounter.arc_active > 0.0, "arco elétrico é ativado")
 		encounter.queue_free()
 	print("Failures: ", failures)
 	quit(1 if failures else 0)
