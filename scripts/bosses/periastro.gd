@@ -18,6 +18,15 @@ const ATTACK_CROSS := 5
 @export var projectile_damage: int = 1
 @export var projectile_speed: float = 180.0
 @export_range(0.5, 1.0, 0.05) var attack_recovery_scale := 1.0
+## Movimento lateral em px/s (0 desliga). O chefe desliza de um lado a outro.
+@export var sway_speed: float = 0.0
+## Distância máxima para cada lado a partir da posição inicial.
+@export var sway_range: float = 360.0
+## Abaixo desta fração de vida o chefe entra em fúria.
+@export var enrage_threshold: float = 0.25
+## Na fúria, a pausa entre ataques é multiplicada por isto e o movimento acelera.
+@export var enrage_recovery_scale: float = 0.65
+@export var enrage_sway_scale: float = 1.6
 
 var health: float
 var phase: int = 1
@@ -30,6 +39,10 @@ var warning_kind: int = -1
 var bullets: Array[Node2D] = []
 var dead: bool = false
 var player: Node2D
+var enraged := false
+var _sway_origin_x := 0.0
+var _sway_phase := 0.0
+var _sway_ready := false
 var phase_time := 0.0
 var flame_damage_timer := 0.0
 var spiral_timer := 0.0
@@ -112,6 +125,8 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player") as Node2D
 	_prune_projectiles()
+	_update_sway(delta)
+	_update_enrage()
 	if phase == 3:
 		_update_final_phase(delta)
 	if warning_kind >= 0:
@@ -120,12 +135,39 @@ func _process(delta: float) -> void:
 			_fire_warned()
 			warning_kind = -1
 			# O próximo aviso espera a espiral atual terminar.
-			attack_timer = (1.45 if phase < 3 else 2.4) * attack_recovery_scale
+			attack_timer = (1.45 if phase < 3 else 2.4) * attack_recovery_scale * (enrage_recovery_scale if enraged else 1.0)
 	else:
 		attack_timer -= delta
 		if attack_timer <= 0.0 and spiral_remaining == 0 and is_instance_valid(player):
 			_prepare_attack()
 	queue_redraw()
+
+## Desliza de um lado a outro (seno suave), sem sair da arena.
+func _update_sway(delta: float) -> void:
+	if sway_speed <= 0.0 or sway_range <= 0.0:
+		return
+	if not _sway_ready:
+		_sway_origin_x = position.x
+		_sway_ready = true
+	var speed := sway_speed * (enrage_sway_scale if enraged else 1.0)
+	_sway_phase += delta * speed / sway_range
+	var x := _sway_origin_x + sin(_sway_phase) * sway_range
+	var margin := get_hit_radius()
+	var parent_x := global_position.x - position.x
+	position.x = clampf(x, arena_rect.position.x + margin - parent_x, arena_rect.end.x - margin - parent_x)
+
+
+## Fúria: abaixo de enrage_threshold ataca mais rápido, se move mais rápido e fica avermelhado.
+func _update_enrage() -> void:
+	if not enraged and health <= max_health * enrage_threshold:
+		enraged = true
+		var audio := get_node_or_null("/root/AudioManager")
+		if audio != null:
+			audio.call("play_sfx", "boss_phase", -4.0, 0.0)
+	if enraged:
+		var pulse := 0.5 + 0.5 * sin(elapsed * 9.0)
+		modulate = Color(1.0 + 0.35 * pulse, 0.75 - 0.2 * pulse, 0.7 - 0.2 * pulse)
+
 
 func _prepare_attack() -> void:
 	warning_angle = spiral_base_angle if phase == 3 else global_position.angle_to_point(player.global_position)
