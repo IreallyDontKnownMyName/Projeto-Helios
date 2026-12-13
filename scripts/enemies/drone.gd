@@ -46,7 +46,6 @@ func _behaviour(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_arc(Vector2.ZERO, 20.0, 0.0, TAU, 28, Color(0.37, 0.90, 1.0, 0.18), 1.0, true)
 	draw_set_transform(Vector2.ZERO, _visual_angle, Vector2.ONE)
 	var sprite_size := DRONE_TEXTURE.get_size()
 	draw_texture(DRONE_TEXTURE, -sprite_size * 0.5)
