@@ -84,3 +84,39 @@ Toda arma estende `scripts/weapons/weapon_base.gd`:
 
 ## Antes de integrar
 Abrir o projeto no Godot, jogar até onde o módulo permite e registrar falhas conhecidas no relatório da branch.
+
+
+## Pendências para terminar o projeto
+
+Estas tarefas ainda precisam ser verificadas e implementadas. A arena existente é um protótipo, não a campanha completa. Antes de trabalhar, incorpore a main atual à sua branch, preservando seus próprios commits.
+
+### deepseek — maior volume: base e campanha
+- [ ] Criar projeto principal, menus, controles, pausa, opções, HUD, telas de vitória/derrota e reinício.
+- [ ] Completar jogador: movimento, mira, arma, dash, escudo, vidas, respawn e invencibilidade; integrar ultimate e HUD.
+- [ ] Implementar os seis inimigos comuns, ondas dos dois primeiros estágios, cenários provisórios e transição ao terceiro chefe.
+- [ ] Conectar ondas, chefes, escolhas, recompensas e encerramento; preservar estado da run e limpar projéteis.
+- [ ] Implementar progresso permanente entre tentativas com gravação local, distinto do reinício da run; tolerar save ausente ou inválido.
+- [ ] Integrar eventos de áudio e volumes geral, música e efeitos, com placeholders e tolerância a arquivos ausentes. Seguir docs/AUDIO_NECESSARIO.md.
+- [ ] Documentar execução e exportação no PC; testar campanha, derrota, reinício, pausa e save.
+
+### gpt-sol — poucas tarefas difíceis: chefes e ultimate
+- [ ] Integrar os três chefes existentes à campanha pelos contratos, incluindo sinais, colisões, limpeza e transições.
+- [ ] Revisar padrões, avisos, fases, desempenho e justiça da arena e dos ataques; manter espaço para esquiva.
+- [ ] Integrar as três ultimates ao jogador real: proteção temporária, recarga, HUD e reinício; testar sem alvos.
+- [ ] Documentar verificações e corrigir os problemas identificados.
+
+### claude — poucas tarefas difíceis: armas e escolhas
+- [ ] Integrar armas e recompensas existentes ao jogador real, com mira, cadência, colisões, troca e preservação de melhorias.
+- [ ] Validar as seis armas, sorteios sem duplicatas, três opções de powerup, vida extra, pausa e reinício.
+- [ ] Ajustar interface e descrições e tornar os gatilhos de escolha reutilizáveis pela campanha.
+- [ ] Testar interações entre armas, chefes e melhorias acumuladas; documentar contrato e limitações.
+
+### main — integração estável
+- [ ] Revisar e integrar o trabalho das branches após testes no Godot e resolução de conflitos.
+- [ ] Testar run completa, derrota, reinício, controles, áudio e save.
+- [ ] Integrar arte final feita pela equipe, registrar créditos/licenças de músicas e atualizar README e exportação.
+
+### Alinhar regras antes de concluir
+O pedido original inclui melhorias permanentes e escolher uma entre três opções de powerup ao fim de cada estágio. A direção atual exclui progresso permanente e prevê duas escolhas durante cada um dos dois primeiros estágios, nenhuma no terceiro. O trabalho acima inclui o save solicitado. Atualizar a direção e o fluxo para refletir o pedido original e definir como a escolha após o terceiro estágio será útil depois da vitória.
+
+Consultar docs/ARTE_PARA_DESENHAR.md e docs/AUDIO_NECESSARIO.md. As IAs devem usar somente artes provisórias; a arte definitiva é feita pela equipe.

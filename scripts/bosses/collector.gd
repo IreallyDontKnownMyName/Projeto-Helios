@@ -1,0 +1,107 @@
+extends "res://scripts/bosses/periastro.gd"
+## Coletor-Mãe: anéis giratórios e invocação configurável de drones.
+signal summon_requested(scene: PackedScene, where: Vector2)
+@export var drone_scene: PackedScene
+@export var summon_interval: float = 8.0
+@export var summon_warning_duration: float = 1.0
+var summon_timer := 5.0
+var summon_warning := 0.0
+var summon_points: Array[Vector2] = []
+
+func _ready() -> void:
+	super._ready()
+	add_to_group("enemies")
+
+func take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void:
+	if dead or amount <= 0.0:
+		return
+	if phase == 2 and _has_panels() and source_position != Vector2.INF:
+		var source_angle := global_position.angle_to_point(source_position)
+		if absf(wrapf(source_angle - elapsed, -PI, PI)) < 0.30 or absf(wrapf(source_angle - elapsed - PI, -PI, PI)) < 0.30:
+			return
+	health = maxf(0.0, health - amount)
+	health_changed.emit(health, max_health)
+	if health <= 0.0:
+		dead = true
+		_disable_hurtbox()
+		_clear_all_projectiles()
+		warning_kind = -1
+		queue_redraw()
+		defeated.emit()
+	elif phase == 1 and health <= max_health * 0.5:
+		phase = 2
+		_on_enter_phase()
+		phase_changed.emit(phase)
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if dead or not is_instance_valid(player):
+		return
+	if summon_warning > 0.0:
+		summon_warning = maxf(0.0, summon_warning - delta)
+		if summon_warning == 0.0:
+			if drone_scene != null and _can_summon():
+				for point in summon_points:
+					summon_requested.emit(drone_scene, point)
+			summon_points.clear()
+			summon_timer = maxf(summon_interval, 0.1)
+	else:
+		summon_timer -= delta
+		if summon_timer <= 0.0 and drone_scene != null and _can_summon():
+			_prepare_summon()
+
+func _prepare_summon() -> void:
+	summon_points.clear()
+	var safe := arena_rect.grow(-24.0)
+	if safe.size.x <= 0.0 or safe.size.y <= 0.0:
+		safe = arena_rect
+	var count := _summon_count()
+	var spacing := minf(46.0, safe.size.x / float(maxi(count - 1, 1)))
+	var half_span := float(count - 1) * spacing * 0.5
+	var center_x := clampf(global_position.x, safe.position.x + half_span, safe.end.x - half_span)
+	for i in range(count):
+		var x_offset := (float(i) - float(count - 1) * 0.5) * spacing
+		var point := Vector2(center_x + x_offset, global_position.y + 70)
+		point.y = clampf(point.y, safe.position.y, safe.end.y)
+		summon_points.append(point)
+	summon_warning = maxf(summon_warning_duration, 0.1)
+	queue_redraw()
+
+func _on_enter_phase() -> void:
+	super._on_enter_phase()
+	summon_warning = 0.0
+	summon_points.clear()
+	summon_timer = maxf(summon_timer, 1.5)
+
+func _draw() -> void:
+	super._draw()
+	if dead or summon_warning <= 0.0:
+		return
+	for point in summon_points:
+		draw_arc(to_local(point), 24.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.2, 0.9), 3.0)
+		draw_line(to_local(point) + Vector2(-8, 0), to_local(point) + Vector2(8, 0), Color.WHITE, 2.0)
+		draw_line(to_local(point) + Vector2(0, -8), to_local(point) + Vector2(0, 8), Color.WHITE, 2.0)
+
+func _has_panels() -> bool:
+	return true
+
+func _can_summon() -> bool:
+	return true
+
+func _summon_count() -> int:
+	return 1
+
+func _draw_body(color: Color) -> void:
+	draw_rect(Rect2(-33, -33, 66, 66), color)
+	draw_rect(Rect2(-27, -27, 54, 54), Color(0.18, 0.2, 0.26), false, 4.0)
+	draw_line(Vector2(-33, 0), Vector2(33, 0), Color.WHITE, 2.0)
+
+func _prepare_attack() -> void:
+	warning_angle = elapsed * 0.5
+	warning_kind = 2
+	warning_time = 1.0
+
+func _fire_warned() -> void:
+	for i in range(14):
+		_spawn(warning_angle + TAU * float(i) / 14.0, projectile_speed * 0.72)
+
