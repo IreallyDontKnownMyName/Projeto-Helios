@@ -1,0 +1,108 @@
+extends Node2D
+## Arena provisória para testar o chefe sem depender do jogador principal.
+const BOSS_SCENE = preload("res://scenes/bosses/periastro.tscn")
+const ARENA = Rect2(0, 0, 1280, 720)
+var boss: Node2D
+var pilot: Node2D
+var player_health: float = 100.0
+var shot_timer: float = 0.0
+var invulnerability: float = 0.0
+var ended: bool = false
+var status: String = ""
+var boss_health: float = 600.0
+var boss_max: float = 600.0
+var phase: int = 1
+
+func _ready() -> void:
+	_start()
+
+func _start() -> void:
+	ended = false
+	status = ""
+	player_health = 100.0
+	shot_timer = 0.0
+	invulnerability = 0.0
+	pilot = DemoPilot.new()
+	pilot.demo = self
+	pilot.position = Vector2(640, 580)
+	pilot.add_to_group("player")
+	add_child(pilot)
+	boss = BOSS_SCENE.instantiate()
+	boss.position = Vector2(640, 150)
+	boss.arena_rect = ARENA
+	boss.player_path = boss.get_path_to(pilot) if boss.is_inside_tree() else NodePath("../DemoPilot")
+	add_child(boss)
+	boss.health_changed.connect(_on_health_changed)
+	boss.phase_changed.connect(_on_phase_changed)
+	boss.defeated.connect(_on_defeated)
+	boss_health = boss.health
+	boss_max = boss.max_health
+	phase = boss.phase
+
+func _process(delta: float) -> void:
+	if ended:
+		if Input.is_key_pressed(KEY_R):
+			get_tree().reload_current_scene()
+		return
+	invulnerability = maxf(0.0, invulnerability - delta)
+	shot_timer -= delta
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and shot_timer <= 0.0:
+		shot_timer = 0.12
+		var direction := pilot.global_position.direction_to(get_global_mouse_position())
+		var target := boss.global_position - pilot.global_position
+		# Demonstração simplificada: acerta se a mira passa pelo corpo do chefe.
+		var along := target.dot(direction)
+		var perpendicular := absf(target.cross(direction))
+		if along > 0.0 and perpendicular < 40.0:
+			boss.take_damage(12.0)
+	queue_redraw()
+
+func hurt(amount: float) -> void:
+	if ended or invulnerability > 0.0:
+		return
+	player_health = maxf(0.0, player_health - amount)
+	invulnerability = 0.5
+	if player_health <= 0.0:
+		ended = true
+		status = "DERROTA — pressione R para reiniciar"
+		boss.set_process(false)
+	queue_redraw()
+
+func _on_health_changed(current: float, maximum: float) -> void:
+	boss_health = current
+	boss_max = maximum
+
+func _on_phase_changed(new_phase: int) -> void:
+	phase = new_phase
+
+func _on_defeated() -> void:
+	ended = true
+	status = "VITÓRIA — pressione R para reiniciar"
+
+func _draw() -> void:
+	draw_rect(ARENA, Color(0.035, 0.02, 0.07))
+	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | botão esquerdo: disparar | R: reiniciar após fim", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d   Chefe: %d/%d   Fase: %d" % [player_health, boss_health, boss_max, phase], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+	if not status.is_empty():
+		draw_string(ThemeDB.fallback_font, Vector2(350, 360), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
+
+class DemoPilot extends Node2D:
+	var demo: Node2D
+	func _ready() -> void:
+		name = "DemoPilot"
+	func _process(delta: float) -> void:
+		if demo.ended:
+			return
+		var move := Vector2(
+			float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
+			float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
+		).normalized()
+		position += move * 260.0 * delta
+		position.x = clampf(position.x, 16.0, 1264.0)
+		position.y = clampf(position.y, 75.0, 704.0)
+		queue_redraw()
+	func take_damage(amount: float) -> void:
+		demo.hurt(amount)
+	func _draw() -> void:
+		var color := Color.CYAN if demo.invulnerability <= 0.0 else Color.WHITE
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -15), Vector2(12, 12), Vector2(0, 7), Vector2(-12, 12)]), color)
