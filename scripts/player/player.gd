@@ -31,6 +31,7 @@ const STAT_SHIELD_RECHARGE := &"shield_recharge_mult"
 @export var invulnerability_time: float = 2.0
 @export var shield_recharge_delay: float = 4.0
 @export var shield_recharge_time: float = 2.4
+@export_range(0.1, 2.0, 0.05) var weapon_fire_rate_scale := 0.8
 @export var arena_rect: Rect2 = Rect2(36.0, 86.0, 1208.0, 546.0)
 
 var lives: int = 3
@@ -277,6 +278,8 @@ func equip_weapon(weapon: Node2D) -> void:
 	if is_instance_valid(_weapon):
 		_weapon.queue_free()
 	_weapon = weapon
+	if weapon is WeaponBase:
+		weapon.fire_rate_scale = weapon_fire_rate_scale
 	_weapon_mount.add_child(weapon)
 	weapon.position = Vector2.ZERO
 	weapon.rotation = 0.0

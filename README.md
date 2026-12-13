@@ -35,10 +35,10 @@ Pela linha de comando:
 
 ## Fluxo da campanha
 
-1. **Cinturão das Cinzas** — ondas de Drone, Torreta e Coletor; duas escolhas de
+1. **Cinturão das Cinzas** — ondas de 7, 9 e 10 Drones, Torretas e Coletores; duas escolhas de
    powerup durante a fase; chefe Coletor-Mãe; recompensa de arma; escolha de
    Legado Solar.
-2. **Coroa de Vidro** — ondas de Sentinela, Medusa e Enxame; duas escolhas de
+2. **Coroa de Vidro** — ondas de 8, 10 e 12 Sentinelas, Medusas e Enxames; duas escolhas de
    powerup; chefe Rainha das Marés; recompensa de arma; Legado Solar.
 3. **Coração da Fornalha** — apenas o Guardião do Periastro, em três fases;
    escolha de Legado Solar antes do debrief final.
@@ -46,6 +46,8 @@ Pela linha de comando:
 Elias tem 3 vidas e um escudo com cargas recarregáveis. Ao perder uma vida, ele
 continua/volta no ponto em que estava com invencibilidade curta. O jogador mantém
 vidas, atributos e arma entre os estágios; perder as 3 vidas encerra a tentativa.
+O Canhão de Serviço começa com 4,8 disparos por segundo. A melhoria de Cadência
+continua disponível para todas as armas.
 
 ## Progresso permanente e save
 
@@ -143,7 +145,7 @@ Também foram executadas as verificações da main:
 
 O SmokeTest verifica a transição pelos três estágios e o debrief. Ele também
 confere vidas, escudo, recompensas, gravação do legado e o efeito do Raio Solar.
-Em Godot 4.7.2 no macOS, foram **208 verificações e 0 falhas** com janela. Uma
+Em Godot 4.7.2 no macOS, foram **214 verificações e 0 falhas**. Uma
 partida automatizada com eventos de teclado e mouse também percorreu as ondas e
 venceu os três chefes com o Canhão de Serviço, fazendo as nove escolhas e
 testando pausa, movimento, dash e Raio Solar.

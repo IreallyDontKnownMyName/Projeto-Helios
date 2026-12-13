@@ -4,52 +4,52 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/ScreenFrame.tscn" id="2_frame"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.02, 0.04, 0.07, 0.88)
+bg_color = Color(0.02, 0.04, 0.07, 0.45)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.22, 0.4, 0.52, 0.75)
+border_color = Color(0.22, 0.4, 0.52, 0.38)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
-bg_color = Color(0.01, 0.02, 0.03, 0.95)
+bg_color = Color(0.01, 0.02, 0.03, 0.5)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.18, 0.28, 0.36, 0.9)
+border_color = Color(0.18, 0.28, 0.36, 0.5)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health"]
-bg_color = Color(0.9, 0.3, 0.25, 1)
+bg_color = Color(0.9, 0.3, 0.25, 0.8)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield"]
-bg_color = Color(0.32, 0.82, 0.94, 1)
+bg_color = Color(0.32, 0.82, 0.94, 0.8)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss"]
-bg_color = Color(1, 0.6, 0.18, 1)
+bg_color = Color(1, 0.6, 0.18, 0.8)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ultimate"]
-bg_color = Color(1, 0.78, 0.32, 1)
+bg_color = Color(1, 0.78, 0.32, 0.8)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -66,6 +66,7 @@ mouse_filter = 2
 script = ExtResource("1_hud")
 
 [node name="ScreenFrame" parent="." instance=ExtResource("2_frame")]
+modulate = Color(1, 1, 1, 0.45)
 
 [node name="StatusPanel" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -284,10 +285,11 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="BannerLabel" type="Label" parent="Banner"]
+self_modulate = Color(1, 1, 1, 0.72)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.66, 1)
 theme_override_colors/font_outline_color = Color(0.01, 0.02, 0.04, 0.95)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 46
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1

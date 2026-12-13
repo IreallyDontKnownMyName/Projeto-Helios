@@ -13,6 +13,7 @@ signal health_changed(current: float, maximum: float)
 @export var arena_rect: Rect2 = Rect2(0, 0, 1280, 720)
 @export var projectile_damage: int = 1
 @export var projectile_speed: float = 180.0
+@export_range(0.5, 1.0, 0.05) var attack_recovery_scale := 1.0
 
 var health: float
 var phase: int = 1
@@ -114,8 +115,8 @@ func _process(delta: float) -> void:
 		if warning_time <= 0.0:
 			_fire_warned()
 			warning_kind = -1
-			# Uma espiral dura aproximadamente 2,16 s; não sobrepor ciclos.
-			attack_timer = 1.45 if phase < 3 else 2.4
+			# O próximo aviso espera a espiral atual terminar.
+			attack_timer = (1.45 if phase < 3 else 2.4) * attack_recovery_scale
 	else:
 		attack_timer -= delta
 		if attack_timer <= 0.0 and spiral_remaining == 0 and is_instance_valid(player):

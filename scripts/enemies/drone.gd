@@ -1,8 +1,8 @@
 extends EnemyBase
 ## Drone de Manutenção: avança devagar e atira em linha reta.
 
-const SHOT_INTERVAL := 2.4
-const SHOT_SPEED := 200.0
+const SHOT_INTERVAL := 1.85
+const SHOT_SPEED := 245.0
 const BODY_COLOR := Color("5fe6ff")
 const LABEL_COLOR := Color("a9f3ff")
 const DRONE_TEXTURE := preload("res://assets/art/enemies/maintenance_drone.png")

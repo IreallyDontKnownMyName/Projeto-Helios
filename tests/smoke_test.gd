@@ -144,6 +144,12 @@ func _test_player() -> void:
 	_check(player.get_shield() == 2, "jogador começa com 2 cargas de escudo")
 	_check(player.get_weapon() != null, "jogador monta a arma básica")
 	_check(player.get_weapon_display_name() != "", "arma básica tem nome")
+	var starting_weapon := player.get_weapon() as WeaponBase
+	_check(is_equal_approx(starting_weapon.get_fire_interval(), 1.0 / 4.8),
+			"Canhão de Serviço começa com 4,8 disparos por segundo")
+	player.modify_stat(&"fire_rate_mult", 0.2)
+	_check(is_equal_approx(starting_weapon.get_fire_interval(), 1.0 / (4.8 * 1.2)),
+			"powerup de Cadência multiplica a cadência da nave")
 	_check(is_equal_approx(player.get_stat(&"damage_mult"), 1.0), "damage_mult começa em 1.0")
 	player.modify_stat(&"damage_mult", 0.25)
 	_check(is_equal_approx(player.get_stat(&"damage_mult"), 1.25), "modify_stat acumula dano")
@@ -285,6 +291,7 @@ func _test_powerups_and_reward() -> void:
 	player.equip_weapon(laser)
 	_check(player.get_weapon() == laser, "equipar arma por nó substitui a atual")
 	_check(String(laser.get("weapon_id")) == "laser_lance", "arma equipada expõe weapon_id")
+	_check(is_equal_approx(laser.fire_rate_scale, 0.8), "trocar de arma conserva a cadência reduzida da nave")
 
 	player.queue_free()
 	await get_tree().process_frame
@@ -302,10 +309,10 @@ func _test_stage_wave_flow() -> void:
 	await get_tree().process_frame
 	stage.start_stage(player)
 	stage.call("_begin_wave", 0)
-	for _index in 12:
-		stage.call("_update_spawning", 1.0)
+	for _index in 9:
+		stage.call("_update_spawning", 0.28)
 	var enemies := stage.get_node("Enemies")
-	_check(enemies.get_child_count() > 0, "onda do estágio instancia inimigos")
+	_check(enemies.get_child_count() == 7, "a primeira onda reúne sete inimigos com pouca espera entre entradas")
 	for child in enemies.get_children():
 		child.free()
 	stage.call("_process", 0.0)
@@ -445,6 +452,8 @@ func _test_game_flow() -> void:
 		var boss := current_stage.get_boss()
 		_check(boss != null and boss.is_in_group("enemies"), "estágio %d instancia chefe" % (stage_number + 1))
 		if boss != null:
+			_check(float(boss.get("projectile_speed")) > 180.0 and float(boss.get("attack_recovery_scale")) < 1.0,
+					"chefe %d recebe projéteis mais rápidos e menos tempo entre ataques" % (stage_number + 1))
 			boss.call("take_damage", 1000000000.0)
 
 		if stage_number < 2:

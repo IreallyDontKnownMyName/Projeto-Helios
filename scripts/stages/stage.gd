@@ -33,33 +33,39 @@ const STAGE_DATA := {
 	1: {
 		"name": "Cinturão das Cinzas",
 		"boss_name": "Coletor-Mãe",
-		"boss_health": 520.0,
+		"boss_health": 580.0,
+		"boss_projectile_speed": 230.0,
+		"boss_attack_recovery_scale": 0.80,
 		"backdrop": Color("070c15"),
 		"accent": Color("ffb45c"),
 		"powerup_choices": 2,
 		"waves": [
-			{"types": ["drone", "drone", "drone", "turret"], "interval": 0.55, "delay": 1.2},
-			{"types": ["drone", "turret", "collector", "drone"], "interval": 0.55, "delay": 1.6},
-			{"types": ["drone", "turret", "drone", "collector", "turret"], "interval": 0.50, "delay": 1.6},
+			{"types": ["drone", "drone", "turret", "drone", "drone", "turret", "drone"], "interval": 0.28, "delay": 1.2},
+			{"types": ["drone", "turret", "collector", "drone", "drone", "turret", "drone", "drone", "drone"], "interval": 0.26, "delay": 1.6},
+			{"types": ["turret", "drone", "collector", "drone", "turret", "drone", "drone", "collector", "turret", "drone"], "interval": 0.24, "delay": 1.6},
 		],
 	},
 	2: {
 		"name": "Coroa de Vidro",
 		"boss_name": "Rainha das Marés",
-		"boss_health": 720.0,
+		"boss_health": 800.0,
+		"boss_projectile_speed": 255.0,
+		"boss_attack_recovery_scale": 0.75,
 		"backdrop": Color("0b0718"),
 		"accent": Color("9d7bff"),
 		"powerup_choices": 2,
 		"waves": [
-			{"types": ["sentinel", "swarm", "swarm", "sentinel", "swarm"], "interval": 0.42, "delay": 1.2},
-			{"types": ["medusa", "swarm", "sentinel", "swarm", "medusa"], "interval": 0.48, "delay": 1.6},
-			{"types": ["sentinel", "medusa", "swarm", "swarm", "sentinel", "swarm"], "interval": 0.40, "delay": 1.6},
+			{"types": ["sentinel", "swarm", "swarm", "sentinel", "swarm", "swarm", "sentinel", "swarm"], "interval": 0.25, "delay": 1.2},
+			{"types": ["medusa", "swarm", "sentinel", "swarm", "medusa", "swarm", "sentinel", "swarm", "medusa", "swarm"], "interval": 0.23, "delay": 1.6},
+			{"types": ["sentinel", "medusa", "swarm", "swarm", "sentinel", "swarm", "swarm", "medusa", "sentinel", "swarm", "medusa", "swarm"], "interval": 0.22, "delay": 1.6},
 		],
 	},
 	3: {
 		"name": "Coração da Fornalha",
 		"boss_name": "Guardião do Periastro",
-		"boss_health": 900.0,
+		"boss_health": 1000.0,
+		"boss_projectile_speed": 270.0,
+		"boss_attack_recovery_scale": 0.72,
 		"backdrop": Color("170609"),
 		"accent": Color("ff6a3d"),
 		"powerup_choices": 0,
@@ -261,6 +267,8 @@ func _spawn_boss() -> void:
 	instance.position = Vector2(640.0, 180.0)
 	_set_optional_property(instance, "arena_rect", Rect2(36.0, 86.0, 1208.0, 546.0))
 	_set_optional_property(instance, "max_health", float(_data.get("boss_health", 600.0)))
+	_set_optional_property(instance, "projectile_speed", float(_data.get("boss_projectile_speed", 180.0)))
+	_set_optional_property(instance, "attack_recovery_scale", float(_data.get("boss_attack_recovery_scale", 1.0)))
 	if stage_index == 1:
 		_set_optional_property(instance, "drone_scene", ENEMY_SCENES["drone"])
 	elif stage_index == 2:

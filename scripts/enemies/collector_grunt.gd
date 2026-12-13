@@ -4,7 +4,7 @@ extends EnemyBase
 const BODY_COLOR := Color("ff8a3d")
 const LABEL_COLOR := Color("ffd0a3")
 const FRAGMENT_COUNT := 10
-const FRAGMENT_SPEED := 170.0
+const FRAGMENT_SPEED := 215.0
 
 var _time := 0.0
 

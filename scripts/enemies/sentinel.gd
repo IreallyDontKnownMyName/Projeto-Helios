@@ -1,8 +1,8 @@
 extends EnemyBase
 ## Sentinela da Estação: mantém distância e dispara leques mirados.
 
-const FIRE_INTERVAL := 2.1
-const SHOT_SPEED := 190.0
+const FIRE_INTERVAL := 1.65
+const SHOT_SPEED := 235.0
 const SHOT_COLOR := Color("7df5a0")
 const BODY_COLOR := Color("57d97f")
 const LABEL_COLOR := Color("b5ffc9")

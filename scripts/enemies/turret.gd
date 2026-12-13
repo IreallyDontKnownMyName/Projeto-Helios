@@ -1,9 +1,9 @@
 extends EnemyBase
 ## Torreta Órfã: estacionária, dispara círculos de projéteis que giram.
 
-const FIRE_INTERVAL := 2.5
+const FIRE_INTERVAL := 1.95
 const BULLET_COUNT := 8
-const SHOT_SPEED := 150.0
+const SHOT_SPEED := 190.0
 const BODY_COLOR := Color("f2c94c")
 const LABEL_COLOR := Color("ffe89a")
 

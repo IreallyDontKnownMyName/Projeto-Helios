@@ -1,9 +1,9 @@
 extends EnemyBase
 ## Medusa de Plasma: flutua devagar e solta anéis de projéteis que se expandem.
 
-const FIRE_INTERVAL := 3.1
+const FIRE_INTERVAL := 2.45
 const BULLET_COUNT := 12
-const SHOT_SPEED := 145.0
+const SHOT_SPEED := 185.0
 const SHOT_COLOR := Color("c28aff")
 const BODY_COLOR := Color("9d6bff")
 const LABEL_COLOR := Color("d9c4ff")

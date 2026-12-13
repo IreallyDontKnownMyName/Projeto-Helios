@@ -14,7 +14,7 @@ max_health = 160.0
 contact_damage = 1.0
 contact_cooldown = 1.0
 score_value = 40
-move_speed = 45.0
+move_speed = 52.0
 contact_radius = 26.0
 hit_radius = 28.0
 

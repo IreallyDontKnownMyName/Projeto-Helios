@@ -29,8 +29,9 @@ var description := ""
 var upgrade_text := ""
 var color := Color.WHITE
 var base_damage := 10.0
-## Disparos (ou pulsos de dano) por segundo, antes de `fire_rate_mult`.
+## Disparos ou pulsos de dano por segundo, antes dos modificadores.
 var fire_rate := 6.0
+var fire_rate_scale := 1.0
 var level := 1
 
 var player: Node = null
@@ -68,7 +69,7 @@ func get_damage() -> float:
 
 
 func get_fire_interval() -> float:
-	return 1.0 / maxf(fire_rate * get_stat(&"fire_rate_mult"), 0.01)
+	return 1.0 / maxf(fire_rate * fire_rate_scale * get_stat(&"fire_rate_mult"), 0.01)
 
 
 func can_upgrade() -> bool:
