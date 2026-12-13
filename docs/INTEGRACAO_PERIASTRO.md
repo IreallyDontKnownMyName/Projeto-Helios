@@ -48,3 +48,7 @@ Em Godot 4.8, com o código de armas da main no commit ec3724f1c51782744f7551a10
 ## Teste de powerups com chefes
 
 Após importar a arena independente no Godot, execute `godot --headless --path . --script res://scripts/bosses/check_powerup_boss_integration.gd` na pasta do projeto gerado. O teste usa o piloto de laboratório de Claude, não o jogador definitivo. Ele confere as três opções, aplicação de uma escolha, acúmulo de atributos, vida extra, dano e cadência de armas antes e depois da troca, incluindo disparos contra o Guardião. O teste não cobre ondas ou momentos de escolha na campanha, que dependem da base.
+
+## Teste de reinício e entrada
+
+No projeto independente importado no Godot, execute `godot --headless --path . --script res://scripts/bosses/check_restart.gd`. A verificação usa a arena como cena principal, passa por derrota e reinício, confere vidas, escudo, arma, ultimate, powerups e projéteis e envia teclas para abrir e selecionar uma melhoria. Também verifica reinício após vitória. Isso não substitui uma partida manual completa.
