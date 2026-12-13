@@ -1,6 +1,7 @@
 extends "res://scripts/bosses/collector.gd"
 ## Rainha das Marés: anéis de plasma e arcos anunciados.
 @export var swarm_scene: PackedScene
+@export_range(1, 6) var swarm_size: int = 3
 var arc_warning := -1.0
 var arc_y := 0.0
 var arc_active := 0.0
@@ -17,6 +18,16 @@ func _show_panels() -> bool:
 
 func _can_summon() -> bool:
 	return phase == 2
+
+func _summon_count() -> int:
+	return clampi(swarm_size, 1, 6)
+
+func _draw_body(color: Color) -> void:
+	var points := PackedVector2Array([Vector2(0, -38), Vector2(32, -12), Vector2(27, 20), Vector2(0, 37), Vector2(-27, 20), Vector2(-32, -12)])
+	draw_colored_polygon(points, color)
+	draw_arc(Vector2.ZERO, 23.0, PI, TAU, 20, Color(0.5, 0.95, 1.0), 4.0)
+	draw_line(Vector2(-18, 18), Vector2(-25, 38), Color(0.5, 0.95, 1.0), 3.0)
+	draw_line(Vector2(18, 18), Vector2(25, 38), Color(0.5, 0.95, 1.0), 3.0)
 
 func _on_enter_phase() -> void:
 	super._on_enter_phase()

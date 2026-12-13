@@ -137,7 +137,8 @@ func run_checks() -> void:
 		encounter.player = player
 		encounter.summon_timer = 0.0
 		encounter._process(0.1)
-		check(summon_count > 0, path + ": solicita invocação")
+		var expected_summons := 3 if path.contains("tide_queen") else 1
+		check(summon_count == expected_summons, path + ": solicita quantidade correta de invocações")
 		summon_count = 0
 		if path.contains("tide_queen"):
 			encounter.warning_kind = 4

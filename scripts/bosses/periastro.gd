@@ -201,7 +201,7 @@ func _exit_tree() -> void:
 
 func _draw() -> void:
 	var colors := [Color(0.9, 0.55, 0.12), Color(0.95, 0.27, 0.12), Color(0.85, 0.12, 0.35)]
-	draw_circle(Vector2.ZERO, 38.0, colors[phase - 1])
+	_draw_body(colors[phase - 1])
 	if phase == 2 and _show_panels():
 		for offset in [0.0, PI]:
 			draw_arc(Vector2.ZERO, 62.0, elapsed + offset - 0.30, elapsed + offset + 0.30, 12, Color.CYAN, 9.0)
@@ -234,6 +234,9 @@ func _draw() -> void:
 
 func _show_panels() -> bool:
 	return true
+
+func _draw_body(color: Color) -> void:
+	draw_circle(Vector2.ZERO, 38.0, color)
 
 class BossHurtbox extends Area2D:
 	var boss: Node2D

@@ -43,29 +43,30 @@ func run_checks() -> void:
 	arena.queue_free()
 	await process_frame
 	var ids: Array[StringName] = [&"basic", &"laser_lance", &"ion_bomb", &"drone_swarm", &"voltaic_arc", &"fragment_cannon", &"containment_ring"]
-	for id in ids:
-		var stage := Node2D.new()
-		root.add_child(stage)
-		var target = load("res://scenes/bosses/periastro.tscn").instantiate()
-		stage.add_child(target)
-		target.position = Vector2(300, 200)
-		var player := Node2D.new()
-		player.add_to_group("player")
-		stage.add_child(player)
-		player.position = Vector2(200, 200)
-		var weapon = catalog.create(id)
-		player.add_child(weapon)
-		weapon.setup(player, stage)
-		weapon.set_aim(Vector2.RIGHT)
-		weapon.set_firing(true)
-		for frame in 180:
-			weapon._physics_process(1.0 / 60.0)
-			for child in stage.get_children():
-				if child.get_script() == weapon.ProjectileScript and not child.is_queued_for_deletion():
-					child._physics_process(1.0 / 60.0)
-		check(target.health < target.max_health, str(id) + " causa dano real no chefe")
-		stage.queue_free()
-		await process_frame
+	for boss_path in ["res://scenes/bosses/collector.tscn", "res://scenes/bosses/tide_queen.tscn", "res://scenes/bosses/periastro.tscn"]:
+		for id in ids:
+			var stage := Node2D.new()
+			root.add_child(stage)
+			var target = load(boss_path).instantiate()
+			stage.add_child(target)
+			target.position = Vector2(300, 200)
+			var player := Node2D.new()
+			player.add_to_group("player")
+			stage.add_child(player)
+			player.position = Vector2(200, 200)
+			var weapon = catalog.create(id)
+			player.add_child(weapon)
+			weapon.setup(player, stage)
+			weapon.set_aim(Vector2.RIGHT)
+			weapon.set_firing(true)
+			for frame in 180:
+				weapon._physics_process(1.0 / 60.0)
+				for child in stage.get_children():
+					if child.get_script() == weapon.ProjectileScript and not child.is_queued_for_deletion():
+						child._physics_process(1.0 / 60.0)
+			check(target.health < target.max_health, str(id) + " causa dano em " + boss_path.get_file())
+			stage.queue_free()
+			await process_frame
 	print("Failures: ", failures)
 	quit(1 if failures else 0)
 

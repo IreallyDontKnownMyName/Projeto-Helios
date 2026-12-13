@@ -38,13 +38,23 @@ func _process(delta: float) -> void:
 	if summon_timer <= 0.0:
 		summon_timer = summon_interval
 		if drone_scene != null and _can_summon():
-			summon_requested.emit(drone_scene, global_position + Vector2(0, 70))
+			for i in range(_summon_count()):
+				var x_offset := (float(i) - float(_summon_count() - 1) * 0.5) * 46.0
+				summon_requested.emit(drone_scene, global_position + Vector2(x_offset, 70))
 
 func _has_panels() -> bool:
 	return true
 
 func _can_summon() -> bool:
 	return true
+
+func _summon_count() -> int:
+	return 1
+
+func _draw_body(color: Color) -> void:
+	draw_rect(Rect2(-33, -33, 66, 66), color)
+	draw_rect(Rect2(-27, -27, 54, 54), Color(0.18, 0.2, 0.26), false, 4.0)
+	draw_line(Vector2(-33, 0), Vector2(33, 0), Color.WHITE, 2.0)
 
 func _prepare_attack() -> void:
 	warning_angle = elapsed * 0.5

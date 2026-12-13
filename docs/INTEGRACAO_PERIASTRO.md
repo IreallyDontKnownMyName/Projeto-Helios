@@ -13,7 +13,7 @@ As fases mudam em 2/3 e 1/3 da vida. Na fase 2, dois painéis giratórios bloque
 
 Instancie scenes/bosses/collector.tscn ou scenes/bosses/tide_queen.tscn. Ambos usam os mesmos sinais, jogador, dano, arena e regras de remoção do Guardião. O Coletor muda de fase em metade da vida e usa painéis giratórios; a Rainha muda de fase em metade da vida e alterna anéis e um arco elétrico anunciado por uma linha amarela.
 
-Configure drone_scene no Coletor e swarm_scene na Rainha com a PackedScene de inimigo correspondente. Conecte summon_requested(scene, where) no controlador do estágio e instancie a cena recebida na posição global where; sem essa conexão ou sem cena configurada, a invocação não acontece. A Rainha só pede invocações na segunda fase. A demonstração isolada usa um inimigo geométrico temporário para representar as invocações; o jogo final deve substituí-lo pelas cenas dos inimigos comuns.
+Configure drone_scene no Coletor e swarm_scene na Rainha com a PackedScene de inimigo correspondente. Conecte summon_requested(scene, where) no controlador do estágio e instancie a cena recebida na posição global where; sem essa conexão ou sem cena configurada, a invocação não acontece. A Rainha só pede invocações na segunda fase; por padrão solicita três inimigos separados, configuráveis em swarm_size. O Coletor solicita um drone. A demonstração isolada usa um inimigo geométrico temporário para representar as invocações; o jogo final deve substituí-lo pelas cenas dos inimigos comuns.
 
 Todos os bosses vivos entram no grupo enemies e possuem uma Area2D filha BossHurtbox na camada 4, que encaminha take_damage ao boss. A hurtbox não entra no grupo enemies para evitar alvo duplicado; armas com colisão podem chamar take_damage diretamente nela. Passe a origem dos disparos para permitir que os painéis bloqueiem os ataques. Os projéteis pertencem ao grupo enemy_projectiles e à camada 5.
 
@@ -43,4 +43,4 @@ O teste scripts/bosses/check_weapons_integration.gd exige as cenas dos bosses e 
 
 `godot --headless --path . --script res://scripts/bosses/check_weapons_integration.gd`
 
-Em Godot 4.8, com o código de armas da main no commit ec3724f1c51782744f7551a10ce1cd8967321a30, a arma básica e as seis especiais causaram dano ao Guardião. O teste também verificou raio de acerto, bloqueio e brecha dos painéis. Na arena isolada sem o módulo de armas, a verificação informa SKIP. Isso não substitui uma partida completa nem valida as armas contra os demais inimigos.
+Em Godot 4.8, com o código de armas da main no commit ec3724f1c51782744f7551a10ce1cd8967321a30, a arma básica e as seis especiais causaram dano aos três chefes (21 combinações). O teste também verificou raio de acerto, bloqueio e brecha dos painéis. Na arena isolada sem o módulo de armas, a verificação informa SKIP. Isso não substitui uma partida completa nem valida as armas contra os demais inimigos.
