@@ -1,0 +1,49 @@
+; Engine configuration file.
+; Apagão Solar — fundação jogável (branch deepseek).
+; Godot 4.7.2
+
+config_version=5
+
+[application]
+
+config/name="Apagão Solar"
+run/main_scene="res://scenes/ui/MainMenu.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/placeholders/base/icon.svg"
+boot_splash/bg_color=Color(0.015, 0.02, 0.04, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+GameState="*res://scripts/core/game_state.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[gui]
+
+theme/default_font_multichannel_signed_distance_field=true
+
+[layer_names]
+
+2d_physics/layer_1="player"
+2d_physics/layer_2="enemies"
+2d_physics/layer_3="player_projectiles"
+2d_physics/layer_4="enemy_projectiles"
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.015, 0.02, 0.04, 1)
+textures/default_filters/use_nearest_mipmap_filter=false

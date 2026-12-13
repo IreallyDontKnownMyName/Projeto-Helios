@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/stages/stage.gd" id="1_stage"]
+
+[node name="Stage1" type="Node2D"]
+z_index = -100
+script = ExtResource("1_stage")
+stage_index = 1
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="BossRoot" type="Node2D" parent="."]
