@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ScreenFrame.tscn" id="2_frame"]
@@ -48,6 +48,13 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ultimate"]
+bg_color = Color(1, 0.78, 0.32, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [node name="HUD" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -66,7 +73,7 @@ anchors_preset = 0
 offset_left = 24.0
 offset_top = 20.0
 offset_right = 360.0
-offset_bottom = 148.0
+offset_bottom = 202.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
@@ -89,7 +96,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.72, 0.68, 1)
 theme_override_font_sizes/font_size = 15
-text = "VIDA  100 / 100"
+text = "VIDAS  3 / 3"
 
 [node name="HealthBar" type="ProgressBar" parent="StatusPanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 14)
@@ -97,8 +104,8 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_health")
-max_value = 100.0
-value = 100.0
+max_value = 3.0
+value = 3.0
 show_percentage = false
 
 [node name="ShieldLabel" type="Label" parent="StatusPanel/Margin/VBox"]
@@ -106,7 +113,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.62, 0.9, 0.98, 1)
 theme_override_font_sizes/font_size = 15
-text = "ESCUDO  50 / 50"
+text = "ESCUDO  2 / 2"
 
 [node name="ShieldBar" type="ProgressBar" parent="StatusPanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 14)
@@ -114,8 +121,25 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_shield")
-max_value = 50.0
-value = 50.0
+max_value = 2.0
+value = 2.0
+show_percentage = false
+
+[node name="UltimateLabel" type="Label" parent="StatusPanel/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 14
+text = "ULTIMATE  Pulso Solar — PRONTA"
+
+[node name="UltimateBar" type="ProgressBar" parent="StatusPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_ultimate")
+max_value = 18.0
+value = 18.0
 show_percentage = false
 
 [node name="StagePanel" type="PanelContainer" parent="."]

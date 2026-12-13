@@ -120,3 +120,14 @@ Estas tarefas ainda precisam ser verificadas e implementadas. A arena existente 
 O pedido original inclui melhorias permanentes e escolher uma entre três opções de powerup ao fim de cada estágio. A direção atual exclui progresso permanente e prevê duas escolhas durante cada um dos dois primeiros estágios, nenhuma no terceiro. O trabalho acima inclui o save solicitado. Atualizar a direção e o fluxo para refletir o pedido original e definir como a escolha após o terceiro estágio será útil depois da vitória.
 
 Consultar docs/ARTE_PARA_DESENHAR.md e docs/AUDIO_NECESSARIO.md. As IAs devem usar somente artes provisórias; a arte definitiva é feita pela equipe.
+
+### Decisão de alinhamento aplicada na branch deepseek
+
+A campanha implementada mantém as duas escolhas de powerup em-run dos estágios 1
+e 2 e acrescenta uma escolha **Legado Solar** ao fim de cada um dos três
+estágios. O Legado é aplicado na tentativa atual e salvo em
+`user://apagao_solar.cfg` para as próximas tentativas; a escolha após o terceiro
+estágio fica registrada para runs futuros. Vida Extra continua apenas nas
+escolhas em-run, pois o teto de vidas é 3. O debrief mostra arma, melhorias e
+legado. `SaveData` tolera arquivo ausente/inválido e a tela de Configurações
+permite apagar o progresso permanente.

@@ -14,6 +14,7 @@ const COLOR_BORDER := Color(0.34, 0.36, 0.28, 0.9)
 		"Center/Card/Margin/Content/StatsPanel/StatsMargin/StatsBox/ScoreRow/ScoreValue") as Label
 @onready var _kills_value: Label = get_node_or_null(
 		"Center/Card/Margin/Content/StatsPanel/StatsMargin/StatsBox/KillsRow/KillsValue") as Label
+@onready var _debrief_label: Label = get_node_or_null("Center/Card/Margin/Content/Debrief") as Label
 @onready var _retry_button: Button = get_node_or_null("Center/Card/Margin/Content/RetryButton") as Button
 @onready var _menu_button: Button = get_node_or_null("Center/Card/Margin/Content/MenuButton") as Button
 
@@ -27,18 +28,22 @@ func _ready() -> void:
 		_menu_button.pressed.connect(_on_menu_pressed)
 
 
-func setup(score: int, kills: int) -> void:
+func setup(score: int, kills: int, loadout: PackedStringArray = PackedStringArray()) -> void:
 	if is_instance_valid(_score_value):
 		_score_value.text = str(maxi(score, 0))
 	if is_instance_valid(_kills_value):
 		_kills_value.text = str(maxi(kills, 0))
+	if is_instance_valid(_debrief_label):
+		_debrief_label.text = "\n".join(loadout)
 
 
 func _on_retry_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
 	retry_requested.emit()
 
 
 func _on_menu_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
 	menu_requested.emit()
 
 

@@ -1,14 +1,12 @@
 extends Control
-## HUD placeholder da fundação.
-##
-## Expõe métodos simples para vida, escudo, estágio, arma, pontuação, faixa
-## central e barra de chefe. Todos os métodos são seguros antes de _ready: os
-## nós são resolvidos com @onready e checados antes do uso.
+## HUD: vidas, escudo, ultimate, estágio, arma, pontuação e chefe.
 
-@onready var _health_bar: ProgressBar = get_node_or_null("StatusPanel/Margin/VBox/HealthBar") as ProgressBar
-@onready var _health_label: Label = get_node_or_null("StatusPanel/Margin/VBox/HealthLabel") as Label
+@onready var _lives_bar: ProgressBar = get_node_or_null("StatusPanel/Margin/VBox/HealthBar") as ProgressBar
+@onready var _lives_label: Label = get_node_or_null("StatusPanel/Margin/VBox/HealthLabel") as Label
 @onready var _shield_bar: ProgressBar = get_node_or_null("StatusPanel/Margin/VBox/ShieldBar") as ProgressBar
 @onready var _shield_label: Label = get_node_or_null("StatusPanel/Margin/VBox/ShieldLabel") as Label
+@onready var _ultimate_bar: ProgressBar = get_node_or_null("StatusPanel/Margin/VBox/UltimateBar") as ProgressBar
+@onready var _ultimate_label: Label = get_node_or_null("StatusPanel/Margin/VBox/UltimateLabel") as Label
 @onready var _stage_label: Label = get_node_or_null("StagePanel/Margin/StageLabel") as Label
 @onready var _weapon_label: Label = get_node_or_null("InfoPanel/Margin/VBox/WeaponLabel") as Label
 @onready var _score_label: Label = get_node_or_null("InfoPanel/Margin/VBox/ScoreLabel") as Label
@@ -20,26 +18,43 @@ extends Control
 @onready var _banner_label: Label = get_node_or_null("Banner/BannerLabel") as Label
 
 var _banner_tween: Tween
+var _ultimate_name: String = "Pulso Solar"
 
 
-func set_health(current: int, maximum: int) -> void:
+func set_lives(current: int, maximum: int) -> void:
 	var safe_max := maxi(maximum, 1)
 	var safe_current := clampi(current, 0, safe_max)
-	if is_instance_valid(_health_bar):
-		_health_bar.max_value = float(safe_max)
-		_health_bar.value = float(safe_current)
-	if is_instance_valid(_health_label):
-		_health_label.text = "VIDA  %d / %d" % [safe_current, safe_max]
+	if is_instance_valid(_lives_bar):
+		_lives_bar.max_value = float(safe_max)
+		_lives_bar.value = float(safe_current)
+	if is_instance_valid(_lives_label):
+		_lives_label.text = "VIDAS  %d / %d" % [safe_current, safe_max]
 
 
-func set_shield(current: float, maximum: float) -> void:
-	var safe_max := maxf(maximum, 1.0)
-	var safe_current := clampf(current, 0.0, safe_max)
+func set_shield(current: int, maximum: int) -> void:
+	var safe_max := maxi(maximum, 1)
+	var safe_current := clampi(current, 0, safe_max)
 	if is_instance_valid(_shield_bar):
-		_shield_bar.max_value = safe_max
-		_shield_bar.value = safe_current
+		_shield_bar.max_value = float(safe_max)
+		_shield_bar.value = float(safe_current)
 	if is_instance_valid(_shield_label):
-		_shield_label.text = "ESCUDO  %d / %d" % [roundi(safe_current), roundi(safe_max)]
+		_shield_label.text = "ESCUDO  %d / %d" % [safe_current, safe_max]
+
+
+func set_ultimate(ultimate_name: String, remaining: float, maximum: float) -> void:
+	_ultimate_name = ultimate_name
+	update_ultimate(remaining, maximum)
+
+
+func update_ultimate(remaining: float, maximum: float) -> void:
+	var safe_max := maxf(maximum, 1.0)
+	var safe_remaining := clampf(remaining, 0.0, safe_max)
+	if is_instance_valid(_ultimate_bar):
+		_ultimate_bar.max_value = safe_max
+		_ultimate_bar.value = safe_max - safe_remaining
+	if is_instance_valid(_ultimate_label):
+		var suffix := "PRONTA" if safe_remaining <= 0.0 else "%ds" % ceili(safe_remaining)
+		_ultimate_label.text = "ULTIMATE  %s — %s" % [_ultimate_name, suffix]
 
 
 func set_stage(stage_number: int, stage_name: String) -> void:

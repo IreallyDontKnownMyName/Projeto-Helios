@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/swarm.gd" id="1_swarm"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_swarm"]
+radius = 10.0
+
+[node name="Swarm" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 0
+motion_mode = 1
+script = ExtResource("1_swarm")
+max_health = 15.0
+contact_damage = 1.0
+contact_cooldown = 0.6
+score_value = 5
+move_speed = 175.0
+contact_radius = 9.0
+hit_radius = 10.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_swarm")

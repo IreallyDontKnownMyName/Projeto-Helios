@@ -22,8 +22,10 @@ const LABEL_FONT_SIZE := 10
 @export var score_value: int = 10
 @export var move_speed: float = 100.0
 @export var contact_radius: float = 18.0
+@export var hit_radius: float = 18.0
 
 var health: float = 0.0
+var is_dead: bool = false
 
 var _player: Node2D = null
 var _dead: bool = false
@@ -33,6 +35,8 @@ var _contact_time: float = 0.0
 
 func _ready() -> void:
 	add_to_group("enemies")
+	collision_layer = 1 << 3
+	collision_mask = 0
 	health = max_health
 	_player = get_tree().get_first_node_in_group("player") as Node2D
 	queue_redraw()
@@ -51,7 +55,7 @@ func _behaviour(_delta: float) -> void:
 	pass
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, _source_position: Vector2 = Vector2.INF) -> void:
 	if _dead or amount <= 0.0:
 		return
 	health = maxf(health - amount, 0.0)
@@ -68,6 +72,10 @@ func get_player() -> Node2D:
 		return _player
 	_player = _find_player()
 	return _player
+
+
+func get_hit_radius() -> float:
+	return hit_radius
 
 
 ## Dispara um EnemyBullet no pai do inimigo. Só funciona dentro da árvore.
@@ -139,7 +147,7 @@ func _update_contact(delta: float) -> void:
 	var hit_distance := contact_radius + PLAYER_HIT_PADDING
 	if global_position.distance_squared_to(player.global_position) > hit_distance * hit_distance:
 		return
-	player.call("take_damage", contact_damage, global_position)
+	player.call("take_damage", 1)
 	_contact_time = maxf(contact_cooldown, 0.05)
 
 
@@ -147,8 +155,15 @@ func _die() -> void:
 	if _dead:
 		return
 	_dead = true
+	is_dead = true
+	_on_death()
 	died.emit(self)
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state != null and game_state.has_method("add_kill"):
 		game_state.call("add_kill", score_value)
 	queue_free()
+
+
+## Virtual: efeito de morte (fragmentos, explosões, etc.).
+func _on_death() -> void:
+	pass

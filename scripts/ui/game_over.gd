@@ -35,10 +35,12 @@ func setup(score: int, kills: int) -> void:
 
 
 func _on_retry_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
 	retry_requested.emit()
 
 
 func _on_menu_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
 	menu_requested.emit()
 
 

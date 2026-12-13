@@ -1,72 +1,85 @@
 class_name Player
 extends CharacterBody2D
-## Jogador da fundação: movimento, mira, disparo, vida e escudo.
+## Elias: movimento, dash, mira, vidas, escudo e montagem de arma.
 ##
-## O visual é um placeholder geométrico desenhado em _draw. As interfaces de
-## upgrade, arma e dano estão documentadas em docs/INTEGRACAO_DEEPSEEK.md.
+## O visual é placeholder geométrico. O jogador consome a arma do módulo Claude
+## por meio de equip_weapon() e expõe os atributos lidos pelos powerups.
 
-signal health_changed(current: int, maximum: int)
-signal shield_changed(current: float, maximum: float)
+signal lives_changed(current: int, maximum: int)
+signal life_lost(lives_left: int)
 signal died
+signal shield_changed(current: int, maximum: int)
 signal weapon_changed(weapon_id: String, display_name: String)
-signal upgrade_applied(upgrade_id: String, level: int)
 
-const BASIC_WEAPON_ID := "basic"
-const VALID_UPGRADES: Array[String] = [
-	"move_speed",
-	"damage",
-	"extra_projectiles",
-	"shield",
-	"fire_rate",
-	"range",
-]
+const WeaponCatalogScript := preload("res://scripts/weapons/weapon_catalog.gd")
 
-const BASE_BULLET_DAMAGE := 10.0
-const BASE_BULLET_SPEED := 760.0
-const BASE_BULLET_LIFETIME := 1.5
-const BASE_SHOT_INTERVAL := 0.16
-const BASE_SPREAD_DEGREES := 7.0
-const SHIELD_PER_UPGRADE := 25.0
+const STAT_DAMAGE := &"damage_mult"
+const STAT_FIRE_RATE := &"fire_rate_mult"
+const STAT_MOVE_SPEED := &"move_speed_mult"
+const STAT_DASH := &"dash_mult"
+const STAT_SHIELD_MAX := &"shield_max"
+const STAT_SHIELD_RECHARGE := &"shield_recharge_mult"
 
-@export var max_health: int = 100
-@export var max_shield: float = 60.0
-@export var move_speed: float = 320.0
+@export var max_lives: int = 3
+@export var base_shield_max: int = 2
+@export var move_speed: float = 330.0
 @export var acceleration: float = 2400.0
 @export var friction: float = 3000.0
-@export var invulnerability_time: float = 0.7
-@export var shield_regen_delay: float = 4.0
-@export var shield_regen_rate: float = 9.0
+@export var dash_speed: float = 920.0
+@export var dash_duration: float = 0.18
+@export var dash_cooldown: float = 0.75
+@export var invulnerability_time: float = 2.0
+@export var shield_recharge_delay: float = 4.0
+@export var shield_recharge_time: float = 2.4
 @export var arena_rect: Rect2 = Rect2(36.0, 86.0, 1208.0, 546.0)
-@export var muzzle_distance: float = 24.0
-@export var bullet_scene: PackedScene = preload("res://scenes/core/PlayerBullet.tscn")
 
-var health: int = 0
-var shield: float = 0.0
+var lives: int = 3
+var shield: int = 2
 
 var _alive: bool = true
 var _controls_enabled: bool = true
 var _invulnerable: float = 0.0
-var _shot_timer: float = 0.0
-var _shield_regen_timer: float = 0.0
-var _last_emitted_shield: float = -1.0
+var _dash_timer: float = 0.0
+var _dash_cooldown_timer: float = 0.0
+var _dash_direction: Vector2 = Vector2.UP
 var _aim_direction: Vector2 = Vector2.UP
-var _upgrades: Dictionary = {}
+var _shield_recharge_timer: float = 0.0
+var _shield_recharge_progress: float = 0.0
+var _stats: Dictionary = {}
+var _weapon: Node2D = null
 
-var _weapon_id: String = BASIC_WEAPON_ID
-var _weapon_display_name: String = "Disparo Básico"
-var _weapon_definition: Dictionary = {}
-var _weapon_module: Node = null
+@onready var _weapon_mount: Node2D = $WeaponMount
+@onready var _collision: CollisionShape2D = $CollisionShape2D
 
 
 func _ready() -> void:
 	add_to_group("player")
-	health = max_health
-	shield = max_shield
-	_last_emitted_shield = shield
-	health_changed.emit(health, max_health)
-	shield_changed.emit(shield, max_shield)
-	weapon_changed.emit(_weapon_id, _weapon_display_name)
+	collision_layer = 1 << 1
+	collision_mask = 0
+	lives = max_lives
+	_reset_stats()
+	shield = _shield_max_charges()
+	_emit_lives()
+	_emit_shield()
 	queue_redraw()
+	_equip_starting_weapon()
+
+
+func _reset_stats() -> void:
+	_stats = {
+		STAT_DAMAGE: 1.0,
+		STAT_FIRE_RATE: 1.0,
+		STAT_MOVE_SPEED: 1.0,
+		STAT_DASH: 1.0,
+		STAT_SHIELD_MAX: float(base_shield_max),
+		STAT_SHIELD_RECHARGE: 1.0,
+	}
+
+
+func _equip_starting_weapon() -> void:
+	var weapon := WeaponCatalogScript.create(WeaponCatalogScript.BASIC) as Node2D
+	if weapon != null:
+		equip_weapon(weapon)
 
 
 func _physics_process(delta: float) -> void:
@@ -74,37 +87,19 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_invulnerable = maxf(0.0, _invulnerable - delta)
-	_shot_timer = maxf(0.0, _shot_timer - delta)
+	_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
 	_update_shield_regen(delta)
 	_update_invulnerability_visual()
 
 	if _controls_enabled:
-		_handle_movement(delta)
 		_update_aim()
-		if Input.is_action_pressed("shoot") and _shot_timer <= 0.0:
-			_shoot()
-	else:
-		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
-		move_and_slide()
-		_clamp_to_arena()
 
-	queue_redraw()
-
-
-func _handle_movement(delta: float) -> void:
-	var move_input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var target_velocity := move_input * get_current_move_speed()
-	if move_input.is_zero_approx():
-		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
-	else:
-		velocity = velocity.move_toward(target_velocity, acceleration * delta)
-	move_and_slide()
+	var dashing := _update_dash(delta)
+	if not dashing:
+		_handle_movement(delta)
 	_clamp_to_arena()
-
-
-func _clamp_to_arena() -> void:
-	global_position.x = clampf(global_position.x, arena_rect.position.x, arena_rect.end.x)
-	global_position.y = clampf(global_position.y, arena_rect.position.y, arena_rect.end.y)
+	_update_weapon()
+	queue_redraw()
 
 
 func _update_aim() -> void:
@@ -113,130 +108,117 @@ func _update_aim() -> void:
 		_aim_direction = to_mouse.normalized()
 
 
+func _handle_movement(delta: float) -> void:
+	if not _controls_enabled:
+		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+		move_and_slide()
+		return
+	var move_input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var target_velocity := move_input * get_current_move_speed()
+	if move_input.is_zero_approx():
+		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+	else:
+		velocity = velocity.move_toward(target_velocity, acceleration * delta)
+	move_and_slide()
+
+
+func _update_dash(delta: float) -> bool:
+	if _dash_timer > 0.0:
+		_dash_timer = maxf(0.0, _dash_timer - delta)
+		velocity = _dash_direction * dash_speed * get_stat(STAT_DASH)
+		move_and_slide()
+		return true
+
+	if not _controls_enabled or _dash_cooldown_timer > 0.0:
+		return false
+	if not Input.is_action_just_pressed("dash"):
+		return false
+
+	var move_input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var direction := move_input if not move_input.is_zero_approx() else _aim_direction
+	if direction.is_zero_approx():
+		direction = Vector2.UP
+	_dash_direction = direction.normalized()
+	AudioManager.play_sfx("dash", -8.0)
+	_dash_timer = dash_duration
+	_dash_cooldown_timer = dash_cooldown
+	_invulnerable = maxf(_invulnerable, dash_duration + 0.08)
+	velocity = _dash_direction * dash_speed * get_stat(STAT_DASH)
+	move_and_slide()
+	return true
+
+
+func _clamp_to_arena() -> void:
+	global_position.x = clampf(global_position.x, arena_rect.position.x, arena_rect.end.x)
+	global_position.y = clampf(global_position.y, arena_rect.position.y, arena_rect.end.y)
+
+
+func _update_weapon() -> void:
+	if not is_instance_valid(_weapon):
+		return
+	_weapon.call("set_aim", _aim_direction)
+	var firing := _alive and _controls_enabled and Input.is_action_pressed("fire")
+	_weapon.call("set_firing", firing)
+
+
 func _update_shield_regen(delta: float) -> void:
-	if _shield_regen_timer > 0.0:
-		_shield_regen_timer = maxf(0.0, _shield_regen_timer - delta)
+	if _shield_recharge_timer > 0.0:
+		_shield_recharge_timer = maxf(0.0, _shield_recharge_timer - delta)
 		return
-	if shield >= max_shield:
+	var maximum := _shield_max_charges()
+	if shield >= maximum:
+		_shield_recharge_progress = 0.0
 		return
-	shield = minf(max_shield, shield + shield_regen_rate * delta)
-	if absf(shield - _last_emitted_shield) >= 0.5:
-		_last_emitted_shield = shield
-		shield_changed.emit(shield, max_shield)
+	_shield_recharge_progress += delta * maxf(0.1, get_stat(STAT_SHIELD_RECHARGE))
+	var interval := shield_recharge_time / maxf(0.1, get_stat(STAT_SHIELD_RECHARGE))
+	if _shield_recharge_progress >= interval:
+		_shield_recharge_progress -= interval
+		shield += 1
+		_emit_shield()
 		queue_redraw()
 
 
 func _update_invulnerability_visual() -> void:
 	if _invulnerable > 0.0:
-		modulate.a = 0.45 + 0.55 * absf(sin(_invulnerable * 28.0))
+		modulate.a = 0.45 + 0.55 * absf(sin(_invulnerable * 26.0))
 	else:
 		modulate.a = 1.0
 
 
-func _shoot() -> void:
-	_shot_timer = get_current_shot_interval()
+# --- Contrato público ----------------------------------------------------------
 
-	if is_instance_valid(_weapon_module) and _weapon_module.has_method("fire"):
-		_weapon_module.call("fire", _aim_direction)
-		return
-
-	var count := get_projectile_count()
-	var spread := float(_weapon_definition.get("spread_degrees", BASE_SPREAD_DEGREES + 3.0 * float(count - 1)))
-	spread = clampf(spread, 0.0, 70.0)
-	var start_angle := -spread * 0.5
-	var step := 0.0 if count <= 1 else spread / float(count - 1)
-
-	for index in count:
-		var offset := 0.0 if count <= 1 else start_angle + step * float(index)
-		_spawn_bullet(_aim_direction.rotated(deg_to_rad(offset)))
-
-
-func _spawn_bullet(direction: Vector2) -> void:
-	var scene: PackedScene = _weapon_definition.get("bullet_scene", bullet_scene)
-	if scene == null:
-		scene = bullet_scene
-	var bullet := scene.instantiate() as Node2D
-	if bullet == null:
-		return
-
-	var color: Color = _weapon_definition.get("color", Color("8ef6ff"))
-	var damage := float(_weapon_definition.get("damage", get_current_damage()))
-	var speed := float(_weapon_definition.get("projectile_speed", BASE_BULLET_SPEED))
-	var range_level := get_upgrade_level("range")
-	var lifetime := float(_weapon_definition.get("lifetime",
-			BASE_BULLET_LIFETIME * (1.0 + 0.15 * float(range_level))))
-	var piercing := int(_weapon_definition.get("piercing", 0))
-	var bullet_scale := float(_weapon_definition.get("scale", 1.0))
-
-	if bullet.has_method("setup"):
-		bullet.call("setup", damage, direction, speed, lifetime, piercing, color, bullet_scale)
-
-	var bullet_parent := get_parent()
-	if bullet_parent == null:
-		bullet.queue_free()
-		return
-	bullet_parent.add_child(bullet)
-	bullet.global_position = global_position + direction * muzzle_distance
-
-
-# --- API de dano, vida e escudo -------------------------------------------------
-
-func take_damage(amount: float, _source_position: Vector2 = Vector2.ZERO) -> void:
-	if not _alive or amount <= 0.0 or _invulnerable > 0.0:
+func take_damage(amount: int = 1) -> void:
+	if not _alive or _invulnerable > 0.0 or amount <= 0:
 		return
 	_invulnerable = invulnerability_time
-	_shield_regen_timer = shield_regen_delay
+	_shield_recharge_timer = shield_recharge_delay
+	_shield_recharge_progress = 0.0
 
 	var remaining := amount
-	if shield > 0.0:
-		var absorbed := minf(shield, remaining)
+	if shield > 0:
+		var absorbed := mini(shield, remaining)
 		shield -= absorbed
 		remaining -= absorbed
-		_last_emitted_shield = shield
-		shield_changed.emit(shield, max_shield)
+		_emit_shield()
+		AudioManager.play_sfx("shield", -6.0)
+		if remaining <= 0:
+			return
+	_lose_life()
 
-	if remaining > 0.0:
-		health = maxi(0, health - int(ceil(remaining)))
-		health_changed.emit(health, max_health)
 
-	if health <= 0:
+func _lose_life() -> void:
+	lives = maxi(0, lives - 1)
+	AudioManager.play_sfx("life_lost", -4.0, 0.0)
+	_emit_lives()
+	life_lost.emit(lives)
+	if lives <= 0:
 		_die()
-
-
-func heal(amount: int) -> void:
-	if not _alive or amount <= 0:
 		return
-	health = mini(max_health, health + amount)
-	health_changed.emit(health, max_health)
-
-
-func restore_shield(amount: float) -> void:
-	if not _alive or amount <= 0.0:
-		return
-	shield = minf(max_shield, shield + amount)
-	_last_emitted_shield = shield
-	shield_changed.emit(shield, max_shield)
+	shield = _shield_max_charges()
+	_emit_shield()
+	_invulnerable = invulnerability_time
+	_shield_recharge_timer = shield_recharge_delay
 	queue_redraw()
-
-
-func is_alive() -> bool:
-	return _alive
-
-
-func get_health() -> int:
-	return health
-
-
-func get_max_health() -> int:
-	return max_health
-
-
-func get_shield() -> float:
-	return shield
-
-
-func get_max_shield() -> float:
-	return max_shield
 
 
 func _die() -> void:
@@ -244,110 +226,143 @@ func _die() -> void:
 		return
 	_alive = false
 	_controls_enabled = false
-	health = 0
 	velocity = Vector2.ZERO
 	visible = false
-	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
-	if shape:
-		shape.set_deferred("disabled", true)
+	if is_instance_valid(_weapon):
+		_weapon.call("set_firing", false)
+		_weapon.visible = false
+		_weapon.process_mode = Node.PROCESS_MODE_DISABLED
+	if _collision:
+		_collision.set_deferred("disabled", true)
 	died.emit()
 
 
-func set_controls_enabled(enabled: bool) -> void:
-	_controls_enabled = enabled and _alive
-	if not _controls_enabled:
-		velocity = velocity.move_toward(Vector2.ZERO, friction * 0.1)
-
-
-# --- API de upgrades ------------------------------------------------------------
-
-func apply_upgrade(upgrade_id: String, levels: int = 1) -> bool:
-	if levels <= 0 or not VALID_UPGRADES.has(upgrade_id) or not _alive:
+func restore_life() -> bool:
+	if not _alive or lives >= max_lives:
 		return false
+	lives += 1
+	_emit_lives()
+	return true
 
-	_upgrades[upgrade_id] = int(_upgrades.get(upgrade_id, 0)) + levels
 
-	if upgrade_id == "shield":
-		max_shield += SHIELD_PER_UPGRADE * float(levels)
-		shield = minf(max_shield, shield + SHIELD_PER_UPGRADE * float(levels))
-		_last_emitted_shield = shield
-		shield_changed.emit(shield, max_shield)
+func get_stat(key: StringName) -> float:
+	return float(_stats.get(key, 0.0))
 
-	upgrade_applied.emit(upgrade_id, int(_upgrades[upgrade_id]))
+
+func modify_stat(key: StringName, amount: float) -> void:
+	var old_shield_max := _shield_max_charges()
+	_stats[key] = float(_stats.get(key, 0.0)) + amount
+	if key == STAT_SHIELD_MAX:
+		var new_shield_max := _shield_max_charges()
+		if new_shield_max > old_shield_max:
+			shield += new_shield_max - old_shield_max
+		_emit_shield()
+		queue_redraw()
+
+
+func grant_ultimate_shield(amount: float) -> void:
+	if not _alive or amount <= 0.0:
+		return
+	var charges := maxi(1, ceili(amount / 20.0))
+	shield += charges
+	_emit_shield()
 	queue_redraw()
-	return true
 
 
-func get_upgrade_level(upgrade_id: String) -> int:
-	return int(_upgrades.get(upgrade_id, 0))
+func equip_weapon(weapon: Node2D) -> void:
+	if weapon == null or not is_instance_valid(weapon):
+		return
+	if is_instance_valid(_weapon):
+		_weapon.queue_free()
+	_weapon = weapon
+	_weapon_mount.add_child(weapon)
+	weapon.position = Vector2.ZERO
+	weapon.rotation = 0.0
+	if weapon.has_method("setup"):
+		weapon.call("setup", self, get_tree().current_scene)
+	if weapon.has_signal("upgraded"):
+		weapon.connect("upgraded", Callable(self, "_on_weapon_upgraded"))
+	if weapon.has_signal("fired"):
+		weapon.connect("fired", Callable(self, "_on_weapon_fired"))
+	_on_weapon_upgraded(int(weapon.get("level")) if weapon.get("level") != null else 1)
 
 
-func get_current_move_speed() -> float:
-	var level := get_upgrade_level("move_speed")
-	return move_speed * (1.0 + 0.12 * float(level))
+func _on_weapon_fired() -> void:
+	AudioManager.play_sfx("shoot", -12.0, 0.10)
 
 
-func get_current_damage() -> float:
-	var base_damage := float(_weapon_definition.get("damage", BASE_BULLET_DAMAGE))
-	var level := get_upgrade_level("damage")
-	return base_damage * (1.0 + 0.20 * float(level))
+func _on_weapon_upgraded(_new_level: int) -> void:
+	if not is_instance_valid(_weapon):
+		return
+	var weapon_id := String(_weapon.get("weapon_id"))
+	var display_name := String(_weapon.get("display_name"))
+	weapon_changed.emit(weapon_id, display_name)
 
 
-func get_current_shot_interval() -> float:
-	var base_interval := float(_weapon_definition.get("interval", BASE_SHOT_INTERVAL))
-	var level := get_upgrade_level("fire_rate")
-	return maxf(0.05, base_interval * pow(0.88, float(level)))
-
-
-func get_projectile_count() -> int:
-	var base_count := int(_weapon_definition.get("projectile_count", 1))
-	return maxi(1, base_count + get_upgrade_level("extra_projectiles"))
-
-
-# --- API de armas ---------------------------------------------------------------
-
-func equip_weapon(weapon_id: String, definition: Dictionary = {}) -> bool:
-	if weapon_id.is_empty() or not _alive:
-		return false
-
-	if is_instance_valid(_weapon_module):
-		_weapon_module.queue_free()
-		_weapon_module = null
-
-	_weapon_id = weapon_id
-	_weapon_definition = {}
-
-	if weapon_id == BASIC_WEAPON_ID:
-		_weapon_display_name = "Disparo Básico"
-	else:
-		_weapon_definition = definition.duplicate(true)
-		_weapon_display_name = String(_weapon_definition.get("display_name", weapon_id))
-		var scene: PackedScene = _weapon_definition.get("weapon_scene", null)
-		if scene != null:
-			var module := scene.instantiate()
-			if module is Node:
-				add_child(module)
-				_weapon_module = module
-				if module.has_method("setup_weapon"):
-					module.call("setup_weapon", self)
-
-	weapon_changed.emit(_weapon_id, _weapon_display_name)
-	return true
-
-
-func get_weapon_id() -> String:
-	return _weapon_id
+func get_weapon() -> Node2D:
+	return _weapon
 
 
 func get_weapon_display_name() -> String:
-	return _weapon_display_name
+	if is_instance_valid(_weapon):
+		return String(_weapon.get("display_name"))
+	return "—"
+
+
+func get_lives() -> int:
+	return lives
+
+
+func get_max_lives() -> int:
+	return max_lives
+
+
+func get_shield() -> int:
+	return shield
+
+
+func get_shield_max() -> int:
+	return _shield_max_charges()
+
+
+func is_alive() -> bool:
+	return _alive
+
+
+func is_dashing() -> bool:
+	return _dash_timer > 0.0
 
 
 func get_aim_direction() -> Vector2:
 	return _aim_direction
 
 
-# --- Placeholder geométrico -----------------------------------------------------
+func get_current_move_speed() -> float:
+	return move_speed * maxf(0.1, get_stat(STAT_MOVE_SPEED))
+
+
+func set_controls_enabled(enabled: bool) -> void:
+	_controls_enabled = enabled and _alive
+	if not _controls_enabled:
+		velocity = velocity.move_toward(Vector2.ZERO, friction * 0.1)
+		_update_weapon()
+	if is_instance_valid(_weapon):
+		_weapon.process_mode = Node.PROCESS_MODE_INHERIT if _controls_enabled else Node.PROCESS_MODE_DISABLED
+
+
+func _emit_lives() -> void:
+	lives_changed.emit(lives, max_lives)
+
+
+func _emit_shield() -> void:
+	shield_changed.emit(shield, maxi(_shield_max_charges(), shield))
+
+
+func _shield_max_charges() -> int:
+	return maxi(1, roundi(float(_stats.get(STAT_SHIELD_MAX, base_shield_max))))
+
+
+# --- Placeholder geométrico ----------------------------------------------------
 
 func _draw() -> void:
 	if not _alive:
@@ -371,10 +386,13 @@ func _draw() -> void:
 	draw_line(Vector2(0.0, -8.0), Vector2(0.0, -25.0), Color("d9fbff"), 3.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	if shield > 0.5:
-		var shield_ratio := shield / maxf(1.0, max_shield)
-		var ring_color := Color(0.35, 0.85, 1.0, 0.18 + 0.32 * shield_ratio)
-		draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 48, ring_color, 2.0)
+	if shield > 0:
+		var ring_alpha := 0.18 + 0.08 * float(mini(shield, 4))
+		draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 48, Color(0.35, 0.85, 1.0, ring_alpha), 2.0)
 
 	if _invulnerable > 0.0:
 		draw_arc(Vector2.ZERO, 29.0, -0.4, 2.2, 20, Color(1.0, 1.0, 1.0, 0.7), 1.5)
+
+	if is_dashing():
+		draw_line(-_dash_direction * 12.0, -_dash_direction * 42.0,
+				Color(0.55, 0.9, 1.0, 0.35), 8.0)

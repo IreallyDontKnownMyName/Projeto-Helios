@@ -1,174 +1,102 @@
-# Contratos de integração — fundação DeepSeek
+# Integração da campanha — branch deepseek
 
-Este arquivo é a fonte de verdade para os outros branches integrarem a fundação.
-A fundação usa Godot **4.7.2** e GDScript. O jogador, inimigos, chefes, fundos e
-projéteis inimigos são placeholders geométricos desenhados por código. A moldura
-de interface e o tiro básico usam arte fornecida pelo usuário em `assets/art/`;
-o restante da UI continua placeholder.
+Este documento resume os pontos que os módulos das outras branches consomem na
+campanha. A fonte de verdade continua em `docs/BRANCHES_E_TAREFAS.md`.
 
-## Estrutura pública
+## Cena e fluxo
 
-- Cena do menu: `res://scenes/ui/MainMenu.tscn`
-- Cena da partida: `res://scenes/core/Game.tscn`
-- Jogador: `res://scenes/player/Player.tscn` (grupo `player`)
-- Inimigos comuns: `res://scenes/enemies/*.tscn` (grupo `enemies`)
-- Projéteis: `res://scenes/core/PlayerBullet.tscn`, `res://scenes/core/EnemyBullet.tscn`
-- Estágios: `res://scenes/stages/Stage1.tscn`, `Stage2.tscn`, `Stage3.tscn`
-- Chefe placeholder atual: `res://scenes/stages/PlaceholderBoss.tscn`
-- Testes automatizados: `res://tests/`
+- Cena principal: `res://scenes/ui/MainMenu.tscn`.
+- Menu → `UltimateSelect.tscn` → `Game.tscn`.
+- `Game.tscn` controla a run, HUD, pausa, save, áudio e os estágios.
+- Estágios: `scenes/stages/Stage1.tscn`, `Stage2.tscn`, `Stage3.tscn`.
+- A tela de legado pós-estágio está em `scenes/ui/LegacyChoice.tscn`.
 
-## Player
+## Jogador
 
-`Player` estende `CharacterBody2D`, entra no grupo `player` e desenha o próprio
-placeholder. Encontre-o com `get_tree().get_first_node_in_group("player")`.
+`res://scenes/player/Player.tscn`, grupo `player`, camada de física 2.
 
-### Sinais
+Sinais:
 
 ```gdscript
-signal health_changed(current: int, maximum: int)
-signal shield_changed(current: float, maximum: float)
+signal life_lost(lives_left: int)
+signal lives_changed(current: int, maximum: int)
+signal shield_changed(current: int, maximum: int)
 signal died
 signal weapon_changed(weapon_id: String, display_name: String)
-signal upgrade_applied(upgrade_id: String, level: int)
 ```
 
-`died` é emitido uma única vez por vida. Depois disso o jogador fica invisível,
-sem colisão e sem controle.
-
-### Dano, vida e escudo
+Métodos principais:
 
 ```gdscript
-func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO) -> void
-func heal(amount: int) -> void
-func restore_shield(amount: float) -> void
-func is_alive() -> bool
-
-func get_health() -> int
-func get_max_health() -> int
-func get_shield() -> float
-func get_max_shield() -> float
+func take_damage(amount: int = 1) -> void
+func restore_life() -> bool
+func get_lives() -> int
+func get_max_lives() -> int
+func get_shield() -> int
+func get_shield_max() -> int
+func grant_ultimate_shield(amount: float) -> void
+func get_stat(key: StringName) -> float
+func modify_stat(key: StringName, amount: float) -> void
+func equip_weapon(weapon: Node2D) -> void
+func get_weapon() -> Node2D
+func get_aim_direction() -> Vector2
 ```
 
-O escudo absorve dano antes da vida e regenera após alguns segundos sem levar
-dano. `take_damage` respeita invulnerabilidade temporária. `source_position` é
-opcional e existe para efeitos de knockback/feedback futuros.
+Atributos: `damage_mult`, `fire_rate_mult`, `move_speed_mult`, `dash_mult`,
+`shield_max`, `shield_recharge_mult`. O escudo absorve cargas antes da vida; a
+vida perdida mantém Elias no local com invencibilidade curta.
 
-### Upgrades
+O save permanente é aplicado pelo `Game` no início da run via
+`SaveData.apply_to_player(player)`. O jogador em si não grava arquivo.
 
-```gdscript
-func apply_upgrade(upgrade_id: String, levels: int = 1) -> bool
-func get_upgrade_level(upgrade_id: String) -> int
-```
+## Armas (Claude)
 
-IDs aceitos:
+Toda arma estende `scripts/weapons/weapon_base.gd` e é montada por
+`equip_weapon`. O Player chama `set_aim(direction)` e `set_firing(pressed)` a
+cada frame; a arma controla a própria cadência. O sinal `fired` alimenta o
+áudio; `upgraded` atualiza o HUD.
 
-- `move_speed` — +12% de velocidade por nível.
-- `damage` — +20% de dano por nível.
-- `extra_projectiles` — +1 projétil por nível.
-- `shield` — +25 de escudo máximo e restaura 25 por nível.
-- `fire_rate` — intervalo de tiro cai 12% por nível (mínimo de 0,05 s).
-- `range` — +15% de alcance (tempo de vida do projétil) por nível.
+A campanha usa `WeaponCatalog.create(WeaponCatalog.BASIC)` no início e abre
+`scenes/weapons/weapon_reward.tscn` após os chefes 1 e 2.
 
-`apply_upgrade` devolve `false` para ID desconhecido ou nível inválido. O módulo
-de upgrades do branch Claude deve chamar esta função. Leituras úteis para UI:
+## Powerups, recompensa e legado
 
-```gdscript
-func get_current_move_speed() -> float
-func get_current_damage() -> float
-func get_current_shot_interval() -> float
-func get_projectile_count() -> int
-```
+- `scenes/powerups/powerup_choice.tscn`: escolha em-run; duas por estágio nos
+  estágios 1 e 2.
+- `scenes/weapons/weapon_reward.tscn`: recompensa de arma após os chefes 1 e 2.
+- `scenes/ui/LegacyChoice.tscn`: escolha permanente ao fim de **cada** estágio.
+  A opção aplica o efeito na run e é salva por `SaveData.add_permanent(id)`.
+  Vida Extra não entra no legado permanente porque o teto de vidas é 3.
+- O debrief de vitória usa `RunLoadout.describe(player)` e o resumo de
+  `SaveData.permanent_summary()`.
 
-### Armas
+## Save e áudio
 
-```gdscript
-func equip_weapon(weapon_id: String, definition: Dictionary = {}) -> bool
-func get_weapon_id() -> String
-func get_weapon_display_name() -> String
-```
+- `SaveData` (autoload): `user://apagao_solar.cfg`, legado, recordes e volumes.
+  Tolera arquivo ausente/inválido. `reset_progress()` limpa o legado; volumes
+  continuam.
+- `AudioManager` (autoload): barramentos `Master`, `Music`, `SFX`; tons/música
+  procedurais e arquivos opcionais em `assets/audio/music|sfx/<nome>.ogg|wav`.
+  Eventos usados pela campanha: `shoot`, `hit`, `shield`, `dash`, `life_lost`,
+  `pickup`, `ultimate`, `boss_warning`, `boss_phase`, `ui_click`, `pause`,
+  `victory`, `defeat`.
 
-O jogador começa com `basic`. A definição de arma aceita:
+## Bosses (GPT-Sol)
 
-| Chave | Tipo | Uso |
-|---|---|---|
-| `display_name` | `String` | Nome mostrado no HUD. |
-| `bullet_scene` | `PackedScene` | Projétil customizado. Sem isso usa o projétil básico. |
-| `weapon_scene` | `PackedScene` | Módulo de arma externo, alternativa ao disparo genérico. |
-| `damage` | `float` | Dano base. |
-| `interval` | `float` | Intervalo entre disparos. |
-| `projectile_count` | `int` | Quantidade base de projéteis. |
-| `spread_degrees` | `float` | Abertura total do leque em graus. |
-| `projectile_speed` | `float` | Velocidade do projétil. |
-| `lifetime` | `float` | Tempo de vida do projétil. |
-| `piercing` | `int` | Quantos inimigos extras o projétil atravessa. |
-| `color` | `Color` | Cor do placeholder. |
-| `scale` | `float` | Escala visual/colisão do projétil. |
+O estágio instancia os bosses reais, configura `arena_rect` global, `max_health`
+e as cenas de invocação (`drone_scene`/`swarm_scene`). Conecta:
 
-Um `bullet_scene` deve ter raiz `Node2D` (por exemplo `Area2D`) e expor:
+- `defeated` → recompensa/legado/fim do estágio;
+- `health_changed` → HUD;
+- `phase_changed` → banner e áudio;
+- `summon_requested(scene, where)` → instancia o inimigo comum na arena.
 
-```gdscript
-func setup(damage: float, direction: Vector2, speed: float, lifetime: float,
-        piercing: int, color: Color, bullet_scale: float) -> void
-```
+A hurtbox dos chefes na camada 4 e os projéteis na camada 5/grupo
+`enemy_projectiles` são limpos entre estágios.
 
-Um `weapon_scene` deve ser um `Node` com:
+## Testes
 
-```gdscript
-func setup_weapon(player: Node2D) -> void   # opcional
-func fire(direction: Vector2) -> void        # obrigatório
-```
-
-Quando `weapon_scene` é usado, o Player continua controlando o intervalo entre
-disparos e chama `fire()` na direção da mira. Assim uma arma lendária pode
-implementar laser contínuo, bomba de área ou qualquer comportamento próprio sem
-editar o Player. Arma lendária substitui a arma anterior. `basic` restaura o
-disparo interno.
-
-## Boss e fluxo de estágio
-
-Cada cena de estágio expõe:
-
-```gdscript
-signal stage_started(stage_index: int, stage_name: String)
-signal wave_changed(current: int, total: int)
-signal boss_spawned(boss_name: String, max_health: float)
-signal boss_health_changed(current: float, maximum: float)
-signal stage_cleared
-
-func start_stage(player: Node2D) -> void
-func stop_stage() -> void
-func set_boss_scene(scene: PackedScene) -> void
-```
-
-O estágio instancia a cena de chefe configurada. Um chefe integrado precisa:
-
-- ser um `Node2D` ou `CharacterBody2D` na camada de física 2 (inimigos);
-- emitir `signal defeated` exatamente uma vez;
-- emitir `signal health_changed(current: float, maximum: float)` quando levar dano;
-- aceitar opcionalmente `func setup_boss(player: Node2D, stage_index: int) -> void`;
-- possuir opcionalmente `display_name` e `max_health`.
-
-O placeholder atual cumpre esse contrato. Para trocar por um chefe do branch
-gpt-sol, use `set_boss_scene()` antes de `start_stage()` ou altere o export
-`boss_scene` na cena do estágio. A cena de chefe não deve assumir caminhos
-internos da cena principal.
-
-No escopo atual, o encontro completo pertence somente ao terceiro estágio. Os
-chefes placeholder dos estágios 1 e 2 existem apenas para testar o fluxo da
-fundação e podem ser substituídos por ondas de elites ou removidos na integração.
-
-## Recompensa pós-estágio
-
-A fundação mostra uma tela simples de “Estágio concluído” apenas para testar o
-fluxo, sem sistema de powerups. O branch Claude pode substituir o conteúdo dessa
-tela ou conectar-se ao sinal de conclusão do estágio. O jogador persiste entre
-os estágios, incluindo vida, escudo e upgrades aplicados.
-
-## Grupos, camadas e colisão
-
-- Grupo `player`, camada de física 1.
-- Grupo `enemies`, camada de física 2.
-- Projéteis do jogador: camada 3, máscara 2.
-- Projéteis inimigos: camada 4, máscara 1.
-- Contato corpo a corpo é resolvido por distância nos inimigos; os corpos não se
-  empurram.
+- `tests/SmokeTest.tscn`: fluxo integrado, armas, chefes, save, áudio, legado,
+  derrota e reinício.
+- Laboratório Claude: `scenes/weapons/lab/check_claude.tscn`.
+- Verificações da main: `scripts/bosses/check_*.gd`.

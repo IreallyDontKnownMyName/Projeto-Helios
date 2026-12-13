@@ -27,6 +27,7 @@ func setup(stage_number: int, stage_name: String) -> void:
 
 
 func _on_continue_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
 	continue_requested.emit()
 
 

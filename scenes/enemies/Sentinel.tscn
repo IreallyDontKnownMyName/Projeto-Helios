@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sentinel.gd" id="1_sentinel"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_sentinel"]
+radius = 17.0
+
+[node name="Sentinel" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 0
+motion_mode = 1
+script = ExtResource("1_sentinel")
+max_health = 55.0
+contact_damage = 1.0
+contact_cooldown = 0.8
+score_value = 20
+move_speed = 75.0
+contact_radius = 17.0
+hit_radius = 19.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_sentinel")

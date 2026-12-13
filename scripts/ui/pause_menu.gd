@@ -41,14 +41,17 @@ func close() -> void:
 
 
 func _on_continue_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
 	resume_requested.emit()
 
 
 func _on_restart_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
 	restart_requested.emit()
 
 
 func _on_menu_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
 	menu_requested.emit()
 
 

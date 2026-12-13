@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/medusa.gd" id="1_medusa"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_medusa"]
+radius = 20.0
+
+[node name="Medusa" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 0
+motion_mode = 1
+script = ExtResource("1_medusa")
+max_health = 90.0
+contact_damage = 1.0
+contact_cooldown = 1.0
+score_value = 25
+move_speed = 45.0
+contact_radius = 20.0
+hit_radius = 22.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_medusa")
