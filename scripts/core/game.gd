@@ -221,6 +221,20 @@ func _show_victory() -> void:
 	SaveData.record_run(true, GameState.score, GameState.kills)
 	AudioManager.stop_music()
 	AudioManager.play_music("victory")
+	_show_epilogue()
+
+
+func _show_epilogue() -> void:
+	_clear_overlay()
+	var overlay := Control.new()
+	overlay.set_script(load("res://scripts/ui/epilogue.gd"))
+	_overlay = overlay
+	overlay.connect("finished", Callable(self, "_show_victory_result"))
+	overlay_root.add_child(overlay)
+
+
+func _show_victory_result() -> void:
+	_clear_overlay()
 	var overlay := VICTORY_SCENE.instantiate() as Control
 	if overlay == null:
 		return
