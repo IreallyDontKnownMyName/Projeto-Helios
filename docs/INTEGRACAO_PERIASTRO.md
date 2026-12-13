@@ -3,11 +3,11 @@
 ## Chefe
 Instancie scenes/bosses/periastro.tscn no terceiro estágio e posicione-o na arena. Configure arena_rect em coordenadas globais e player_path, ou coloque o jogador no grupo player antes da cena entrar na árvore. Os limites da arena devem estar em coordenadas globais.
 
-Conecte defeated para concluir o encontro; o sinal é emitido uma única vez. Conecte health_changed(current, maximum) e phase_changed(phase) à HUD. Para atingir o chefe, a arma do jogador chama take_damage(amount); não há hitbox de arma definida enquanto o contrato da base não existe. O estágio remove o chefe após a transição.
+Conecte defeated para concluir o encontro; o sinal é emitido uma única vez. Conecte health_changed(current, maximum) e phase_changed(phase) à HUD. Para atingir o chefe, a arma do jogador chama take_damage(amount, source_position_global); informe a origem global para que os painéis da segunda fase bloqueiem tiros corretamente. A origem é opcional para ataques de área; não há hitbox de arma definida enquanto o contrato da base não existe. O estágio remove o chefe após a transição.
 
 Os projéteis usam colisão provisória por distância de 16 unidades ao centro do jogador e chamam take_damage(amount) quando o método existe. Adapte essa interface ao Player real. O retângulo exportado limita os projéteis; velocidade, dano e vida são configuráveis.
 
-As fases mudam em 2/3 e 1/3 da vida. O chefe anuncia padrões durante 0,9 a 1,1 segundo e faz pausas entre ataques. O arco ciano aponta a abertura do anel; linhas amarelas delimitam o leque; o círculo anuncia o padrão radial e a linha vermelha anuncia a rajada. As cores e formas são placeholders.
+As fases mudam em 2/3 e 1/3 da vida. Na fase 2, dois painéis giratórios bloqueiam ataques vindos de suas direções. Na fase 3, após 3 segundos de aviso, a área segura encolhe ao longo de 40 segundos até 60% da largura e altura; fora dela o jogador recebe dano uma vez por segundo. A cada 8 segundos o núcleo fica vulnerável por 2 segundos e recebe 50% a mais de dano. As espirais têm dois braços separados. O chefe anuncia padrões durante 0,9 a 1,1 segundo e faz pausas entre ataques. O arco ciano aponta a abertura do anel; linhas amarelas delimitam o leque; o círculo anuncia o padrão radial e a linha vermelha anuncia a rajada. As cores e formas são placeholders.
 
 ## Ultimates
 O componente scripts/bosses/ultimate.gd é independente do Player. Antes da partida, crie o componente como filho de um nó ativo e chame choose com uma das opções:
@@ -20,9 +20,9 @@ Ao pressionar o botão de ultimate, chame activate(origin_global, direction, tar
 A recarga padrão é de 18 segundos. O jogador pode escolher antes da primeira ativação; após a primeira ativação a escolha fica travada pelo restante da instância. Crie uma instância nova ao reiniciar a partida. activated(id, origin, direction) permite exibir o efeito; charge_changed(remaining, maximum) atualiza a HUD. A lógica do escudo permanece com o Player para respeitar o contrato da base.
 
 ## Arena de demonstração
-scenes/bosses/demo_periastro.tscn inclui um piloto temporário. Escolha 1 (pulso), 2 (raio) ou 3 (escudo), mova com WASD ou setas, mire com o mouse, atire com o botão esquerdo e use a ultimate com espaço. Após vitória ou derrota, pressione R.
+scenes/bosses/demo_periastro.tscn inclui um piloto temporário. Escolha 1 (pulso), 2 (raio) ou 3 (escudo), mova com WASD ou setas, mire com o mouse, atire com o botão esquerdo e use a ultimate com Q. Após vitória ou derrota, pressione R.
 
 Para usar antes da base existir, copie scenes/bosses e scripts/bosses para um projeto Godot 4 vazio, preservando os caminhos; configure a janela em 1280 × 720 e execute a cena de demonstração. O disparo da demo é um acerto instantâneo simplificado.
 
 ## Verificação
-Em Godot 4.8, a cena foi iniciada sem erros no modo headless. Verificações programáticas confirmaram que o chefe encontra o jogador, gera e limpa projéteis, muda de fase e emite derrota uma vez; também verificaram as três ativações, dano do raio, sinal de escudo, travamento da escolha e recarga. A experiência visual, o balanceamento e a integração com a base ainda exigem uma partida manual.
+Em Godot 4.8, a cena foi iniciada sem erros no modo headless. Verificações programáticas confirmaram que o chefe encontra o jogador, gera e limpa projéteis, muda de fase e emite derrota uma vez; também verificaram bloqueio e brecha dos painéis, limite da arena e as três ativações, dano do raio, sinal de escudo, travamento da escolha e recarga. A experiência visual, o balanceamento e a integração com a base ainda exigem uma partida manual.
