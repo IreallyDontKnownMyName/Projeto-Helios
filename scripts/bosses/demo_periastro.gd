@@ -29,6 +29,9 @@ var effect_direction := Vector2.UP
 var effect_kind: StringName = &""
 var boss_name := "Guardião"
 var starting_phase := 1
+var sequence_mode := false
+var sequence_index := 0
+var between_bosses := false
 
 func _ready() -> void:
 	_start()
@@ -65,7 +68,7 @@ func _process(delta: float) -> void:
 	if choosing:
 		queue_redraw()
 		return
-	if ended:
+	if ended or between_bosses:
 		return
 	invulnerability = maxf(0.0, invulnerability - delta)
 	if shield_time > 0.0:
@@ -80,29 +83,42 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode == KEY_TAB and not ended:
+	if event.keycode == KEY_TAB and not ended and not between_bosses:
 		weapon_index = (weapon_index + 1) % WEAPON_IDS.size()
 		_equip_weapon()
 		return
 	if choosing:
 		match event.keycode:
+			KEY_T:
+				sequence_mode = not sequence_mode
+				if sequence_mode:
+					sequence_index = 0
+					starting_phase = 1
+					_switch_boss(COLLECTOR_SCENE, "Coletor-Mãe")
 			KEY_7:
-				if boss_name != "Coletor-Mãe":
+				if not sequence_mode and boss_name != "Coletor-Mãe":
 					_switch_boss(COLLECTOR_SCENE, "Coletor-Mãe")
 			KEY_8:
-				if boss_name != "Rainha das Marés":
+				if not sequence_mode and boss_name != "Rainha das Marés":
 					_switch_boss(QUEEN_SCENE, "Rainha das Marés")
 			KEY_9:
-				if boss_name != "Guardião":
+				if not sequence_mode and boss_name != "Guardião":
 					_switch_boss(BOSS_SCENE, "Guardião")
-			KEY_4: starting_phase = 1
-			KEY_5: starting_phase = 2
-			KEY_6: starting_phase = 3 if boss_name == "Guardião" else 2
+			KEY_4:
+				if not sequence_mode: starting_phase = 1
+			KEY_5:
+				if not sequence_mode: starting_phase = 2
+			KEY_6:
+				if not sequence_mode: starting_phase = 3 if boss_name == "Guardião" else 2
 			KEY_1: _choose(&"pulse")
 			KEY_2: _choose(&"beam")
 			KEY_3: _choose(&"shield")
 	elif ended and event.keycode == KEY_R:
 		get_tree().reload_current_scene()
+	elif between_bosses and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		_start_next_boss()
+	elif between_bosses:
+		return
 	elif not ended and event.keycode == KEY_Q:
 		var targets: Array[Node] = get_tree().get_nodes_in_group("enemies")
 		ultimate.activate(pilot.global_position, pilot.global_position.direction_to(get_global_mouse_position()), targets)
@@ -110,7 +126,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		pilot.try_dash()
 
 func hurt(amount: float) -> void:
-	if ended or invulnerability > 0.0:
+	if ended or between_bosses or invulnerability > 0.0:
 		return
 	var absorbed := minf(player_shield, amount)
 	player_shield -= absorbed
@@ -130,15 +146,28 @@ func _on_phase_changed(new_phase: int) -> void:
 	phase = new_phase
 
 func _on_defeated() -> void:
-	_end_encounter("VITÓRIA — pressione R para reiniciar")
+	if sequence_mode and sequence_index < 2:
+		between_bosses = true
+		status = "CHEFE DERROTADO — pressione Enter para continuar"
+		_cleanup_encounter()
+		ultimate.set_process(false)
+		queue_redraw()
+	else:
+		_end_encounter("VITÓRIA — pressione R para reiniciar")
 
 func _end_encounter(message: String) -> void:
 	if ended:
 		return
 	ended = true
 	status = message
+	_cleanup_encounter()
+	ultimate.set_process(false)
+	queue_redraw()
+
+func _cleanup_encounter() -> void:
 	boss.set_process(false)
 	weapon.set_physics_process(false)
+	weapon.set_firing(false)
 	for group_name in ["demo_minions", "enemy_projectiles"]:
 		for node in get_tree().get_nodes_in_group(group_name):
 			if is_ancestor_of(node):
@@ -147,6 +176,22 @@ func _end_encounter(message: String) -> void:
 		if node.get_script() == weapon.ProjectileScript or node.get_script() == weapon.FxScript:
 			node.queue_free()
 	effect_time = 0.0
+	queue_redraw()
+
+func _start_next_boss() -> void:
+	if not sequence_mode or not between_bosses:
+		return
+	sequence_index += 1
+	if sequence_index == 1:
+		_switch_boss(QUEEN_SCENE, "Rainha das Marés")
+	else:
+		_switch_boss(BOSS_SCENE, "Guardião")
+	between_bosses = false
+	status = ""
+	invulnerability = 0.0
+	boss.set_process(true)
+	weapon.set_physics_process(true)
+	ultimate.set_process(true)
 	queue_redraw()
 
 func _choose(id: StringName) -> void:
@@ -223,6 +268,9 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 410), "Chefe: %s — 7 Coletor | 8 Rainha | 9 Guardião" % boss_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 445), "Fase inicial: %d — 4: fase 1 | 5: fase 2 | 6: fase 3 (Guardião)" % starting_phase, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(100, 480), "T: sequência de chefes %s (sem fases ou recompensas)" % ("ATIVADA" if sequence_mode else "desativada"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+	elif sequence_mode and not ended:
+		draw_string(ThemeDB.fallback_font, Vector2(20, 140), "Sequência de chefes: %d/3 — %s" % [sequence_index + 1, boss_name], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if not status.is_empty():
 		draw_string(ThemeDB.fallback_font, Vector2(350, 360), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 
@@ -245,7 +293,7 @@ class DemoPilot extends Area2D:
 		collision.shape = circle
 		add_child(collision)
 	func _process(delta: float) -> void:
-		if demo.ended or demo.choosing:
+		if demo.ended or demo.choosing or demo.between_bosses:
 			return
 		dash_cooldown = maxf(0.0, dash_cooldown - delta)
 		var move := Vector2(
@@ -265,7 +313,7 @@ class DemoPilot extends Area2D:
 		position.y = clampf(position.y, 75.0, 704.0)
 		queue_redraw()
 	func try_dash() -> bool:
-		if demo.ended or demo.choosing or dash_cooldown > 0.0:
+		if demo.ended or demo.choosing or demo.between_bosses or dash_cooldown > 0.0:
 			return false
 		var move := Vector2(
 			float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),

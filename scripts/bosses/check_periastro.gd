@@ -193,6 +193,48 @@ func run_checks() -> void:
 		check(preview.phase == test_case.expected, "atalho inicia chefe na fase esperada")
 		preview.queue_free()
 		await process_frame
+	var sequence = load("res://scenes/bosses/demo_periastro.tscn").instantiate()
+	root.add_child(sequence)
+	var sequence_key := InputEventKey.new()
+	sequence_key.pressed = true
+	sequence_key.keycode = KEY_T
+	sequence._unhandled_input(sequence_key)
+	check(sequence.sequence_mode and sequence.boss_name == "Coletor-Mãe", "sequência começa pelo Coletor")
+	sequence_key.keycode = KEY_TAB
+	sequence._unhandled_input(sequence_key)
+	sequence_key.keycode = KEY_2
+	sequence._unhandled_input(sequence_key)
+	sequence.player_health = 73.0
+	sequence.player_shield = 20.0
+	sequence.shield_time = 4.0
+	sequence.ultimate.remaining = 9.0
+	sequence.boss.take_damage(10000.0)
+	check(sequence.between_bosses and not sequence.ended and not sequence.weapon.is_physics_processing(), "primeiro chefe abre pausa de transição")
+	var frozen_position: Vector2 = sequence.pilot.position
+	sequence.pilot._process(1.0)
+	check(sequence.pilot.position == frozen_position and not sequence.ultimate.is_processing(), "piloto e recarga aguardam na transição")
+	sequence_key.keycode = KEY_ENTER
+	sequence._unhandled_input(sequence_key)
+	check(sequence.boss_name == "Rainha das Marés" and sequence.sequence_index == 1, "sequência avança para a Rainha")
+	check(sequence.player_health == 73.0 and sequence.player_shield == 20.0 and sequence.shield_time == 4.0 and sequence.ultimate.remaining == 9.0 and sequence.weapon.weapon_id == &"laser_lance", "sequência preserva vida, escudo, arma e recarga")
+	sequence.boss.take_damage(10000.0)
+	check(sequence.between_bosses and not sequence.ended, "segundo chefe abre transição")
+	sequence._unhandled_input(sequence_key)
+	check(sequence.boss_name == "Guardião" and sequence.sequence_index == 2, "sequência avança para o Guardião")
+	sequence.boss.take_damage(10000.0)
+	check(sequence.ended and not sequence.between_bosses, "terceiro chefe encerra sequência com vitória")
+	sequence.queue_free()
+	await process_frame
+	var defeat_preview = load("res://scenes/bosses/demo_periastro.tscn").instantiate()
+	root.add_child(defeat_preview)
+	sequence_key.keycode = KEY_T
+	defeat_preview._unhandled_input(sequence_key)
+	sequence_key.keycode = KEY_1
+	defeat_preview._unhandled_input(sequence_key)
+	defeat_preview.hurt(1000.0)
+	check(defeat_preview.sequence_mode and defeat_preview.ended and not defeat_preview.between_bosses and defeat_preview.status.contains("DERROTA"), "derrota encerra tentativa em vez de avançar")
+	defeat_preview.queue_free()
+	await process_frame
 	player = Node2D.new()
 	player.position = Vector2(640, 500)
 	root.add_child(player)
