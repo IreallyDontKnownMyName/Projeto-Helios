@@ -13,7 +13,7 @@ As fases mudam em 2/3 e 1/3 da vida. Na fase 2, dois painéis giratórios bloque
 
 Instancie scenes/bosses/collector.tscn ou scenes/bosses/tide_queen.tscn. Ambos usam os mesmos sinais, jogador, dano, arena e regras de remoção do Guardião. O Coletor muda de fase em metade da vida e usa painéis giratórios; a Rainha muda de fase em metade da vida e alterna anéis e um arco elétrico anunciado por uma linha amarela.
 
-Configure drone_scene no Coletor e swarm_scene na Rainha com a PackedScene de inimigo correspondente. Conecte summon_requested(scene, where) no controlador do estágio e instancie a cena recebida na posição global where; sem essa conexão ou sem cena configurada, a invocação não acontece. A Rainha só pede invocações na segunda fase. A demonstração isolada não inclui cenas de inimigos comuns, portanto não mostra invocações.
+Configure drone_scene no Coletor e swarm_scene na Rainha com a PackedScene de inimigo correspondente. Conecte summon_requested(scene, where) no controlador do estágio e instancie a cena recebida na posição global where; sem essa conexão ou sem cena configurada, a invocação não acontece. A Rainha só pede invocações na segunda fase. A demonstração isolada usa um inimigo geométrico temporário para representar as invocações; o jogo final deve substituí-lo pelas cenas dos inimigos comuns.
 
 Todos os bosses vivos entram no grupo enemies e possuem uma Area2D filha BossHurtbox na camada 4, que encaminha take_damage ao boss. A hurtbox não entra no grupo enemies para evitar alvo duplicado; armas com colisão podem chamar take_damage diretamente nela. Passe a origem dos disparos para permitir que os painéis bloqueiem os ataques. Os projéteis pertencem ao grupo enemy_projectiles e à camada 5.
 
@@ -33,6 +33,6 @@ scenes/bosses/demo_periastro.tscn inclui um piloto temporário. Antes da escolha
 Para usar antes da base existir, copie scenes/bosses e scripts/bosses para um projeto Godot 4 vazio, preservando os caminhos; configure a janela em 1280 × 720 e execute a cena de demonstração. O disparo da demo é um acerto instantâneo simplificado.
 
 ## Verificação
-Em Godot 4.8, a cena foi iniciada sem erros no modo headless. Verificações programáticas confirmaram que o chefe encontra o jogador, gera e limpa projéteis, muda de fase e emite derrota uma vez; também verificaram bloqueio e brecha dos painéis, limite da arena e as três ativações, dano do raio, sinal de escudo, travamento da escolha e recarga. A experiência visual, o balanceamento e a integração com a base ainda exigem uma partida manual.
+Em Godot 4.8, a cena foi iniciada sem erros no modo headless. Verificações programáticas confirmaram que o chefe encontra o jogador, gera e limpa projéteis, muda de fase e emite derrota uma vez; também verificaram bloqueio e brecha dos painéis, limite da arena e as três ativações, dano do raio, sinal de escudo, travamento da escolha e recarga. A seleção de chefe, o início do combate e a ativação da ultimate foram verificados visualmente na arena do Coletor. O balanceamento, as demais fases e a integração com a base ainda exigem partidas manuais.
 
 A execução headless também confirmou uma colisão física real entre o projétil na camada 5 e uma hurtbox de jogador na camada 2, com um único dano. Ainda é necessário jogar visualmente e verificar com o Player e as armas definitivos.

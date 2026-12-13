@@ -3,6 +3,7 @@ extends Node2D
 const BOSS_SCENE = preload("res://scenes/bosses/periastro.tscn")
 const COLLECTOR_SCENE = preload("res://scenes/bosses/collector.tscn")
 const QUEEN_SCENE = preload("res://scenes/bosses/tide_queen.tscn")
+const MINION_SCENE = preload("res://scenes/bosses/demo_minion.tscn")
 const ULTIMATE_SCRIPT = preload("res://scripts/bosses/ultimate.gd")
 const ARENA = Rect2(0, 0, 1280, 720)
 var boss
@@ -74,12 +75,21 @@ func _process(delta: float) -> void:
 		shot_from = pilot.global_position
 		shot_to = shot_from + direction * 1300.0
 		shot_flash = 0.06
-		var target: Vector2 = boss.global_position - pilot.global_position
-		# Demonstração simplificada: acerta se a mira passa pelo corpo do chefe.
-		var along := target.dot(direction)
-		var perpendicular := absf(target.cross(direction))
-		if along > 0.0 and perpendicular < 40.0:
-			boss.take_damage(12.0, pilot.global_position)
+		# Acerto instantâneo provisório, bloqueado pelo primeiro alvo na linha.
+		var nearest: Node2D = null
+		var nearest_distance := INF
+		var targets: Array[Node] = get_tree().get_nodes_in_group("enemies")
+		for candidate in targets:
+			if not candidate is Node2D or candidate.is_queued_for_deletion():
+				continue
+			var target: Vector2 = candidate.global_position - pilot.global_position
+			var along := target.dot(direction)
+			var radius := 40.0 if candidate == boss else 14.0
+			if along > 0.0 and along < nearest_distance and absf(target.cross(direction)) < radius:
+				nearest = candidate
+				nearest_distance = along
+		if nearest != null:
+			nearest.call("take_damage", 12.0, pilot.global_position)
 	queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -102,7 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif ended and event.keycode == KEY_R:
 		get_tree().reload_current_scene()
 	elif not ended and event.keycode == KEY_Q:
-		var targets: Array[Node] = [boss]
+		var targets: Array[Node] = get_tree().get_nodes_in_group("enemies")
 		ultimate.activate(pilot.global_position, pilot.global_position.direction_to(get_global_mouse_position()), targets)
 
 func hurt(amount: float) -> void:
@@ -140,7 +150,13 @@ func _switch_boss(scene: PackedScene, label: String) -> void:
 	boss.position = Vector2(640, 150)
 	boss.arena_rect = ARENA
 	boss.player_path = NodePath("../DemoPilot")
+	if label == "Coletor-Mãe":
+		boss.drone_scene = MINION_SCENE
+	elif label == "Rainha das Marés":
+		boss.swarm_scene = MINION_SCENE
 	add_child(boss)
+	if boss.has_signal("summon_requested"):
+		boss.summon_requested.connect(_on_summon)
 	boss.set_process(false)
 	boss.health_changed.connect(_on_health_changed)
 	boss.phase_changed.connect(_on_phase_changed)
@@ -149,6 +165,13 @@ func _switch_boss(scene: PackedScene, label: String) -> void:
 	boss_max = boss.max_health
 	phase = boss.phase
 	boss_name = label
+
+func _on_summon(scene: PackedScene, where: Vector2) -> void:
+	if ended or scene == null:
+		return
+	var minion := scene.instantiate() as Node2D
+	add_child(minion)
+	minion.global_position = where
 
 func _on_shield(amount: float) -> void:
 	player_shield = minf(80.0, player_shield + amount)

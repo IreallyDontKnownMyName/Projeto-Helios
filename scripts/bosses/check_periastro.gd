@@ -87,6 +87,13 @@ func run_checks() -> void:
 	demo._unhandled_input(key)
 	await process_frame
 	check(not demo.choosing and demo.boss.is_processing(), "demo inicia após escolha")
+	demo.boss.summon_timer = 0.0
+	demo.boss._process(0.1)
+	var demo_minions := get_nodes_in_group("demo_minions")
+	check(demo_minions.size() == 1, "demo instancia o drone solicitado")
+	if not demo_minions.is_empty():
+		demo_minions[0].take_damage(100.0)
+		check(not demo_minions[0].is_in_group("enemies"), "drone sai dos alvos ao ser derrotado")
 	key.keycode = KEY_Q
 	demo._unhandled_input(key)
 	check(demo.ultimate.remaining > 0.0, "toque em Q ativa ultimate")
