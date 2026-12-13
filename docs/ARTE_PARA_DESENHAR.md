@@ -29,21 +29,20 @@ Desenhar uma silhueta distinta para cada tipo usado na demo; incluir animação 
 - [ ] Inimigo resistente ou de elite.
 - [ ] Variações de dano/destruição para os inimigos (ao menos efeito de impacto e explosão).
 
-### Chefes
-Cada chefe precisa ter corpo reconhecível, estado de dano e sinais visuais de ataque/fase.
-- [ ] Chefe do Cinturão das Cinzas.
-- [ ] Guardião intermediário da Coroa de Vidro.
-- [ ] Guardião do Periastro, chefe final.
-- [ ] Partes/armas móveis do chefe final ou indicação visual das fases, se o desenho incluir essas peças.
+### Chefe final
+O escopo pede um chefe final com três fases, não um chefe por estágio.
+- [ ] Guardião do Periastro, com corpo e silhueta reconhecíveis.
+- [ ] Variações de aparência/sinalização que diferenciem as três fases.
+- [ ] Partes/armas móveis ou elementos visuais que telegráfem ataques.
 
 ### Projéteis e ataques
 - [ ] Disparo padrão do jogador.
 - [ ] Disparo do laser lendário.
 - [ ] Projétil/bomba de íons e área de explosão.
 - [ ] Projéteis inimigos básicos em pelo menos três silhuetas ou cores.
-- [ ] Projéteis rápidos, lentos, em leque e direcionados usados pelos chefes.
+- [ ] Projéteis rápidos, lentos, em leque e direcionados usados pelo chefe.
 - [ ] Avisos de ataque no chão/arena: linha, círculo, cone ou faixa, conforme os padrões implementados.
-- [ ] Impactos, explosões pequenas e explosões de chefe.
+- [ ] Impactos, explosões pequenas e explosão do chefe.
 
 ### Itens, powerups e armas
 Desenhar ícones quadrados simples e legíveis em tamanho pequeno.
@@ -70,18 +69,16 @@ Desenhar ícones quadrados simples e legíveis em tamanho pequeno.
 - [ ] Elementos gráficos para controles e dicas de esquiva.
 
 ## Prioridade 2 — acabamento narrativo e feedback
-
 - [ ] Retrato de Elias para diálogos, briefing ou tela de resultado.
 - [ ] Ilustrações de briefing para os três estágios.
 - [ ] Ilustração do retorno ao Sistema Solar e das colônias reacendendo.
-- [ ] Retratos/ícones dos três chefes para avisos.
+- [ ] Retrato/ícone do Guardião do Periastro para avisos.
 - [ ] Retratos ou emblemas da Malha Hélio e das colônias.
 - [ ] Partículas de plasma, faíscas, rastros, distorção térmica e brilho do núcleo.
 - [ ] Animações de disparo, recarga, troca de arma e escudo quebrando.
 - [ ] Elementos de fundo em parallax para dar profundidade sem reduzir a leitura dos projéteis.
 
 ## Prioridade 3 — polimento opcional
-
 - [ ] Variações visuais de inimigos e recolorações por estágio.
 - [ ] Arte para upgrades raros ou combinações especiais, se forem implementadas.
 - [ ] Molduras e transições animadas para menus e recompensas.
