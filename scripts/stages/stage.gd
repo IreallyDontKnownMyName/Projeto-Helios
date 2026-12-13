@@ -12,6 +12,15 @@ signal boss_health_changed(current: float, maximum: float)
 signal boss_phase_changed(phase: int)
 signal stage_cleared
 
+const PLANET_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/art/stages/planet_1_sheet.png"),
+	preload("res://assets/art/stages/planet_2_sheet.png"),
+	preload("res://assets/art/stages/planet_3_sheet.png"),
+	preload("res://assets/art/stages/planet_4_sheet.png"),
+]
+const PLANET_POSITIONS := [Vector2(165, 310), Vector2(1085, 240), Vector2(355, 520), Vector2(915, 495)]
+const PLANET_SCALES := [1.05, 0.75, 0.55, 0.85]
+
 const ENEMY_SCENES := {
 	"drone": preload("res://scenes/enemies/Drone.tscn"),
 	"turret": preload("res://scenes/enemies/Turret.tscn"),
@@ -109,6 +118,7 @@ func _ready() -> void:
 	stage_name = String(_data.get("name", "Estágio"))
 	_rng.seed = 7919 + stage_index * 131
 	_generate_backdrop()
+	_add_planets()
 	_add_tile_walls()
 	queue_redraw()
 
@@ -128,6 +138,22 @@ func _add_tile_walls() -> void:
 	obstacles.boss_root = get_node_or_null("BossRoot")
 	add_child(obstacles)
 	move_child(obstacles, 1)
+
+
+func _add_planets() -> void:
+	for index in PLANET_TEXTURES.size():
+		var planet := Sprite2D.new()
+		planet.name = "Planet%d" % (index + 1)
+		planet.texture = PLANET_TEXTURES[index]
+		planet.hframes = 10
+		planet.vframes = 6
+		planet.position = PLANET_POSITIONS[index]
+		planet.scale = Vector2.ONE * PLANET_SCALES[index]
+		planet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		planet.modulate.a = 0.68
+		add_child(planet)
+		var animation := create_tween().set_loops()
+		animation.tween_property(planet, "frame", 59, 4.72).from(0)
 
 
 func start_stage(player: Node2D) -> void:
@@ -451,32 +477,16 @@ func _draw() -> void:
 
 	match stage_index:
 		1:
-			_draw_belt(accent)
+			pass
 		2:
 			_draw_crown(accent)
 		3:
 			_draw_core(accent)
 		_:
-			_draw_belt(accent)
+			pass
 
 	draw_rect(Rect2(22.0, 72.0, 1236.0, 582.0), Color(accent.r, accent.g, accent.b, 0.30), false, 2.0)
 	draw_line(Vector2(22.0, 80.0), Vector2(1258.0, 80.0), Color(accent.r, accent.g, accent.b, 0.08), 1.0)
-
-
-func _draw_belt(accent: Color) -> void:
-	for debris in _debris:
-		var size: Vector2 = debris["size"]
-		var angle: float = debris["angle"]
-		draw_set_transform(debris["pos"], angle, Vector2.ONE)
-		draw_rect(Rect2(-size * 0.5, size), Color(0.32, 0.3, 0.3, 0.35))
-		draw_line(Vector2(-size.x * 0.5, 0.0), Vector2(size.x * 0.5, 0.0),
-				Color(0.75, 0.62, 0.42, 0.22), 1.0)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	for index in 5:
-		var center := Vector2(180.0 + index * 235.0, 120.0 + fmod(index * 97.0, 120.0))
-		draw_arc(center, 42.0 + index * 6.0, 0.2, 2.7, 24,
-				Color(accent.r, accent.g, accent.b, 0.05), 8.0)
-
 
 func _draw_crown(accent: Color) -> void:
 	for index in 7:

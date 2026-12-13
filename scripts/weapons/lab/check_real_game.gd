@@ -244,11 +244,20 @@ func _test_moving_obstacles() -> void:
 	var center: Vector2 = obstacles.get_obstacle_positions()[0]
 	var radius: float = obstacles.get_obstacle_radius()
 
-	# Jogador dentro do obstáculo é empurrado para fora.
+	# Jogador que encosta leva dano e é empurrado; o obstáculo segue igual.
+	player.set("_invulnerable", 0.0)
+	var health_before: int = player.get_shield() + player.get_lives()
+	var velocity_before: Vector2 = obstacles.get("_items")[0]["vel"]
 	player.global_position = center + Vector2(3.0, 0.0)
 	await _frames(2)
 	center = obstacles.get_obstacle_positions()[0]
 	_check(player.global_position.distance_to(center) >= radius + 10.0, "obstáculo empurra o jogador para fora")
+	_check(player.get_shield() + player.get_lives() == health_before - 1, "obstáculo causa 1 de dano ao encostar")
+	_check(obstacles.get("_items")[0]["vel"] == velocity_before, "contato com o jogador não muda a trajetória do obstáculo")
+	# Encostado de novo logo em seguida: a invulnerabilidade evita dano repetido.
+	player.global_position = center + Vector2(3.0, 0.0)
+	await _frames(2)
+	_check(player.get_shield() + player.get_lives() == health_before - 1, "sem dano repetido durante a invulnerabilidade")
 
 	# Inimigo comum também é empurrado.
 	var enemy: Node2D = ENEMY_SCENES["drone"].instantiate()
