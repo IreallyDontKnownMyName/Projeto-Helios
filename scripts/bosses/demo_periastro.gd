@@ -60,30 +60,13 @@ func _start() -> void:
 
 func _process(delta: float) -> void:
 	if choosing:
-		if Input.is_key_pressed(KEY_7) and boss_name != "Coletor-Mãe":
-			_switch_boss(COLLECTOR_SCENE, "Coletor-Mãe")
-		elif Input.is_key_pressed(KEY_8) and boss_name != "Rainha das Marés":
-			_switch_boss(QUEEN_SCENE, "Rainha das Marés")
-		elif Input.is_key_pressed(KEY_9) and boss_name != "Guardião":
-			_switch_boss(BOSS_SCENE, "Guardião")
-		elif Input.is_key_pressed(KEY_1):
-			_choose(&"pulse")
-		elif Input.is_key_pressed(KEY_2):
-			_choose(&"beam")
-		elif Input.is_key_pressed(KEY_3):
-			_choose(&"shield")
 		queue_redraw()
 		return
 	if ended:
-		if Input.is_key_pressed(KEY_R):
-			get_tree().reload_current_scene()
 		return
 	invulnerability = maxf(0.0, invulnerability - delta)
 	shot_flash = maxf(0.0, shot_flash - delta)
 	effect_time = maxf(0.0, effect_time - delta)
-	if Input.is_key_pressed(KEY_Q):
-		var targets: Array[Node] = [boss]
-		ultimate.activate(pilot.global_position, pilot.global_position.direction_to(get_global_mouse_position()), targets)
 	shot_timer -= delta
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and shot_timer <= 0.0:
 		shot_timer = 0.12
@@ -98,6 +81,29 @@ func _process(delta: float) -> void:
 		if along > 0.0 and perpendicular < 40.0:
 			boss.take_damage(12.0, pilot.global_position)
 	queue_redraw()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if choosing:
+		match event.keycode:
+			KEY_7:
+				if boss_name != "Coletor-Mãe":
+					_switch_boss(COLLECTOR_SCENE, "Coletor-Mãe")
+			KEY_8:
+				if boss_name != "Rainha das Marés":
+					_switch_boss(QUEEN_SCENE, "Rainha das Marés")
+			KEY_9:
+				if boss_name != "Guardião":
+					_switch_boss(BOSS_SCENE, "Guardião")
+			KEY_1: _choose(&"pulse")
+			KEY_2: _choose(&"beam")
+			KEY_3: _choose(&"shield")
+	elif ended and event.keycode == KEY_R:
+		get_tree().reload_current_scene()
+	elif not ended and event.keycode == KEY_Q:
+		var targets: Array[Node] = [boss]
+		ultimate.activate(pilot.global_position, pilot.global_position.direction_to(get_global_mouse_position()), targets)
 
 func hurt(amount: float) -> void:
 	if ended or invulnerability > 0.0:

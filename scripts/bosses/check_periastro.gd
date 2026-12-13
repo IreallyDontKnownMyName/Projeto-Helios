@@ -78,9 +78,18 @@ func run_checks() -> void:
 	var demo = load("res://scenes/bosses/demo_periastro.tscn").instantiate()
 	root.add_child(demo)
 	await process_frame
-	demo._choose(&"pulse")
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_7
+	demo._unhandled_input(key)
+	check(demo.boss_name == "Coletor-Mãe", "tecla escolhe o chefe")
+	key.keycode = KEY_1
+	demo._unhandled_input(key)
 	await process_frame
 	check(not demo.choosing and demo.boss.is_processing(), "demo inicia após escolha")
+	key.keycode = KEY_Q
+	demo._unhandled_input(key)
+	check(demo.ultimate.remaining > 0.0, "toque em Q ativa ultimate")
 	demo.queue_free()
 	await process_frame
 	player = Node2D.new()
