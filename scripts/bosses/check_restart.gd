@@ -43,6 +43,23 @@ func run_checks() -> void:
 	check(restarted.weapon.weapon_id == &"basic" and restarted.weapon.level == 1 and restarted.ultimate.remaining == 0.0, "reinício restaura arma e ultimate")
 	check(get_nodes_in_group("enemy_projectiles").is_empty() and not paused, "reinício remove projéteis e jogo não fica pausado")
 	restarted._choose(&"pulse")
+	restarted.ultimate.remaining = 9.0
+	var escape_event := InputEventKey.new()
+	escape_event.pressed = true
+	escape_event.keycode = KEY_ESCAPE
+	escape_event.physical_keycode = KEY_ESCAPE
+	Input.parse_input_event(escape_event)
+	await process_frame
+	await process_frame
+	check(paused and restarted.manually_paused, "Esc pausa o combate")
+	var time_before: float = restarted.ultimate.remaining
+	for i in range(3):
+		await physics_frame
+	check(restarted.ultimate.remaining == time_before, "pausa manual congela a recarga")
+	Input.parse_input_event(escape_event)
+	await process_frame
+	await process_frame
+	check(not paused and not restarted.manually_paused, "Esc retoma o combate")
 	var p_event := InputEventKey.new()
 	p_event.pressed = true
 	p_event.keycode = KEY_P
@@ -51,6 +68,10 @@ func run_checks() -> void:
 	await process_frame
 	check(restarted.powerup_open and paused and restarted.powerup_screen != null, "tecla P abre tela real durante a partida")
 	if restarted.powerup_screen != null:
+		Input.parse_input_event(escape_event)
+		await process_frame
+		await process_frame
+		check(paused and not restarted.manually_paused, "Esc respeita a pausa da tela de melhoria")
 		var remaining_before: float = restarted.ultimate.remaining
 		var boss_elapsed_before: float = restarted.boss.elapsed
 		for i in range(3):
@@ -106,4 +127,3 @@ func run_checks() -> void:
 	check(after_victory.sequence_index == 1 and after_victory.boss_name == "Rainha das Marés" and after_victory.weapon.level == 2, "Enter inicia próximo chefe com melhoria")
 	print("Failures: ", failures)
 	quit(1 if failures else 0)
-

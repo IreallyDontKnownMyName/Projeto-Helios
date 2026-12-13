@@ -37,9 +37,28 @@ var reward_open := false
 var reward_screen
 var powerup_open := false
 var powerup_screen
+var manually_paused := false
 
 func _ready() -> void:
 	_start()
+	var pause_input := PauseInput.new()
+	pause_input.arena = self
+	add_child(pause_input)
+
+func _exit_tree() -> void:
+	if manually_paused:
+		get_tree().paused = false
+
+func _toggle_pause() -> bool:
+	if choosing or ended or between_bosses or powerup_open or reward_open:
+		return false
+	if get_tree().paused and not manually_paused:
+		return false
+	manually_paused = not manually_paused
+	weapon.set_firing(false)
+	get_tree().paused = manually_paused
+	queue_redraw()
+	return true
 
 func _start() -> void:
 	RunLoadout.reset()
@@ -321,7 +340,7 @@ func _draw() -> void:
 			&"pulse": draw_arc(effect_origin, 300.0, 0.0, TAU, 64, Color.CYAN, 8.0)
 			&"beam": draw_line(effect_origin, effect_origin + effect_direction * 1500.0, Color.GOLD, 40.0)
 			&"shield": draw_arc(effect_origin, 35.0, 0.0, TAU, 32, Color.CYAN, 6.0)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | clique: atirar | Espaço: esquiva | Tab: arma | P: testar melhoria | R: reiniciar", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD ou setas: mover | Mouse: mirar e atirar | Espaço: esquiva | Esc: pausa | Tab: arma | P: melhoria", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vidas: %d/%d  Escudo: %d/%d  Extra: %d (%.1fs)  Chefe: %d/%d  Fase: %d" % [pilot.lives, pilot.max_lives, pilot.shield_charges, int(pilot.get_stat(&"shield_max")), player_shield, shield_time, boss_health, boss_max, phase], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 85), "Esquiva: pronta" if pilot.dash_cooldown <= 0.0 else "Esquiva: %.1fs" % pilot.dash_cooldown, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 112), "Arma: %s — Tab troca | Ultimate: %s (%.1fs) — Q" % [weapon.display_name, _ultimate_name(), ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
@@ -335,6 +354,20 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(20, 140), "Sequência de chefes: %d/3 — %s" % [sequence_index + 1, boss_name], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if not status.is_empty():
 		draw_string(ThemeDB.fallback_font, Vector2(350, 360), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
+	if manually_paused:
+		draw_rect(Rect2(410, 306, 460, 106), Color(0.04, 0.03, 0.08, 0.98))
+		draw_string(ThemeDB.fallback_font, Vector2(410, 368), "Pausa · Esc para continuar", HORIZONTAL_ALIGNMENT_CENTER, 460, 26, Color.WHITE)
+
+class PauseInput extends Node:
+	var arena
+
+	func _ready() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _input(event: InputEvent) -> void:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+			if arena._toggle_pause():
+				get_viewport().set_input_as_handled()
 
 class DemoPilot extends Area2D:
 	const DASH_DURATION := 0.16
@@ -419,5 +452,3 @@ class DemoPilot extends Area2D:
 	func _draw() -> void:
 		var color := Color.CYAN if demo.invulnerability <= 0.0 else Color.WHITE
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -15), Vector2(12, 12), Vector2(0, 7), Vector2(-12, 12)]), color)
-
-

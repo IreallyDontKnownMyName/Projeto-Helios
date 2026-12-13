@@ -55,8 +55,7 @@ func _fire_warned() -> void:
 		arc_warning = -1.0
 		_try_arc_hit()
 		return
-	for i in range(20):
-		_spawn(warning_angle + TAU * float(i) / 20.0, projectile_speed * 0.62)
+	_fire_plasma_ring(warning_angle, projectile_speed * 0.62)
 
 func _process(delta: float) -> void:
 	super._process(delta)
@@ -81,4 +80,3 @@ func _draw() -> void:
 		draw_line(to_local(Vector2(arena_rect.position.x, arc_y)), to_local(Vector2(arena_rect.end.x, arc_y)), Color(1.0, 0.8, 0.2, 0.7), 5.0)
 	if arc_active > 0.0:
 		draw_line(to_local(Vector2(arena_rect.position.x, arc_y)), to_local(Vector2(arena_rect.end.x, arc_y)), Color.CYAN, 25.0)
-

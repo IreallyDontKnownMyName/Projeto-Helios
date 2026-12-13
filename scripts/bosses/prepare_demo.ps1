@@ -39,6 +39,7 @@ run/main_scene="res://scenes/bosses/demo_periastro.tscn"
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/stretch/mode="canvas_items"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
@@ -46,4 +47,3 @@ renderer/rendering_method="gl_compatibility"
 [System.IO.File]::WriteAllText((Join-Path $target "project.godot"), $project, [System.Text.UTF8Encoding]::new($false))
 Write-Host "Projeto de demonstração criado em: $target"
 Write-Host "No Godot 4, importe o project.godot dessa pasta e execute o projeto."
-

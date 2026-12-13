@@ -44,6 +44,11 @@ func run_checks() -> void:
 	boss.take_damage(210.0)
 	check(boss.phase == 2, "entra na fase 2")
 	check(boss.warning_kind == -1 and boss.attack_timer >= 1.5, "troca de fase cancela ataque antigo")
+	boss._prepare_attack()
+	check(boss.warning_kind == 2 and boss.warning_time > 0.0, "Ecos anuncia o anel de plasma")
+	boss._fire_warned()
+	check(boss.bullets.size() == 20, "Ecos usa o mesmo anel da Rainha")
+	boss._clear_all_projectiles()
 	boss.elapsed = 0.0
 	var health_before: float = boss.health
 	boss.take_damage(10.0, boss.global_position + Vector2.RIGHT * 100.0)
@@ -360,4 +365,3 @@ func run_checks() -> void:
 	check(physics_player.hits == 1, "colisão física causa dano uma vez")
 	print("Failures: ", failures)
 	quit(1 if failures else 0)
-

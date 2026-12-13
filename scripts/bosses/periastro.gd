@@ -124,7 +124,7 @@ func _process(delta: float) -> void:
 
 func _prepare_attack() -> void:
 	warning_angle = spiral_base_angle if phase == 3 else global_position.angle_to_point(player.global_position)
-	warning_kind = 3 if phase == 3 else attack_index % (phase + 1)
+	warning_kind = 3 if phase == 3 else (2 if phase == 2 else attack_index % 2)
 	attack_index += 1
 	warning_time = 0.9
 	if warning_kind == 1:
@@ -144,14 +144,16 @@ func _fire_warned() -> void:
 			for i in range(7):
 				_spawn(warning_angle + (float(i) - 3.0) * 0.14, projectile_speed)
 		2:
-			# Tiros espaçados em duas direções; deixa corredores entre eles.
-			for i in range(10):
-				_spawn(TAU * float(i) / 10.0 + elapsed * 0.3, projectile_speed * 0.85)
+			_fire_plasma_ring(warning_angle, projectile_speed * 0.62)
 		3:
 			# Dois braços abertos, espaçados e emitidos ao longo do tempo.
 			spiral_angle = warning_angle
 			spiral_remaining = SPIRAL_STEPS
 			spiral_timer = 0.0
+
+func _fire_plasma_ring(angle: float, speed: float) -> void:
+	for i in range(20):
+		_spawn(angle + TAU * float(i) / 20.0, speed)
 
 func _safe_arena() -> Rect2:
 	# Três segundos de aviso; depois encolhe gradualmente e para em 60%.
@@ -262,5 +264,3 @@ class BossHurtbox extends Area2D:
 	func take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void:
 		if is_instance_valid(boss):
 			boss.call("take_damage", amount, source_position)
-
-
