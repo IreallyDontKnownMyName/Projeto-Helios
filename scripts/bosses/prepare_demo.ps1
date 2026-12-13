@@ -21,8 +21,11 @@ New-Item -ItemType Directory -Path (Join-Path $target "scripts/weapons") | Out-N
 Get-ChildItem -LiteralPath (Join-Path $repoRoot "scripts/weapons") -Filter "*.gd" -File |
     Copy-Item -Destination (Join-Path $target "scripts/weapons")
 Copy-Item -LiteralPath (Join-Path $repoRoot "scripts/powerups") -Destination (Join-Path $target "scripts/powerups") -Recurse
+New-Item -ItemType Directory -Path (Join-Path $target "scripts/weapons/lab") | Out-Null
+Copy-Item -LiteralPath (Join-Path $repoRoot "scripts/weapons/lab/lab_player.gd") -Destination (Join-Path $target "scripts/weapons/lab/lab_player.gd")
 New-Item -ItemType Directory -Path (Join-Path $target "scenes/weapons") | Out-Null
 Copy-Item -LiteralPath (Join-Path $repoRoot "scenes/weapons/weapon_reward.tscn") -Destination (Join-Path $target "scenes/weapons/weapon_reward.tscn")
+Copy-Item -LiteralPath (Join-Path $repoRoot "scenes/powerups") -Destination (Join-Path $target "scenes/powerups") -Recurse
 New-Item -ItemType Directory -Path (Join-Path $target "assets/placeholders") -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $repoRoot "assets/placeholders/items") -Destination (Join-Path $target "assets/placeholders/items") -Recurse
 
