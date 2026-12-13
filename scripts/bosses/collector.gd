@@ -17,7 +17,7 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void:
 		return
 	if phase == 2 and _has_panels() and source_position != Vector2.INF:
 		var source_angle := global_position.angle_to_point(source_position)
-		if absf(wrapf(source_angle - elapsed, -PI, PI)) < 0.30 or absf(wrapf(source_angle - elapsed - PI, -PI, PI)) < 0.30:
+		if absf(wrapf(source_angle - elapsed, -PI, PI)) < SHIELD_PANEL_HALF_ANGLE or absf(wrapf(source_angle - elapsed - PI, -PI, PI)) < SHIELD_PANEL_HALF_ANGLE:
 			return
 	health = maxf(0.0, health - amount)
 	health_changed.emit(health, max_health)
