@@ -10,6 +10,7 @@ A demo pode usar formas geométricas, cores e rótulos temporários. Esses place
 - [ ] Animação ou variações direcionais de movimento da nave (mínimo: parada, movimento e esquiva).
 - [ ] Estado de dano e estado de escudo ativo.
 - [ ] Explosão/derrota do jogador.
+- [ ] Perda de vida e reaparecimento com invencibilidade (piscar ou brilho).
 - [ ] Ícone pequeno do jogador para HUD ou retrato.
 
 ### Três cenários
@@ -21,50 +22,67 @@ Para cada estágio, desenhar um fundo em loop ou uma composição que preencha a
 - [ ] Transição ou imagem de entrada para cada estágio.
 
 ### Inimigos
-Desenhar uma silhueta distinta para cada tipo usado na demo; incluir animação de movimento ou ataque quando aplicável.
-- [ ] Drone de manutenção descontrolado.
-- [ ] Torreta/sonda de defesa da Malha Hélio.
-- [ ] Inimigo rápido de investida.
-- [ ] Inimigo que dispara padrões em leque.
-- [ ] Inimigo resistente ou de elite.
+Desenhar uma silhueta distinta para cada tipo; incluir animação de movimento ou ataque quando aplicável. Máquinas devem parecer mecânicas; a fauna estelar, orgânica e viva.
+- [ ] Drone de Manutenção (Cinturão das Cinzas).
+- [ ] Torreta Órfã, estacionária e giratória (Cinturão das Cinzas).
+- [ ] Coletor Avariado, grande e lento, e seus fragmentos ao explodir (Cinturão das Cinzas).
+- [ ] Sentinela da Estação (Coroa de Vidro).
+- [ ] Medusa de Plasma, fauna estelar (Coroa de Vidro).
+- [ ] Enxame Solar, criaturas pequenas e rápidas da fauna estelar (Coroa de Vidro).
 - [ ] Variações de dano/destruição para os inimigos (ao menos efeito de impacto e explosão).
 
-### Chefe final
-O escopo pede um chefe final com três fases, não um chefe por estágio.
+### Bosses
+- [ ] Coletor-Mãe: estação coletora gigante e danificada.
+- [ ] Painéis solares soltos que giram ao redor do Coletor-Mãe na fase 2.
+- [ ] Rainha das Marés: criatura enorme de plasma, a "mãe" das Medusas.
 - [ ] Guardião do Periastro, com corpo e silhueta reconhecíveis.
-- [ ] Variações de aparência/sinalização que diferenciem as três fases.
-- [ ] Partes/armas móveis ou elementos visuais que telegráfem ataques.
+- [ ] Variações de aparência/sinalização que diferenciem as fases de cada boss, incluindo o núcleo exposto do Guardião.
+- [ ] Partes/armas móveis ou elementos visuais que telegrafem ataques.
+- [ ] Chamas nas bordas da arena que encolhe na fase 3 do Guardião.
 
 ### Projéteis e ataques
-- [ ] Disparo padrão do jogador.
-- [ ] Disparo do laser lendário.
-- [ ] Projétil/bomba de íons e área de explosão.
+- [ ] Disparo da arma básica.
+- [ ] Efeito de cada arma especial, todos distintos entre si:
+  - [ ] Lança-Laser: feixe estreito e penetrante.
+  - [ ] Bomba de Íons: carga e área de explosão.
+  - [ ] Enxame de Drones: os drones aliados e seus tiros.
+  - [ ] Arco Voltaico: raio que salta entre inimigos.
+  - [ ] Canhão de Fragmentos: tiro em leque.
+  - [ ] Anel de Contenção: círculo de laser ao redor da nave.
 - [ ] Projéteis inimigos básicos em pelo menos três silhuetas ou cores.
-- [ ] Projéteis rápidos, lentos, em leque e direcionados usados pelo chefe.
-- [ ] Avisos de ataque no chão/arena: linha, círculo, cone ou faixa, conforme os padrões implementados.
-- [ ] Impactos, explosões pequenas e explosão do chefe.
+- [ ] Projéteis rápidos, lentos, em leque, anéis, espirais e direcionados usados pelos bosses.
+- [ ] Arcos elétricos da Rainha das Marés.
+- [ ] Avisos de ataque na arena: linha, círculo, cone ou faixa, conforme os padrões implementados.
+- [ ] Impactos, explosões pequenas e explosão de cada boss.
 
-### Itens, powerups e armas
+### Powerups e armas
 Desenhar ícones quadrados simples e legíveis em tamanho pequeno.
-- [ ] Powerup de velocidade.
-- [ ] Powerup de dano.
-- [ ] Powerup de tiros adicionais/espalhados.
-- [ ] Powerup de escudo.
-- [ ] Powerup de cadência ou alcance.
-- [ ] Coletável ou efeito de recarga de escudo, caso essa opção exista.
+- [ ] Powerup Dano.
+- [ ] Powerup Cadência.
+- [ ] Powerup Velocidade.
+- [ ] Powerup Escudo Reforçado.
+- [ ] Powerup Recarga Rápida.
+- [ ] Powerup Vida Extra.
 - [ ] Ícone da arma básica.
-- [ ] Ícone do Lança-Laser.
-- [ ] Ícone da Bomba de Íons.
-- [ ] Brilho/anel de coleta comum e brilho de drop lendário.
+- [ ] Ícones das seis armas especiais: Lança-Laser, Bomba de Íons, Enxame de Drones, Arco Voltaico, Canhão de Fragmentos e Anel de Contenção.
+- [ ] Ícone ou selo de "melhorar arma atual" e indicador de nível da arma.
+
+### Ultimates
+- [ ] Ícones de escolha para Pulso Solar, Raio Solar e Escudo Solar.
+- [ ] Efeito circular do pulso e dissipação de projéteis.
+- [ ] Feixe da ultimate Raio Solar, distinguível do Lança-Laser.
+- [ ] Efeito de ativação e aparência do escudo da ultimate.
+- [ ] Indicador de recarga e estado pronto da ultimate na HUD.
 
 ### Interface
 - [ ] Logo/título Apagão Solar.
 - [ ] Fundo da tela inicial.
 - [ ] Botões: iniciar, continuar/reiniciar, controles e sair.
-- [ ] HUD: vida, escudo, arma equipada, estágio e chefe.
+- [ ] HUD: 3 vidas, cargas de escudo e recarga, arma equipada, estágio e chefe.
 - [ ] Indicador legível de powerup escolhido e ícones das melhorias acumuladas.
-- [ ] Três cartões/ícones de opção de powerup, incluindo estado normal e selecionado.
-- [ ] Aviso de chefe e indicador de fase/vida do chefe.
+- [ ] Três cartões de opção de powerup, incluindo estado normal e selecionado.
+- [ ] Tela de recompensa pós-boss: cartão de melhorar arma e dois cartões de arma nova.
+- [ ] Aviso de boss e indicador de fase/vida do boss.
 - [ ] Telas de pausa, derrota e resultado/vitória.
 - [ ] Elementos gráficos para controles e dicas de esquiva.
 
@@ -72,7 +90,7 @@ Desenhar ícones quadrados simples e legíveis em tamanho pequeno.
 - [ ] Retrato de Elias para diálogos, briefing ou tela de resultado.
 - [ ] Ilustrações de briefing para os três estágios.
 - [ ] Ilustração do retorno ao Sistema Solar e das colônias reacendendo.
-- [ ] Retrato/ícone do Guardião do Periastro para avisos.
+- [ ] Retratos/ícones dos três bosses para avisos.
 - [ ] Retratos ou emblemas da Malha Hélio e das colônias.
 - [ ] Partículas de plasma, faíscas, rastros, distorção térmica e brilho do núcleo.
 - [ ] Animações de disparo, recarga, troca de arma e escudo quebrando.

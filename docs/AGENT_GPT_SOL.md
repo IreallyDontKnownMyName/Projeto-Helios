@@ -1,28 +1,30 @@
 # Tarefa do branch gpt-sol
 
-Você trabalha apenas em gpt-sol. Leia AGENTS.md, docs/DIRECAO_DE_JOGO.md e docs/BRANCHES_E_TAREFAS.md antes de alterar o projeto.
+Você trabalha apenas em gpt-sol. Leia AGENTS.md, docs/DIRECAO_DE_JOGO.md e docs/BRANCHES_E_TAREFAS.md (especialmente o contrato de integração) antes de alterar o projeto.
 
 ## Objetivo
-Implementar um único sistema de alta complexidade e escopo contido: o encontro com o chefe final, com três fases, padrões bullet hell legíveis e avisos antes dos ataques.
+Implementar os três bosses da demo, com fases, padrões bullet hell legíveis e avisos antes dos ataques perigosos.
 
 ## Propriedade
-Você é dono de scenes/bosses e scripts/bosses. Não edite project.godot, cenas principais, jogador, inimigos comuns, estágios, HUD, powerups ou armas. Use placeholders geométricos temporários em assets/placeholders/bosses.
+Dono de scenes/bosses, scripts/bosses (inclusive scripts/bosses/ultimate.gd) e assets/placeholders/bosses. Não edite project.godot, cenas principais, jogador, inimigos comuns, estágios, HUD, powerups ou armas.
 
 ## Entregas
-- Guardião do Periastro, chefe final do estágio Coração da Fornalha.
-- Um encontro com três fases; cada fase altera os padrões e o ritmo de maneira reconhecível.
-- Combinar padrões radiais, leques, projéteis direcionados e zonas de perigo apenas quando permanecerem esquiváveis.
-- Incluir intervalos de respiro e sinais visuais/temporais antes de ataques perigosos.
-- O chefe final combina padrões introduzidos nos estágios anteriores. Não criar chefes completos para os estágios 1 e 2; eles podem terminar com ondas de inimigos comuns ou elites.
-- Expor parâmetros e sinalizar derrota/conclusão sem assumir caminhos rígidos na cena principal.
-- Incluir instruções de integração e como testar a cena isoladamente quando possível.
+- **Coletor-Mãe** (estágio 1): fase 1 lança Drones de Manutenção e círculos de tiros girando; fase 2, a partir da metade da vida, painéis solares giram ao redor como escudos e o jogador precisa achar as brechas.
+- **Rainha das Marés** (estágio 2): fase 1 com ondas densas de anéis; fase 2 chama o Enxame Solar e dispara arcos elétricos que cortam a tela, sempre com aviso visual antes.
+- **Guardião do Periastro** (estágio 3, chefe final), em três fases:
+  1. Protocolo de Defesa: padrões dos inimigos comuns.
+  2. Ecos: escudos giratórios do Coletor-Mãe com os anéis da Rainha das Marés.
+  3. Fornalha Exposta: núcleo exposto, arena encolhe com chamas até cerca de 60%, espirais com caminho livre e janelas de dano extra quando o núcleo pulsa. As chamas avançam devagar e com aviso, a espiral nunca fecha e a arena para de encolher se a luta demorar.
+- Para invocar inimigos comuns (drones, enxame), receber a cena por export em vez de caminho fixo.
+- Manter o componente de ultimate (Pulso Solar, Raio Solar e Escudo Solar) independente do Player e documentado para a integração.
+- Instruções de integração e uma forma de testar cada boss isoladamente.
 
 ## Contrato
-Esperar um Node2D do jogador em grupo player ou uma referência explícita passada por export. Não assumir nomes de nós internos. Disparos devem reutilizar interface comum documentada pelo DeepSeek; se ela ainda não existir, manter a lógica interna autocontida e registrar a interface necessária sem alterar arquivos de propriedade do outro branch.
+Seguir o contrato em docs/BRANCHES_E_TAREFAS.md: sinais `defeated`, `health_changed`, `phase_changed`, método `take_damage(amount)`, grupo `enemies`, `arena_rect` exportado e jogador pelo grupo `player`. Projéteis inimigos na camada 5 e no grupo `enemy_projectiles`.
 
 ## Critérios de aceite
-- O chefe pode ser instanciado numa cena e os ataques funcionam com placeholders.
-- Cada padrão perigoso possui aviso legível e rota de esquiva possível.
-- As três fases são identificáveis sem depender de texto longo.
-- Morte do boss emite conclusão uma única vez.
-- Registrar verificação no Godot e todas as suposições de integração.
+- Cada boss pode ser instanciado numa cena e os ataques funcionam com placeholders.
+- Cada padrão perigoso tem aviso legível e rota de esquiva possível.
+- As fases são identificáveis sem depender de texto longo.
+- Morte do boss emite `defeated` uma única vez.
+- Registrar a verificação no Godot e as suposições de integração.
