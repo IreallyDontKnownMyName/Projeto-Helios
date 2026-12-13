@@ -1,4 +1,6 @@
 extends EnemyBase
+
+const ENEMY_ART := preload("res://assets/placeholders/enemies/enemies_atlas.png")
 ## Coletor Avariado: grande, lento e explode em fragmentos ao morrer.
 
 const BODY_COLOR := Color("ff8a3d")
@@ -31,15 +33,6 @@ func _on_death() -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, _time * 0.35, Vector2.ONE)
-	for index in 6:
-		var angle := TAU * float(index) / 6.0
-		var spoke := Vector2.from_angle(angle)
-		draw_line(spoke * 24.0, spoke * 34.0,
-				Color(BODY_COLOR.r, BODY_COLOR.g, BODY_COLOR.b, 0.8), 3.0, true)
-	draw_circle(Vector2.ZERO, 24.0, Color(0.36, 0.16, 0.06, 0.92))
-	draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 36, BODY_COLOR, 2.5, true)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_circle(Vector2.ZERO, 12.0, Color(0.52, 0.24, 0.09, 1.0))
-	draw_circle(Vector2.ZERO, 6.0, Color("fff0d6"))
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	draw_texture_rect_region(ENEMY_ART, Rect2(-34.0, -34.0, 68, 68), Rect2(30, 50, 400, 350))
 	_draw_centered_label("COLETOR", 46.0, LABEL_COLOR)

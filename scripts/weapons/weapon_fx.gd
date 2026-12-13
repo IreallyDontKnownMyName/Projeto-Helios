@@ -3,6 +3,8 @@ extends Node2D
 
 enum Kind { BURST, BOLT, SPARK }
 
+const EFFECT_ART := preload("res://assets/placeholders/enemies/enemies_atlas.png")
+
 var kind: Kind = Kind.SPARK
 var color := Color.WHITE
 var duration := 0.2
@@ -33,10 +35,8 @@ func _draw() -> void:
 	var fade := 1.0 - t
 	match kind:
 		Kind.BURST:
-			var r := radius * (0.35 + 0.65 * t)
-			draw_circle(Vector2.ZERO, r, Color(color, 0.28 * fade))
-			draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(color, fade), 5.0 * fade + 1.0)
-			draw_arc(Vector2.ZERO, r * 0.6, 0.0, TAU, 32, Color(1, 1, 1, 0.6 * fade), 2.0)
+			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			draw_texture_rect_region(EFFECT_ART, Rect2(-radius, -radius, radius * 2, radius * 2), Rect2(1280, 450, 480, 410))
 		Kind.BOLT:
 			var local := PackedVector2Array()
 			for point in points_global:
@@ -46,6 +46,5 @@ func _draw() -> void:
 				draw_polyline(local, Color(color, fade), width)
 				draw_polyline(local, Color(1, 1, 1, fade), maxf(width * 0.4, 1.0))
 		Kind.SPARK:
-			for i in 6:
-				var dir := Vector2.from_angle(_seed + TAU * i / 6.0)
-				draw_line(dir * radius * t * 0.5, dir * radius * (0.5 + t), Color(color, fade), 2.0)
+			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			draw_texture_rect_region(EFFECT_ART, Rect2(-radius * 0.5, -radius * 0.5, radius, radius), Rect2(1000, 540, 230, 240))

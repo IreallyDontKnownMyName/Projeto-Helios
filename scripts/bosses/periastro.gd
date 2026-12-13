@@ -1,4 +1,6 @@
 extends Node2D
+
+const BOSS_ART := preload("res://assets/placeholders/enemies/enemies_atlas.png")
 const PROJECTILE_SCRIPT = preload("res://scripts/bosses/enemy_projectile.gd")
 const SPIRAL_STEPS := 18
 const SPIRAL_ANGLE_STEP := 0.12
@@ -262,8 +264,9 @@ func _draw() -> void:
 func _show_panels() -> bool:
 	return true
 
-func _draw_body(color: Color) -> void:
-	draw_circle(Vector2.ZERO, 38.0, color)
+func _draw_body(_color: Color) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	draw_texture_rect_region(BOSS_ART, Rect2(-48, -48, 96, 96), Rect2(460, 450, 420, 410))
 
 class BossHurtbox extends Area2D:
 	var boss: Node2D

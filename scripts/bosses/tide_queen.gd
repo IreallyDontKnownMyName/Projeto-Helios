@@ -23,12 +23,9 @@ func _can_summon() -> bool:
 func _summon_count() -> int:
 	return clampi(swarm_size, 1, 6)
 
-func _draw_body(color: Color) -> void:
-	var points := PackedVector2Array([Vector2(0, -38), Vector2(32, -12), Vector2(27, 20), Vector2(0, 37), Vector2(-27, 20), Vector2(-32, -12)])
-	draw_colored_polygon(points, color)
-	draw_arc(Vector2.ZERO, 23.0, PI, TAU, 20, Color(0.5, 0.95, 1.0), 4.0)
-	draw_line(Vector2(-18, 18), Vector2(-25, 38), Color(0.5, 0.95, 1.0), 3.0)
-	draw_line(Vector2(18, 18), Vector2(25, 38), Color(0.5, 0.95, 1.0), 3.0)
+func _draw_body(_color: Color) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	draw_texture_rect_region(BOSS_ART, Rect2(-48, -48, 96, 96), Rect2(10, 465, 425, 380))
 
 func _on_enter_phase() -> void:
 	super._on_enter_phase()

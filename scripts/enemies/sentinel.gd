@@ -1,4 +1,6 @@
 extends EnemyBase
+
+const ENEMY_ART := preload("res://assets/placeholders/enemies/enemies_atlas.png")
 ## Sentinela da Estação: mantém distância e dispara leques mirados.
 
 const FIRE_INTERVAL := 1.65
@@ -61,14 +63,8 @@ func _fire_fan(direction: Vector2) -> void:
 
 
 func _draw() -> void:
-	var hexagon := PackedVector2Array()
-	for index in 6:
-		hexagon.append(Vector2.from_angle(-PI * 0.5 + TAU * float(index) / 6.0) * 17.0)
-	draw_circle(Vector2.ZERO, 19.0, Color(0.20, 0.62, 0.34, 0.10))
-	draw_colored_polygon(hexagon, Color(0.09, 0.34, 0.20, 0.85))
-	draw_polyline(_closed(hexagon), BODY_COLOR, 2.0, true)
-	draw_circle(Vector2.ZERO, 7.0, Color(0.05, 0.22, 0.13, 1.0))
-	draw_circle(Vector2.ZERO, 3.5, SHOT_COLOR)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	draw_texture_rect_region(ENEMY_ART, Rect2(-22.5, -22.5, 45, 45), Rect2(480, 50, 360, 350))
 	if _charge > 0.0:
-		draw_circle(Vector2.ZERO, 10.0, Color(SHOT_COLOR.r, SHOT_COLOR.g, SHOT_COLOR.b, 0.25))
+		draw_circle(Vector2.ZERO, 5.0, SHOT_COLOR)
 	_draw_centered_label("SENTINELA", 34.0, LABEL_COLOR)

@@ -91,10 +91,9 @@ func _can_summon() -> bool:
 func _summon_count() -> int:
 	return 1
 
-func _draw_body(color: Color) -> void:
-	draw_rect(Rect2(-33, -33, 66, 66), color)
-	draw_rect(Rect2(-27, -27, 54, 54), Color(0.18, 0.2, 0.26), false, 4.0)
-	draw_line(Vector2(-33, 0), Vector2(33, 0), Color.WHITE, 2.0)
+func _draw_body(_color: Color) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	draw_texture_rect_region(BOSS_ART, Rect2(-48, -48, 96, 96), Rect2(1280, 50, 480, 350))
 
 func _prepare_attack() -> void:
 	if attack_index % 2 == 0:

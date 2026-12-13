@@ -1,4 +1,6 @@
 extends EnemyBase
+
+const ENEMY_ART := preload("res://assets/placeholders/enemies/enemies_atlas.png")
 ## Enxame Solar: pequeno, rápido e tenta cercar o jogador.
 
 const BODY_COLOR := Color("ff6bc1")
@@ -34,10 +36,6 @@ func _behaviour(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, _visual_angle, Vector2.ONE)
-	var hull := PackedVector2Array([Vector2(0, -11), Vector2(8, 0), Vector2(0, 11), Vector2(-8, 0)])
-	draw_colored_polygon(hull, Color(0.32, 0.11, 0.28, 0.85))
-	draw_polyline(_closed(hull), BODY_COLOR, 1.5, true)
-	draw_circle(Vector2.ZERO, 2.5, LABEL_COLOR)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	draw_texture_rect_region(ENEMY_ART, Rect2(-14.0, -14.0, 28, 28), Rect2(1000, 145, 220, 215))
 	_draw_centered_label("ENXAME", 24.0, LABEL_COLOR)

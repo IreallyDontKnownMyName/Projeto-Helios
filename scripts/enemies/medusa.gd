@@ -1,4 +1,6 @@
 extends EnemyBase
+
+const MEDUSA_ART := preload("res://assets/art/enemies/medusa.png")
 ## Medusa de Plasma: flutua devagar e solta anéis de projéteis que se expandem.
 
 const FIRE_INTERVAL := 2.45
@@ -48,13 +50,6 @@ func _fire_ring() -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 22.0, Color(0.35, 0.18, 0.62, 0.18))
-	draw_arc(Vector2.ZERO, 22.0, 0.0, TAU, 40, BODY_COLOR, 2.0, true)
-	for index in 8:
-		var angle := TAU * float(index) / 8.0 + _time * 0.5
-		var start := Vector2.from_angle(angle) * 17.0
-		var end := Vector2.from_angle(angle + 0.25) * 28.0
-		draw_line(start, end, Color(BODY_COLOR.r, BODY_COLOR.g, BODY_COLOR.b, 0.55), 2.0)
-	draw_circle(Vector2.ZERO, 9.0, Color(0.12, 0.05, 0.25, 1.0))
-	draw_circle(Vector2.ZERO, 4.5, SHOT_COLOR)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	draw_texture_rect(MEDUSA_ART, Rect2(-25, -25, 50, 50), false)
 	_draw_centered_label("MEDUSA", 38.0, LABEL_COLOR)
