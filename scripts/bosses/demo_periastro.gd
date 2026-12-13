@@ -1,6 +1,8 @@
 extends Node2D
 ## Arena provisória para testar o chefe sem depender do jogador principal.
 const BOSS_SCENE = preload("res://scenes/bosses/periastro.tscn")
+const COLLECTOR_SCENE = preload("res://scenes/bosses/collector.tscn")
+const QUEEN_SCENE = preload("res://scenes/bosses/tide_queen.tscn")
 const ULTIMATE_SCRIPT = preload("res://scripts/bosses/ultimate.gd")
 const ARENA = Rect2(0, 0, 1280, 720)
 var boss
@@ -23,6 +25,7 @@ var effect_time: float = 0.0
 var effect_origin := Vector2.ZERO
 var effect_direction := Vector2.UP
 var effect_kind: StringName = &""
+var boss_name := "Guardião"
 
 func _ready() -> void:
 	_start()
@@ -57,7 +60,13 @@ func _start() -> void:
 
 func _process(delta: float) -> void:
 	if choosing:
-		if Input.is_key_pressed(KEY_1):
+		if Input.is_key_pressed(KEY_7) and boss_name != "Coletor-Mãe":
+			_switch_boss(COLLECTOR_SCENE, "Coletor-Mãe")
+		elif Input.is_key_pressed(KEY_8) and boss_name != "Rainha das Marés":
+			_switch_boss(QUEEN_SCENE, "Rainha das Marés")
+		elif Input.is_key_pressed(KEY_9) and boss_name != "Guardião":
+			_switch_boss(BOSS_SCENE, "Guardião")
+		elif Input.is_key_pressed(KEY_1):
 			_choose(&"pulse")
 		elif Input.is_key_pressed(KEY_2):
 			_choose(&"beam")
@@ -119,6 +128,22 @@ func _choose(id: StringName) -> void:
 		choosing = false
 		boss.set_process(true)
 
+func _switch_boss(scene: PackedScene, label: String) -> void:
+	boss.queue_free()
+	boss = scene.instantiate()
+	boss.position = Vector2(640, 150)
+	boss.arena_rect = ARENA
+	boss.player_path = NodePath("../DemoPilot")
+	add_child(boss)
+	boss.set_process(false)
+	boss.health_changed.connect(_on_health_changed)
+	boss.phase_changed.connect(_on_phase_changed)
+	boss.defeated.connect(_on_defeated)
+	boss_health = boss.health
+	boss_max = boss.max_health
+	phase = boss.phase
+	boss_name = label
+
 func _on_shield(amount: float) -> void:
 	player_shield = minf(80.0, player_shield + amount)
 
@@ -142,6 +167,7 @@ func _draw() -> void:
 	if choosing:
 		draw_string(ThemeDB.fallback_font, Vector2(100, 330), "Escolha sua ultimate: 1 Pulso | 2 Raio Solar | 3 Escudo", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(100, 410), "Chefe: %s — 7 Coletor | 8 Rainha | 9 Guardião" % boss_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 	if not status.is_empty():
 		draw_string(ThemeDB.fallback_font, Vector2(350, 360), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 
@@ -161,7 +187,7 @@ class DemoPilot extends Node2D:
 		position.y = clampf(position.y, 75.0, 704.0)
 		queue_redraw()
 	func take_damage(amount: float) -> void:
-		demo.hurt(amount)
+		demo.hurt(amount * 10.0)
 	func _draw() -> void:
 		var color := Color.CYAN if demo.invulnerability <= 0.0 else Color.WHITE
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -15), Vector2(12, 12), Vector2(0, 7), Vector2(-12, 12)]), color)
