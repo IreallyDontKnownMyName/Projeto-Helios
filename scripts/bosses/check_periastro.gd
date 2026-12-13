@@ -72,6 +72,19 @@ func run_checks() -> void:
 	demo._choose(&"pulse")
 	await process_frame
 	check(not demo.choosing and demo.boss.is_processing(), "demo inicia após escolha")
+	demo.queue_free()
+	await process_frame
+	for path in ["res://scenes/bosses/collector.tscn", "res://scenes/bosses/tide_queen.tscn"]:
+		var encounter = load(path).instantiate()
+		root.add_child(encounter)
+		await process_frame
+		check(encounter.is_in_group("enemies"), path + ": grupo enemies")
+		encounter.take_damage(encounter.max_health * 0.51)
+		check(encounter.phase == 2, path + ": segunda fase")
+		encounter.warning_kind = 2
+		encounter._fire_warned()
+		check(encounter.bullets.size() > 0, path + ": anel de projéteis")
+		encounter.queue_free()
 	print("Failures: ", failures)
 	quit(1 if failures else 0)
 
