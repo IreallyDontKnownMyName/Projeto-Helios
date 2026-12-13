@@ -1,11 +1,11 @@
-# Apagão Solar
+# Projeto Solaris
 ## Documento de direção narrativa e gameplay
 
 Este documento é a fonte de verdade do protótipo. Use-o para orientar implementação, escrita, arte e áudio, inclusive quando o trabalho for feito por outras IAs. Se um detalhe não estiver definido aqui, escolha a solução mais simples que preserve a ficção científica épica, o tom esperançoso e o escopo de uma demo curta.
 
 ## 1. Conceito
 
-**Gênero:** shooter roguelike 2D de visão superior com bullet hell, seguido de uma simulação urbana de resiliência energética na branch `tempo`.
+**Gênero:** shooter roguelike 2D de visão superior com bullet hell, seguido do capítulo de exploração e conscientização O Mensageiro do Futuro.
 
 **Plataforma inicial:** PC. O projeto deve ser feito em Godot e publicado como código-fonte no GitHub, acompanhado de instruções para abrir e executar.
 
@@ -45,7 +45,7 @@ A estrela próxima abriga **formas de vida nativas** feitas de plasma e energia.
 
 Ao acionar a tentativa de extração, o campo da nave entra em ressonância com o núcleo. A tentativa desestabiliza a estrela de Alfa Centauri, que explode junto com a semente e a fauna local. A ressonância da Malha Hélio devolve Elias à Terra no presente, oferecendo uma segunda chance para prevenir a crise. Uma tempestade geomagnética ameaça a rede da cidade, que precisa preparar o hospital, o abastecimento de água e as comunicações.
 
-A cidade decide o que instalar com os recursos disponíveis e testa sua resposta a um apagão. Cinco anos depois, um segundo teste mostra o que os investimentos conseguiram manter e o custo extrativo do caminho escolhido. A Malha Hélio e a viagem no tempo pertencem à ficção da campanha. O clima espacial e a resiliência elétrica fornecem a base educativa da simulação. [NOAA](https://www.spaceweather.gov/impacts/electric-power-transmission)
+Elias conversa com a comunidade, reúne dados de monitoramento, distribui alertas e ajuda a priorizar energia emergencial para os serviços essenciais. A Malha Hélio e a viagem no tempo pertencem à ficção da campanha. O clima espacial e a resiliência elétrica fornecem a base educativa da simulação. [NOAA](https://www.spaceweather.gov/impacts/electric-power-transmission)
 
 ## 3. Regras de tom e continuidade para IAs
 
@@ -66,16 +66,14 @@ A cidade decide o que instalar com os recursos disponíveis e testa sua resposta
 2. **Estágio 1 (Cinturão das Cinzas):** sobreviver às ondas e escolher **2 powerups** durante a fase. Derrotar o boss Coletor-Mãe, escolher a recompensa de arma e escolher o **Legado Solar**.
 3. **Estágio 2 (Coroa de Vidro):** sobreviver às ondas e escolher **2 powerups** durante a fase. Derrotar a boss Rainha das Marés, escolher a recompensa de arma e o **Legado Solar**.
 4. **Estágio 3 (Coração da Fornalha):** apenas a luta contra o Guardião do Periastro, seguida da escolha de **Legado Solar**.
-5. Registrar a conclusão do combate e mostrar a tentativa de extrair a semente. Sua falha abre a simulação no presente. O relatório da cidade inclui a configuração final de Elias.
+5. Registrar a conclusão do combate e mostrar a tentativa de extrair a semente. Sua falha abre o capítulo de exploração e conscientização no presente.
 6. Se Elias perder as 3 vidas, encerrar a tentativa e permitir reiniciar a expedição do zero, preservando o legado permanente.
 
 Total por run: 4 escolhas de powerup em-run, 2 recompensas de arma e 3 escolhas de Legado Solar.
 
-### Simulação no presente
+### O Mensageiro do Futuro
 
-- **Hoje.** O jogador investe 8 créditos em medidas de emergência, revê o plano e testa o primeiro apagão.
-- **Cinco anos depois.** Um novo orçamento de 8 créditos financia investimentos duráveis. A previsão da cobertura combina o que permaneceu das medidas de emergência com o plano atual.
-- **Resultado.** Mostrar os serviços ativos, parciais e descobertos, suas contribuições e a evolução do índice de pressão extrativa. Uma nova tentativa permite comparar o desempenho na mesma sessão.
+Em uma cidade compacta, Elias conversa com uma cientista, um estudante e uma gestora. Ele ativa três instrumentos, distribui três alertas e organiza três unidades de energia para hospital, água e comunicação. As três missões contribuem igualmente para a preparação e podem ser concluídas uma única vez. Ao final, uma tempestade chega e o jogo explica a diferença entre a ficção da campanha e os impactos reais do clima espacial.
 
 ### Vida e escudo
 

@@ -6,8 +6,8 @@ config_version=5
 
 [application]
 
-config/name="Apagão Solar"
-config/name.macos_package="Apagao Solar"
+config/name="Projeto Solaris"
+config/name.macos_package="Projeto Solaris"
 config/use_custom_user_dir.macos_package=true
 config/custom_user_dir_name.macos_package="Godot/app_userdata/Apagão Solar"
 run/main_scene="res://scenes/ui/MainMenu.tscn"

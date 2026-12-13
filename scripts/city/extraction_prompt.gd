@@ -9,7 +9,7 @@ signal extraction_requested
 signal city_requested
 signal menu_requested
 
-const CITY_SCENE := preload("res://scenes/city/CitySimulation.tscn")
+const CITY_SCENE := preload("res://scenes/messenger/Messenger.tscn")
 const MAIN_MENU_PATH := "res://scenes/ui/MainMenu.tscn"
 const COLOR_TEXT := Color(0.85, 0.91, 0.94, 1.0)
 const COLOR_ACCENT := Color(0.97, 0.76, 0.36, 1.0)

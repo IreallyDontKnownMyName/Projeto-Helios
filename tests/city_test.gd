@@ -206,8 +206,8 @@ func _test_integrated_transition() -> void:
 	_check(game.state == "city", "falha integrada leva ao mapa da cidade")
 	_check(SaveData.runs_won == wins_before + 1, "entrar na cidade não duplica o recorde do combate")
 	_check(game.get_city() != null, "Game instancia a cidade no desfecho")
-	_check(game.get_city() != null and game.get_city().get_model() != null,
-			"cidade integrada tem simulação utilizável")
+	_check(game.get_city() != null and game.get_city().manager != null,
+			"capítulo integrado tem gerenciador de missões")
 	_check(not game.get_node("UI/HUD").visible, "HUD de combate fica oculto na cidade")
 	game.queue_free()
 	await get_tree().process_frame

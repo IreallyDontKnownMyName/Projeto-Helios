@@ -13,8 +13,8 @@ const DEPARTURE := [
 ]
 const RETURN := [
 	["UMA SEGUNDA CHANCE", "A extracao destruiu Alfa Centauri. A ressonancia trouxe Elias de volta a Terra, nos nossos dias, antes do futuro que ele conheceu."],
-	["O PRIMEIRO APAGAO", "A tempestade pode afetar os transformadores. Sem energia, a UTI, as bombas de agua e a central de alertas ficam em risco."],
-	["CINCO ANOS PARA PREPARAR A REDE", "Agora e hora de prevenir. Proteja a rede, economize energia e repare equipamentos para evitar que a crise se repita."],
+	["NINGUEM ACREDITA", "Elias conhece o risco, mas a cidade precisa de evidencias. Ele procura uma cientista, um estudante e a gestora da infraestrutura."],
+	["O MENSAGEIRO DO FUTURO", "Investigue a atividade solar, informe a comunidade e prepare energia de emergencia para proteger a cidade."],
 ]
 
 var cards: Array = DEPARTURE

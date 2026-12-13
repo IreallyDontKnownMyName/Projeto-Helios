@@ -7,6 +7,8 @@ extends Node
 
 const SAMPLE_RATE := 22050
 const SFX_POOL_SIZE := 12
+const MUSIC_MIX_DB := -8.0
+const SFX_MIX_DB := 4.0
 const SFX_MIN_GAP_MS := {
 	"drone_shot": 90,
 	"explosion_small": 130,
@@ -31,9 +33,20 @@ func _ready() -> void:
 	_ensure_buses()
 	_create_players()
 	_generate_placeholders()
+	_preload_sfx()
 	_apply_saved_volumes()
 	if SaveData != null:
 		SaveData.volumes_changed.connect(_apply_saved_volumes)
+
+
+func _preload_sfx() -> void:
+	var directory := DirAccess.open("res://assets/audio/sfx")
+	if directory == null:
+		return
+	for file_name in directory.get_files():
+		if file_name.get_extension().to_lower() in ["wav", "ogg", "mp3"]:
+			var name := file_name.get_basename()
+			_recorded_streams[name] = _external_stream("sfx", name)
 
 
 func _ensure_buses() -> void:
@@ -49,6 +62,7 @@ func _create_players() -> void:
 	_music_player = AudioStreamPlayer.new()
 	_music_player.name = "MusicPlayer"
 	_music_player.bus = MUSIC_BUS
+	_music_player.volume_db = MUSIC_MIX_DB
 	_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_music_player)
 
@@ -108,7 +122,7 @@ func play_sfx(sfx_name: String, volume_db: float = -6.0, pitch_jitter: float = 0
 	var player := _sfx_players[_sfx_index % _sfx_players.size()]
 	_sfx_index += 1
 	player.stream = stream
-	player.volume_db = volume_db
+	player.volume_db = volume_db + SFX_MIX_DB
 	player.pitch_scale = 1.0 + _rng.randf_range(-pitch_jitter, pitch_jitter)
 	player.play()
 
@@ -117,7 +131,7 @@ func play_sfx(sfx_name: String, volume_db: float = -6.0, pitch_jitter: float = 0
 func create_sfx_player(sfx_name: String, volume_db: float) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.bus = SFX_BUS
-	player.volume_db = volume_db
+	player.volume_db = volume_db + SFX_MIX_DB
 	player.stream = _get_sfx_stream(sfx_name)
 	return player
 

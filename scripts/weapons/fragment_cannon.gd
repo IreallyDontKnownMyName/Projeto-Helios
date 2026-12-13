@@ -15,7 +15,7 @@ func _init() -> void:
 	description = "Dispara um leque de fragmentos: devastador de perto, fraco de longe."
 	upgrade_text = "+25% de dano e mais dois fragmentos por disparo."
 	color = Color(1.0, 0.6, 0.2)
-	base_damage = 8.0
+	base_damage = 12.0
 	fire_rate = 1.6
 
 

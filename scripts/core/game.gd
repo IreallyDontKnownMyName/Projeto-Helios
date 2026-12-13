@@ -13,7 +13,7 @@ const VICTORY_SCENE := preload("res://scenes/ui/Victory.tscn")
 const ULTIMATE_SCRIPT := preload("res://scripts/bosses/ultimate.gd")
 const EXTRACTION_PROMPT_SCENE := preload("res://scenes/city/ExtractionPrompt.tscn")
 const INTRO := preload("res://scripts/ui/intro.gd")
-const CITY_SCENE := preload("res://scenes/city/CitySimulation.tscn")
+const CITY_SCENE := preload("res://scenes/messenger/Messenger.tscn")
 const SOLAR_BEAM_TEXTURE := preload("res://assets/art/projectiles/solar_beam.png")
 const SOLAR_BEAM_WIDTH := 58.0
 

@@ -17,11 +17,11 @@ const ATTACK_CROSS := 5
 @export var arena_rect: Rect2 = Rect2(0, 0, 1280, 720)
 @export var projectile_damage: int = 1
 @export var projectile_speed: float = 180.0
-@export_range(0.5, 1.0, 0.05) var attack_recovery_scale := 1.0
+@export_range(0.3, 1.0, 0.05) var attack_recovery_scale := 1.0
 
 var health: float
 var phase: int = 1
-var attack_timer: float = 2.0
+var attack_timer: float = 0.5
 var elapsed: float = 0.0
 var attack_index: int = 0
 var warning_time: float = 0.0
@@ -100,7 +100,7 @@ func _on_enter_phase() -> void:
 	spiral_remaining = 0
 	warning_kind = -1
 	warning_time = 0.0
-	attack_timer = 1.5
+	attack_timer = 0.6
 	if phase == 3:
 		spiral_base_angle = global_position.angle_to_point(player.global_position) if is_instance_valid(player) else 0.0
 

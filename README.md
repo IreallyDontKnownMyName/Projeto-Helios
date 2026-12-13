@@ -1,4 +1,4 @@
-# Apagão Solar — campanha e simulação
+# Projeto Solaris — campanha e simulação
 
 Elias Varga atravessa três estágios em busca da semente de ignição. Na branch
 `tempo`, a tentativa de extração falha e Elias volta à Terra no presente, onde o
@@ -49,34 +49,13 @@ vidas, atributos e arma entre os estágios; perder as 3 vidas encerra a tentativ
 O Canhão de Serviço começa com 4,8 disparos por segundo. A melhoria de Cadência
 continua disponível para todas as armas.
 
-## Parte 2 — a cidade no presente
+## Parte 2 — O Mensageiro do Futuro
 
-Depois do último Legado Solar, selecione **Tentar extrair a semente em Alfa
-Centauri** e depois **Acordar na Terra**. A introdução explica o retorno ao presente antes de abrir o mapa. Para testar a simulação diretamente,
-abra `scenes/city/CitySimulation.tscn` e pressione **F6**. A cena
-`scenes/city/ExtractionPrompt.tscn` também abre a transição completa com **F6**.
+Depois do último Legado Solar, tente a extração em Alfa Centauri e siga a introdução do retorno à Terra. Para testar o capítulo diretamente no Godot, abra `scenes/messenger/Messenger.tscn` e pressione **F6**.
 
-1. No presente, use os 8 créditos para preparar o hospital, a água e as
-   comunicações. O mapa mostra a cobertura prevista. Você pode remover medidas
-   e recuperar os créditos até iniciar o teste.
-2. Teste o apagão e confira a cobertura de cada serviço. Avance cinco anos para
-   investir o novo orçamento em geração local, armazenamento, eficiência ou
-   reaproveitamento.
-3. Simule o segundo apagão. O relatório compara a cobertura e o índice de
-   pressão extrativa. **Jogar de novo** conserva a última tentativa para uma
-   comparação na mesma sessão.
+Mova Elias com **WASD ou as setas** e pressione **E** perto de pessoas e objetos. Converse com a cientista e ative os três instrumentos. Com o estudante, distribua alertas na escola, nas moradias e na central. Com a gestora, distribua as três unidades de energia entre os serviços essenciais. Uma escolha incorreta pode ser reorganizada.
 
-Para reproduzir um plano com cobertura total, combine gerador solar móvel,
-proteção de transformadores e equipe comunitária no presente. Depois, escolha
-eficiência, reaproveitamento e armazenamento comunitário. Um plano de emergência
-com gerador a diesel, reserva de combustível e bomba manual deixa as comunicações
-sem cobertura.
-
-A simulação usa um índice didático de 0 a 100 e uma cidade fictícia. O contexto
-real vem dos efeitos de tempestades geomagnéticas na rede e da capacidade de
-redes locais de sustentar cargas essenciais durante interrupções.
-[NOAA](https://www.spaceweather.gov/impacts/electric-power-transmission) ·
-[Departamento de Energia dos EUA](https://www.energy.gov/cmei/systems/solar-integration-distributed-energy-resources-and-microgrids-basics)
+O marcador de preparação chega a 100% ao concluir as três missões. A simulação apresenta conceitos simplificados de monitoramento, comunicação e priorização de infraestrutura.
 
 ## Progresso permanente e save
 

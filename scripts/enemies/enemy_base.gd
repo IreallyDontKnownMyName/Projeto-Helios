@@ -24,6 +24,8 @@ const LABEL_FONT_SIZE := 10
 @export var move_speed: float = 100.0
 @export var contact_radius: float = 18.0
 @export var hit_radius: float = 18.0
+## Limites definidos pelo estágio para os inimigos da campanha.
+var arena_rect := Rect2()
 
 var health: float = 0.0
 var is_dead: bool = false
@@ -49,6 +51,11 @@ func _physics_process(delta: float) -> void:
 	_update_flash(delta)
 	_update_contact(delta)
 	_behaviour(delta)
+	if arena_rect.has_area():
+		var margin := maxf(contact_radius, hit_radius)
+		var bounds := arena_rect.grow(-margin)
+		if bounds.has_area():
+			global_position = global_position.clamp(bounds.position, bounds.end)
 
 
 ## Virtual: cada subclasse implementa seu próprio movimento e ataques.

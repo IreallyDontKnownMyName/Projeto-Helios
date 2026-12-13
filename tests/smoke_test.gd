@@ -517,7 +517,7 @@ func _test_game_flow() -> void:
 				await get_tree().process_frame
 				await get_tree().process_frame
 				_check(game.state == "city", "falha na extração leva à cidade no presente")
-				_check(game.get_city() != null, "mapa de construção e gestão é integrado")
+				_check(game.get_city() != null, "capítulo do mensageiro é integrado")
 				_check(not game.get_node("UI/HUD").visible, "HUD de combate fica oculto na cidade")
 
 	get_tree().paused = false

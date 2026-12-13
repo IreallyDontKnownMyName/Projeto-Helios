@@ -49,7 +49,7 @@ func run_checks() -> void:
 	boss.warning_time = 0.1
 	boss.take_damage(210.0)
 	check(boss.phase == 2, "entra na fase 2")
-	check(boss.warning_kind == -1 and boss.attack_timer >= 1.5, "troca de fase cancela ataque antigo")
+	check(boss.warning_kind == -1 and boss.attack_timer >= 0.6, "troca de fase cancela ataque antigo")
 	boss._prepare_attack()
 	check(boss.warning_kind == 2 and boss.warning_time > 0.0, "Ecos anuncia o anel de plasma")
 	boss._fire_warned()
