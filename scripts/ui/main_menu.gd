@@ -11,6 +11,9 @@ const FRAME_TIME := 0.08
 @onready var _start_button: Button = $IniciarButton
 @onready var _settings_button: Button = $ConfiguracoesButton
 @onready var _quit_button: Button = $SairButton
+@onready var _tutorial_button: Button = $TutorialButton
+@onready var _tutorial_panel: Control = $TutorialPanel
+@onready var _close_tutorial_button: Button = $TutorialPanel/Center/Card/Margin/Content/CloseButton
 @onready var _settings_panel: Control = $SettingsPanel
 @onready var _close_settings_button: Button = $SettingsPanel/Center/Card/Margin/Content/CloseButton
 @onready var _fullscreen_toggle: CheckButton = $SettingsPanel/Center/Card/Margin/Content/OptionsRow/FullscreenToggle
@@ -29,6 +32,8 @@ func _ready() -> void:
 	_start_button.pressed.connect(_on_start_pressed)
 	_settings_button.pressed.connect(_on_settings_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
+	_tutorial_button.pressed.connect(_on_tutorial_pressed)
+	_close_tutorial_button.pressed.connect(_on_close_tutorial_pressed)
 	_close_settings_button.pressed.connect(_on_close_settings_pressed)
 	_fullscreen_toggle.toggled.connect(_on_fullscreen_toggled)
 	_reset_button.pressed.connect(_on_reset_pressed)
@@ -40,6 +45,8 @@ func _ready() -> void:
 	_style_hit_button(_start_button)
 	_style_hit_button(_settings_button)
 	_style_hit_button(_quit_button)
+	_style_dialog_button(_tutorial_button)
+	_style_dialog_button(_close_tutorial_button)
 	_style_dialog_button(_close_settings_button)
 	_style_dialog_button(_reset_button)
 	_settings_panel.visible = false
@@ -58,9 +65,24 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _settings_panel.visible:
+	if event.is_action_pressed("ui_cancel") and _tutorial_panel.visible:
+		_on_close_tutorial_pressed()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel") and _settings_panel.visible:
 		_on_close_settings_pressed()
 		get_viewport().set_input_as_handled()
+
+
+func _on_tutorial_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
+	_tutorial_panel.visible = true
+	_close_tutorial_button.grab_focus()
+
+
+func _on_close_tutorial_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
+	_tutorial_panel.visible = false
+	_tutorial_button.grab_focus()
 
 
 func _on_start_pressed() -> void:

@@ -102,6 +102,75 @@ focus_mode = 2
 mouse_default_cursor_shape = 2
 tooltip_text = "Sair do jogo"
 
+[node name="TutorialButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 1040.0
+offset_top = 615.0
+offset_right = 1240.0
+offset_bottom = 658.0
+text = "Como jogar"
+
+[node name="TutorialPanel" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="TutorialPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.012, 0.025, 0.88)
+
+[node name="Center" type="CenterContainer" parent="TutorialPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="TutorialPanel/Center"]
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
+
+[node name="Margin" type="MarginContainer" parent="TutorialPanel/Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 26
+
+[node name="Content" type="VBoxContainer" parent="TutorialPanel/Center/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="TutorialPanel/Center/Card/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
+theme_override_font_sizes/font_size = 30
+text = "COMO JOGAR"
+
+[node name="Controls" type="Label" parent="TutorialPanel/Center/Card/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "COMBATE\nWASD ou setas  ·  Mover a nave\nMouse  ·  Mirar\nClique esquerdo segurado  ·  Atirar\nEspaço  ·  Esquivar\nQ  ·  Ativar ultimate\nEsc  ·  Pausar\n\nESCOLHAS E CIDADE\nClique nos cartões ou pressione 1, 2 ou 3 nas recompensas.\nNa cidade, use o mouse para instalar ou remover medidas e testar o apagão.\nUse Tab e Enter para navegar pelos botões."
+autowrap_mode = 3
+
+[node name="CloseButton" type="Button" parent="TutorialPanel/Center/Card/Margin/Content"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Voltar"
+
 [node name="SettingsPanel" type="Control" parent="."]
 visible = false
 layout_mode = 1
