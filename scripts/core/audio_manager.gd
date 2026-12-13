@@ -22,6 +22,9 @@ var _last_sfx_at: Dictionary = {}
 var _music_streams: Dictionary = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _music_player: AudioStreamPlayer
+## Canal só para sons importantes (chegada do boss, morte do jogador):
+## os tiros não o reaproveitam, então o som toca até o fim.
+var _priority_player: AudioStreamPlayer
 var _sfx_index := 0
 var _current_music := ""
 var _rng := RandomNumberGenerator.new()
@@ -73,6 +76,12 @@ func _create_players() -> void:
 		player.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(player)
 		_sfx_players.append(player)
+
+	_priority_player = AudioStreamPlayer.new()
+	_priority_player.name = "PrioritySfxPlayer"
+	_priority_player.bus = SFX_BUS
+	_priority_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_priority_player)
 
 
 func _apply_saved_volumes() -> void:
@@ -127,6 +136,17 @@ func play_sfx(sfx_name: String, volume_db: float = -6.0, pitch_jitter: float = 0
 	player.play()
 
 
+## Toca no canal reservado, sem ser cortado pelos sons frequentes.
+func play_sfx_priority(sfx_name: String, volume_db: float = -6.0) -> void:
+	var stream := _get_sfx_stream(sfx_name)
+	if stream == null or _priority_player == null:
+		return
+	_priority_player.stream = stream
+	_priority_player.volume_db = volume_db + SFX_MIX_DB
+	_priority_player.pitch_scale = 1.0
+	_priority_player.play()
+
+
 ## Usado por armas cujo som precisa parar junto com o disparo.
 func create_sfx_player(sfx_name: String, volume_db: float) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
@@ -176,6 +196,9 @@ func shutdown() -> void:
 	for player in _sfx_players:
 		player.stop()
 		player.stream = null
+	if _priority_player != null:
+		_priority_player.stop()
+		_priority_player.stream = null
 	_sfx_streams.clear()
 	_recorded_streams.clear()
 	_last_sfx_at.clear()

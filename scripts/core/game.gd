@@ -155,7 +155,7 @@ func _on_boss_spawned(boss_name: String, max_health: float) -> void:
 	hud.call("show_boss", boss_name, max_health)
 	hud.call("show_banner", "Chefe: %s" % boss_name, 2.2)
 	AudioManager.play_music("boss")
-	AudioManager.play_sfx("boss_arrival", -8.0, 0.0)
+	AudioManager.play_sfx_priority("boss_arrival", -6.0)
 
 
 func _on_boss_health_changed(current: float, maximum: float) -> void:
