@@ -15,7 +15,7 @@ const EXTRACTION_PROMPT_SCENE := preload("res://scenes/city/ExtractionPrompt.tsc
 const INTRO := preload("res://scripts/ui/intro.gd")
 const CITY_SCENE := preload("res://scenes/city/CitySimulation.tscn")
 const SOLAR_BEAM_TEXTURE := preload("res://assets/art/projectiles/solar_beam.png")
-const SOLAR_BEAM_WIDTH := 58.0
+const ULTIMATE_FX_SCRIPT := preload("res://scripts/core/ultimate_fx.gd")
 
 const MAIN_MENU_PATH := "res://scenes/ui/MainMenu.tscn"
 const ULTIMATE_SELECT_PATH := "res://scenes/ui/UltimateSelect.tscn"
@@ -386,24 +386,28 @@ func _on_ultimate_activated(id: StringName, origin: Vector2, direction: Vector2)
 			_show_solar_beam(origin, direction)
 		&"shield":
 			AudioManager.play_sfx("shield_on", -9.0, 0.0)
+		&"pulse":
+			AudioManager.play_sfx("ultimate", -3.0, 0.0)
+			_show_solar_pulse(origin)
 		_:
 			AudioManager.play_sfx("ultimate", -3.0, 0.0)
 
 
 func _show_solar_beam(origin: Vector2, direction: Vector2) -> void:
-	var length := get_viewport().get_visible_rect().size.length()
-	var beam := Sprite2D.new()
+	var beam := ULTIMATE_FX_SCRIPT.new()
 	beam.name = "SolarBeam"
-	beam.texture = SOLAR_BEAM_TEXTURE
-	beam.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	beam.z_index = 8
-	beam.scale = Vector2(SOLAR_BEAM_WIDTH, length) / SOLAR_BEAM_TEXTURE.get_size()
-	beam.rotation = direction.angle() - PI * 0.5
+	beam.kind = ULTIMATE_FX_SCRIPT.Kind.BEAM
+	beam.direction = direction
 	add_child(beam)
-	beam.global_position = origin + direction * length * 0.5
-	var fade := beam.create_tween()
-	fade.tween_property(beam, "modulate:a", 0.0, 0.28)
-	fade.tween_callback(beam.queue_free)
+	beam.global_position = origin
+
+
+func _show_solar_pulse(origin: Vector2) -> void:
+	var pulse := ULTIMATE_FX_SCRIPT.new()
+	pulse.name = "SolarPulse"
+	pulse.kind = ULTIMATE_FX_SCRIPT.Kind.PULSE
+	add_child(pulse)
+	pulse.global_position = origin
 
 
 # --- Pausa e navegação ----------------------------------------------------------

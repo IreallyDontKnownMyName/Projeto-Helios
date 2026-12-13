@@ -171,7 +171,7 @@ Antes da partida, o jogador escolhe uma ultimate, que fica fixa durante a run. E
 | --- | --- |
 | Pulso Solar | Dano em área ao redor da nave e remoção de projéteis próximos |
 | Raio Solar | Feixe largo e forte na direção da mira, distinto do Lança-Laser |
-| Escudo Solar | Proteção extra temporária aplicada pelo escudo do jogador |
+| Escudo Solar | +2 cargas de escudo extras por 8 segundos; o dano gasta as extras primeiro |
 
 ### Inimigos
 
