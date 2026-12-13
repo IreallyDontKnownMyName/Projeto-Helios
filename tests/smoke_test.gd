@@ -442,6 +442,7 @@ func _test_game_flow() -> void:
 	_check(ultimate_target.damage_received > 0.0, "Q/ultimate do Game atinge inimigos")
 	ultimate_target.queue_free()
 
+	var previous_pressure := Vector3.ZERO
 	for stage_number in 3:
 		var current_stage: Stage = game.get_stage()
 		_check(current_stage != null, "estágio %d está carregado" % (stage_number + 1))
@@ -452,8 +453,18 @@ func _test_game_flow() -> void:
 		var boss := current_stage.get_boss()
 		_check(boss != null and boss.is_in_group("enemies"), "estágio %d instancia chefe" % (stage_number + 1))
 		if boss != null:
-			_check(float(boss.get("projectile_speed")) > 180.0 and float(boss.get("attack_recovery_scale")) < 1.0,
-					"chefe %d recebe projéteis mais rápidos e menos tempo entre ataques" % (stage_number + 1))
+			var pressure := Vector3(float(boss.get("max_health")), float(boss.get("projectile_speed")),
+					1.0 / float(boss.get("attack_recovery_scale")))
+			if stage_number == 0:
+				boss.call("_prepare_attack")
+				_check(float(boss.get("warning_time")) >= 1.0 and not bool(boss.call("_can_summon")),
+						"primeiro chefe dá mais tempo para reagir e começa sem drones")
+				boss.call("take_damage", pressure.x * 0.51)
+				_check(bool(boss.call("_can_summon")), "Coletor libera drones ao passar à segunda fase")
+			else:
+				_check(pressure.x > previous_pressure.x and pressure.y > previous_pressure.y and pressure.z > previous_pressure.z,
+						"chefe %d aumenta vida, velocidade dos tiros e cadência" % (stage_number + 1))
+			previous_pressure = pressure
 			boss.call("take_damage", 1000000000.0)
 
 		if stage_number < 2:

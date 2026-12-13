@@ -1,6 +1,8 @@
 extends Control
 
 const PixelStyle := preload("res://scripts/messenger/pixel_style.gd")
+const PLAYER_PORTRAIT := preload("res://assets/art/player/messenger_map_portrait.jpg")
+const PORTRAIT_CROP := Rect2(24, 11, 14, 12)
 const POINTS := {
 	"observatory": Vector2(25, 41), "plaza": Vector2(73, 41),
 	"district": Vector2(121, 41), "station": Vector2(73, 75),
@@ -13,6 +15,7 @@ var _player_position := Vector2.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func set_area(area: String) -> void:
@@ -42,5 +45,7 @@ func _draw() -> void:
 		draw_rect(Rect2(point - Vector2(15, 8), Vector2(30, 16)), ACCENT if selected else Color("55748a"), false)
 		draw_string(font, point + Vector2(-21, 19), LABELS[id], HORIZONTAL_ALIGNMENT_CENTER, 42, PixelStyle.TEXT_SIZE, Color("dae6ef"))
 		if selected:
-			var local_offset := (_player_position / Vector2(640, 360) - Vector2(0.5, 0.5)) * Vector2(20, 8)
-			PixelStyle.draw_pin(self, point + local_offset + Vector2(0, 4), PixelStyle.PIN)
+			var local_offset := (_player_position / Vector2(640, 360) - Vector2(0.5, 0.5)) * Vector2(14, 2)
+			var portrait := Rect2((point + local_offset).round() - PORTRAIT_CROP.size * 0.5, PORTRAIT_CROP.size)
+			draw_rect(portrait.grow(1), PixelStyle.INK)
+			draw_texture_rect_region(PLAYER_PORTRAIT, portrait, PORTRAIT_CROP)

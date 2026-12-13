@@ -4,6 +4,8 @@ signal summon_requested(scene: PackedScene, where: Vector2)
 @export var drone_scene: PackedScene
 @export var summon_interval: float = 8.0
 @export var summon_warning_duration: float = 1.0
+@export var summon_start_phase := 1
+@export var attack_warning_duration := 0.85
 var summon_timer := 5.0
 var summon_warning := 0.0
 var summon_points: Array[Vector2] = []
@@ -81,7 +83,7 @@ func _has_panels() -> bool:
 
 
 func _can_summon() -> bool:
-	return true
+	return phase >= summon_start_phase
 
 func _summon_count() -> int:
 	return 1
@@ -97,7 +99,7 @@ func _prepare_attack() -> void:
 	else:
 		warning_angle = global_position.angle_to_point(player.global_position)
 		warning_kind = 1
-	warning_time = 0.85
+	warning_time = attack_warning_duration
 	attack_index += 1
 
 

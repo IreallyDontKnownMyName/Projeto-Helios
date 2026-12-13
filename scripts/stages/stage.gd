@@ -46,10 +46,10 @@ const STAGE_DATA := {
 	1: {
 		"name": "Cinturão das Cinzas",
 		"boss_name": "Coletor-Mãe",
-		"boss_health": 2500.0,
-		"boss_projectile_speed": 300.0,
-		"boss_attack_recovery_scale": 0.52,
-		"boss_sway_speed": 110.0,
+		"boss_health": 1650.0,
+		"boss_projectile_speed": 230.0,
+		"boss_attack_recovery_scale": 0.88,
+		"boss_sway_speed": 70.0,
 		"backdrop": Color("070c15"),
 		"accent": Color("ffb45c"),
 		"powerup_choices": 2,
@@ -62,10 +62,10 @@ const STAGE_DATA := {
 	2: {
 		"name": "Coroa de Vidro",
 		"boss_name": "Rainha das Marés",
-		"boss_health": 3400.0,
-		"boss_projectile_speed": 330.0,
-		"boss_attack_recovery_scale": 0.50,
-		"boss_sway_speed": 140.0,
+		"boss_health": 3100.0,
+		"boss_projectile_speed": 300.0,
+		"boss_attack_recovery_scale": 0.66,
+		"boss_sway_speed": 120.0,
 		"backdrop": Color("0b0718"),
 		"accent": Color("9d7bff"),
 		"powerup_choices": 2,
@@ -326,6 +326,9 @@ func _spawn_boss() -> void:
 	_set_optional_property(instance, "sway_speed", float(_data.get("boss_sway_speed", 0.0)))
 	if stage_index == 1:
 		_set_optional_property(instance, "drone_scene", ENEMY_SCENES["drone"])
+		_set_optional_property(instance, "attack_warning_duration", 1.1)
+		_set_optional_property(instance, "summon_start_phase", 2)
+		_set_optional_property(instance, "summon_interval", 11.0)
 	elif stage_index == 2:
 		_set_optional_property(instance, "swarm_scene", ENEMY_SCENES["swarm"])
 
