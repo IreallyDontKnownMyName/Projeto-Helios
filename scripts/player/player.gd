@@ -238,7 +238,7 @@ func take_damage(amount: int = 1) -> void:
 func _lose_life() -> void:
 	lives = maxi(0, lives - 1)
 	if lives == 0:
-		AudioManager.play_sfx("explosion_large", -9.0, 0.0)
+		AudioManager.play_sfx_priority("player_death", -4.0)
 	else:
 		AudioManager.play_sfx("life_lost", -4.0, 0.0)
 	_emit_lives()
