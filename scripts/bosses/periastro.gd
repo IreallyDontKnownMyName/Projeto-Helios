@@ -119,6 +119,7 @@ func _on_enter_phase() -> void:
 
 func _process(delta: float) -> void:
 	if dead:
+		self_modulate = Color.WHITE
 		return
 	elapsed += delta
 	phase_time += delta
@@ -127,6 +128,7 @@ func _process(delta: float) -> void:
 	_prune_projectiles()
 	_update_sway(delta)
 	_update_enrage()
+	_update_telegraph()
 	if phase == 3:
 		_update_final_phase(delta)
 	if warning_kind >= 0:
@@ -167,6 +169,20 @@ func _update_enrage() -> void:
 	if enraged:
 		var pulse := 0.5 + 0.5 * sin(elapsed * 9.0)
 		modulate = Color(1.0 + 0.35 * pulse, 0.75 - 0.2 * pulse, 0.7 - 0.2 * pulse)
+
+
+
+## Aviso de ataque: o sprite do boss pisca em branco-dourado enquanto carrega o golpe.
+func _update_telegraph() -> void:
+	if _is_telegraphing():
+		var flash := 0.55 + 0.45 * sin(elapsed * 30.0)
+		self_modulate = Color(1.0 + 0.9 * flash, 1.0 + 0.75 * flash, 1.0 + 0.45 * flash)
+	else:
+		self_modulate = Color.WHITE
+
+
+func _is_telegraphing() -> bool:
+	return warning_kind >= 0
 
 
 func _prepare_attack() -> void:

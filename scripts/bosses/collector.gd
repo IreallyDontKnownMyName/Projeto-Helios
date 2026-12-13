@@ -73,6 +73,9 @@ func _on_enter_phase() -> void:
 	summon_points.clear()
 	summon_timer = maxf(summon_timer, 1.5)
 
+func _is_telegraphing() -> bool:
+	return super._is_telegraphing() or summon_warning > 0.0
+
 func _has_panels() -> bool:
 	return true
 
