@@ -1,0 +1,98 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/ui/interface/top-back-interface.png" id="1_top"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/interface/topleft-back-interface.png" id="2_topleft"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/interface/topright-back-interface.png" id="3_topright"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/interface/low-back-interface.png" id="4_low"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/interface/lowleft-back-interface.png" id="5_lowleft"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/interface/lowright-back-interface.png" id="6_lowright"]
+
+[node name="ScreenFrame" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 1
+
+[node name="TopBack" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 64.0
+offset_right = -64.0
+offset_bottom = 64.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("1_top")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="TopLeft" type="TextureRect" parent="."]
+layout_mode = 1
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("2_topleft")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="TopRight" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_bottom = 64.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("3_topright")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="BottomBack" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 64.0
+offset_top = -64.0
+offset_right = -64.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("4_low")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="BottomLeft" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_right = 64.0
+offset_top = -64.0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("5_lowleft")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="BottomRight" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -64.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("6_lowright")
+expand_mode = 1
+stretch_mode = 1

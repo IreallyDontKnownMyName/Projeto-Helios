@@ -1,0 +1,11 @@
+# Godot 4
+.godot/
+*.tmp
+*.translation
+
+# macOS
+.DS_Store
+
+# Builds exportadas
+build/
+exports/

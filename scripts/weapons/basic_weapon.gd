@@ -19,4 +19,5 @@ func _fire() -> void:
 		"radius": 4.0,
 		"max_distance": 820.0,
 		"pierce": level - 1,
+		"use_basic_art": true,
 	})

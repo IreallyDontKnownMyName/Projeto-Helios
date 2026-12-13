@@ -63,13 +63,13 @@ O final deve transmitir alívio, perda e possibilidade. Elias é recebido como a
 ### Loop da partida
 
 1. Iniciar uma expedição com Elias, a arma básica e 3 vidas.
-2. **Estágio 1 (Cinturão das Cinzas):** sobreviver às ondas e escolher **2 powerups** durante a fase. Derrotar o boss Coletor-Mãe e escolher a recompensa de arma.
-3. **Estágio 2 (Coroa de Vidro):** sobreviver às ondas e escolher **2 powerups** durante a fase. Derrotar a boss Rainha das Marés e escolher a recompensa de arma.
-4. **Estágio 3 (Coração da Fornalha):** apenas a luta contra o Guardião do Periastro, sem powerups nem recompensa de arma.
-5. Ao vencer, exibir o encerramento/debrief da missão com a configuração final de Elias (powerups e arma).
-6. Se Elias perder as 3 vidas, encerrar a tentativa e permitir reiniciar a expedição do zero.
+2. **Estágio 1 (Cinturão das Cinzas):** sobreviver às ondas e escolher **2 powerups** durante a fase. Derrotar o boss Coletor-Mãe, escolher a recompensa de arma e escolher o **Legado Solar**.
+3. **Estágio 2 (Coroa de Vidro):** sobreviver às ondas e escolher **2 powerups** durante a fase. Derrotar a boss Rainha das Marés, escolher a recompensa de arma e o **Legado Solar**.
+4. **Estágio 3 (Coração da Fornalha):** apenas a luta contra o Guardião do Periastro, seguida da escolha de **Legado Solar**.
+5. Ao vencer, exibir o encerramento/debrief da missão com a configuração final de Elias (powerups, arma e legado permanente).
+6. Se Elias perder as 3 vidas, encerrar a tentativa e permitir reiniciar a expedição do zero, preservando o legado permanente.
 
-Total por run: 4 escolhas de powerup e 2 recompensas de arma.
+Total por run: 4 escolhas de powerup em-run, 2 recompensas de arma e 3 escolhas de Legado Solar.
 
 ### Vida e escudo
 
@@ -112,6 +112,24 @@ Em cada escolha, apresentar **3 opções distintas** sorteadas da lista abaixo; 
 
 - **Vida Extra** só entra no sorteio se o jogador já perdeu ao menos uma vida.
 - As opções devem ser balanceadas para que cada escolha represente um estilo útil, sem tornar uma única melhoria obrigatória.
+
+### Legado Solar (progresso permanente)
+
+Ao fim de cada um dos três estágios, o jogador escolhe **1 entre 3** opções de
+Legado Solar: Dano, Cadência, Velocidade, Escudo Reforçado ou Recarga Rápida. A
+escolha:
+
+- vale imediatamente para a tentativa atual;
+- é somada ao progresso permanente salvo;
+- é aplicada no início das próximas tentativas;
+- depois do terceiro estágio, continua útil no próximo run.
+
+Vida Extra não entra no Legado permanente porque o teto é 3 vidas; ela continua
+disponível nas escolhas durante a fase. O progresso fica em
+`user://apagao_solar.cfg`, com tolerância a arquivo ausente/inválido. A tela de
+Configurações permite ver o legado, ajustar volumes e apagar o progresso
+permanente. As duas escolhas em-run dos estágios 1 e 2 continuam existindo; o
+Legado Solar é a recompensa de fim de estágio prevista no pedido original.
 
 ### Armas e recompensa de boss
 
@@ -186,15 +204,16 @@ Antes da partida, o jogador escolhe uma ultimate, que fica fixa durante a run. E
 
 ## 6. Escopo do protótipo
 
-**Obrigatório:** três estágios; combate bullet hell; arma básica; 3 vidas e escudo recarregável; os inimigos listados; os três bosses; 2 escolhas de powerup (3 opções cada) nos estágios 1 e 2; recompensa de arma após os bosses 1 e 2 com as 6 armas especiais; ultimate escolhida antes da partida; vitória, derrota e reinício; telas de início, pausa e resultado; README para PC.
+**Obrigatório:** três estágios; combate bullet hell; arma básica; 3 vidas e escudo recarregável; os inimigos listados; os três bosses; 2 escolhas de powerup (3 opções cada) nos estágios 1 e 2; recompensa de arma após os bosses 1 e 2 com as 6 armas especiais; escolha de Legado Solar ao fim de cada estágio com save local; ultimate escolhida antes da partida; áudio com volumes; vitória, derrota e reinício; telas de início, opções, pausa e resultado; README para PC e instruções de exportação.
 
-**Fora do escopo inicial:** multiplayer, campanha longa, vários personagens jogáveis, progressão permanente entre tentativas, árvore extensa de habilidades, narrativa ramificada, publicação em loja ou adaptação para celular.
+**Fora do escopo inicial:** multiplayer, campanha longa, vários personagens jogáveis, árvore extensa de habilidades, narrativa ramificada, publicação em loja ou adaptação para celular. O progresso permanente agora faz parte da demo como Legado Solar.
 
 ## 7. Critérios de aceite
 
 - Uma pessoa consegue abrir e executar o projeto no Godot seguindo o README.
 - É possível completar uma partida pelos três estágios, entender os padrões e derrotar o chefe final com a arma básica.
 - Os estágios 1 e 2 apresentam 2 escolhas de powerup com 3 opções diferentes cada e aplicam a escolha feita.
+- Ao fim de cada estágio há uma escolha de Legado Solar com 3 opções; a escolha é salva e aplicada nas próximas tentativas.
 - Após os bosses 1 e 2, o jogador pode melhorar a arma atual ou escolher uma de 2 armas sorteadas, seguindo as regras do sorteio; os upgrades passam para a arma nova.
 - Cada uma das 6 armas especiais tem comportamento visualmente distinto.
 - Perder uma vida faz Elias reaparecer no mesmo ponto; perder as 3 permite iniciar uma nova tentativa sem estado quebrado ou recompensa indevida.

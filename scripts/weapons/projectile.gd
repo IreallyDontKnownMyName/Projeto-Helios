@@ -4,6 +4,8 @@ extends Node2D
 enum Style { BOLT, PELLET, ORB }
 
 const FxScript := preload("res://scripts/weapons/weapon_fx.gd")
+const BASIC_SHOT_TEXTURE := preload("res://assets/art/projectiles/basic_shot_sheet.png")
+const BASIC_SHOT_FRAME_SIZE := Vector2(7.0, 17.0)
 
 var velocity := Vector2.ZERO
 var damage := 10.0
@@ -18,6 +20,8 @@ var explode_radius := 0.0
 ## Distância a partir da qual o dano cai até `falloff_min` (negativo desliga).
 var falloff_start := -1.0
 var falloff_min := 0.35
+## Usa a spritesheet do tiro básico fornecida pelo autor (apenas Style.BOLT).
+var use_basic_art := false
 
 var _travelled := 0.0
 var _age := 0.0
@@ -25,8 +29,11 @@ var _already_hit: Array[Node] = []
 
 
 func _ready() -> void:
+	add_to_group("player_projectiles")
 	z_index = 4
 	rotation = velocity.angle()
+	if use_basic_art:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _physics_process(delta: float) -> void:
@@ -88,6 +95,15 @@ func _spawn_fx(kind: int, fx_radius: float, fx_duration: float) -> void:
 func _draw() -> void:
 	match style:
 		Style.BOLT:
+			if use_basic_art:
+				var frame := int(_age * 10.0) % 6
+				var region := Rect2(BASIC_SHOT_FRAME_SIZE.x * float(frame), 0.0,
+						BASIC_SHOT_FRAME_SIZE.x, BASIC_SHOT_FRAME_SIZE.y)
+				draw_set_transform(Vector2.ZERO, PI * 0.5, Vector2(2.0, 2.0))
+				draw_texture_rect_region(BASIC_SHOT_TEXTURE,
+						Rect2(-BASIC_SHOT_FRAME_SIZE * 0.5, BASIC_SHOT_FRAME_SIZE), region)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				return
 			draw_line(Vector2(-16, 0), Vector2.ZERO, Color(color, 0.45), radius * 1.8)
 			draw_line(Vector2(-10, 0), Vector2(2, 0), color, radius)
 			draw_circle(Vector2.ZERO, radius * 0.55, Color(1, 1, 1))

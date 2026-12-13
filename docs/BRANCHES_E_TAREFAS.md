@@ -122,3 +122,14 @@ O pedido original inclui melhorias permanentes e escolher uma entre três opçõ
 **Decisão da equipe (13/12):** manter 2 escolhas de powerup durante cada um dos estágios 1 e 2 e nenhuma no estágio 3, como em docs/DIRECAO_DE_JOGO.md. O fluxo de escolhas da branch claude (`RunRewards`) segue essa regra. O progresso permanente continua com a branch deepseek.
 
 Consultar docs/ARTE_PARA_DESENHAR.md e docs/AUDIO_NECESSARIO.md. As IAs devem usar somente artes provisórias; a arte definitiva é feita pela equipe.
+
+### Decisão de alinhamento aplicada na branch deepseek
+
+A campanha implementada mantém as duas escolhas de powerup em-run dos estágios 1
+e 2 e acrescenta uma escolha **Legado Solar** ao fim de cada um dos três
+estágios. O Legado é aplicado na tentativa atual e salvo em
+`user://apagao_solar.cfg` para as próximas tentativas; a escolha após o terceiro
+estágio fica registrada para runs futuros. Vida Extra continua apenas nas
+escolhas em-run, pois o teto de vidas é 3. O debrief mostra arma, melhorias e
+legado. `SaveData` tolera arquivo ausente/inválido e a tela de Configurações
+permite apagar o progresso permanente.
