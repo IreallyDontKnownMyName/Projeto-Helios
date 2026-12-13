@@ -1,0 +1,68 @@
+extends SceneTree
+var failures := 0
+var defeated_count := 0
+var shield_received := 0.0
+func _initialize() -> void:
+	call_deferred("run_checks")
+func check(condition: bool, label: String) -> void:
+	if condition:
+		print("OK: ", label)
+	else:
+		failures += 1
+		push_error("FAIL: " + label)
+func run_checks() -> void:
+	var arena := Node2D.new()
+	root.add_child(arena)
+	var player := Node2D.new()
+	player.name = "Player"
+	player.add_to_group("player")
+	player.position = Vector2(640, 500)
+	arena.add_child(player)
+	var boss = load("res://scenes/bosses/periastro.tscn").instantiate()
+	boss.position = Vector2(640, 150)
+	arena.add_child(boss)
+	boss.defeated.connect(func(): defeated_count += 1)
+	await process_frame
+	check(boss.player == player, "encontra jogador no grupo")
+	boss._prepare_attack()
+	boss.warning_kind = 0
+	boss._fire_warned()
+	check(boss.bullets.size() > 0, "cria padrão de projéteis")
+	boss.clear_projectiles_in_radius(boss.global_position, 100.0)
+	check(boss.bullets.is_empty(), "remove projéteis na área")
+	boss.take_damage(210.0)
+	check(boss.phase == 2, "entra na fase 2")
+	boss.take_damage(200.0)
+	check(boss.phase == 3, "entra na fase 3")
+	var ultimate = load("res://scripts/bosses/ultimate.gd").new()
+	arena.add_child(ultimate)
+	check(ultimate.choose(&"beam"), "escolhe raio")
+	var targets: Array[Node] = [boss]
+	check(ultimate.activate(player.global_position, Vector2.UP, targets), "ativa raio")
+	check(boss.health == 40.0, "raio causa dano")
+	check(not ultimate.activate(player.global_position, Vector2.UP, targets), "bloqueia recarga")
+	check(not ultimate.choose(&"pulse"), "trava escolha depois de ativar")
+	boss.take_damage(100.0)
+	boss.take_damage(100.0)
+	check(defeated_count == 1, "derrota emitida uma vez")
+	var shield = load("res://scripts/bosses/ultimate.gd").new()
+	arena.add_child(shield)
+	shield.shield_requested.connect(func(amount): shield_received += amount)
+	check(shield.choose(&"shield"), "escolhe escudo")
+	check(shield.activate(player.global_position, Vector2.UP, targets), "ativa escudo")
+	check(shield_received == 40.0, "solicita escudo")
+	var pulse = load("res://scripts/bosses/ultimate.gd").new()
+	arena.add_child(pulse)
+	pulse.choose(&"pulse")
+	check(pulse.activate(player.global_position, Vector2.UP, targets), "ativa pulso")
+	arena.queue_free()
+	await process_frame
+	var demo = load("res://scenes/bosses/demo_periastro.tscn").instantiate()
+	root.add_child(demo)
+	await process_frame
+	demo._choose(&"pulse")
+	await process_frame
+	check(not demo.choosing and demo.boss.is_processing(), "demo inicia após escolha")
+	print("Failures: ", failures)
+	quit(1 if failures else 0)
+
