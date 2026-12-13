@@ -22,6 +22,12 @@ var bullets: Array[Dictionary] = []
 var dead: bool = false
 var player: Node2D
 
+func clear_projectiles_in_radius(center: Vector2, radius: float) -> void:
+	for i in range(bullets.size() - 1, -1, -1):
+		if bullets[i].position.distance_to(center) <= radius:
+			bullets.remove_at(i)
+	queue_redraw()
+
 func _ready() -> void:
 	health = max_health
 	if not player_path.is_empty():
@@ -139,3 +145,5 @@ func _draw() -> void:
 			draw_line(Vector2.ZERO, direction * 900.0, Color(1.0, 0.3, 0.3, 0.7), 5.0)
 		else:
 			draw_arc(Vector2.ZERO, 60.0, 0.0, TAU, 40, Color(1.0, 0.8, 0.2), 3.0)
+
+
