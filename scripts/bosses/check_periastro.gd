@@ -126,6 +126,7 @@ func run_checks() -> void:
 	demo._unhandled_input(key)
 	await process_frame
 	check(not demo.choosing and demo.boss.is_processing(), "demo inicia após escolha")
+	check(demo._ultimate_name() == "Pulso Solar", "HUD mostra nome da ultimate em português")
 	check(demo.weapon.weapon_id == &"basic" and demo.weapon.is_physics_processing(), "demo inicia com arma básica")
 	for expected_id in [&"laser_lance", &"ion_bomb", &"drone_swarm", &"voltaic_arc", &"fragment_cannon", &"containment_ring", &"basic"]:
 		var previous_weapon = demo.weapon

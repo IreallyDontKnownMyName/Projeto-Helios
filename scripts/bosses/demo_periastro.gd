@@ -307,6 +307,13 @@ func _on_ultimate(id: StringName, origin: Vector2, direction: Vector2) -> void:
 	effect_direction = direction
 	effect_time = 0.35
 
+func _ultimate_name() -> String:
+	match ultimate.selected:
+		&"pulse": return "Pulso Solar"
+		&"beam": return "Raio Solar"
+		&"shield": return "Escudo Solar"
+	return "não escolhida"
+
 func _draw() -> void:
 	draw_rect(ARENA, Color(0.035, 0.02, 0.07))
 	if effect_time > 0.0:
@@ -317,7 +324,7 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | clique: atirar | Espaço: esquiva | Tab: arma | P: testar melhoria | R: reiniciar", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vidas: %d/%d  Escudo: %d/%d  Extra: %d (%.1fs)  Chefe: %d/%d  Fase: %d" % [pilot.lives, pilot.max_lives, pilot.shield_charges, int(pilot.get_stat(&"shield_max")), player_shield, shield_time, boss_health, boss_max, phase], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 85), "Esquiva: pronta" if pilot.dash_cooldown <= 0.0 else "Esquiva: %.1fs" % pilot.dash_cooldown, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 112), "Arma: %s — Tab troca | Ultimate: %s (%.1fs) — Q" % [weapon.display_name, ultimate.selected, ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 112), "Arma: %s — Tab troca | Ultimate: %s (%.1fs) — Q" % [weapon.display_name, _ultimate_name(), ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if choosing:
 		draw_string(ThemeDB.fallback_font, Vector2(100, 330), "Escolha sua ultimate: 1 Pulso | 2 Raio Solar | 3 Escudo", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
