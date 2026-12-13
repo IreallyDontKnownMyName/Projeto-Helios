@@ -1,26 +1,29 @@
 # Tarefa do branch claude
 
-Você trabalha apenas em claude. Leia AGENTS.md, docs/DIRECAO_DE_JOGO.md e docs/BRANCHES_E_TAREFAS.md antes de alterar o projeto.
+Você trabalha apenas em claude. Leia AGENTS.md, docs/DIRECAO_DE_JOGO.md e docs/BRANCHES_E_TAREFAS.md (especialmente o contrato de integração) antes de alterar o projeto.
 
 ## Objetivo
-Implementar poucos sistemas de alta complexidade e alto impacto: recompensas com escolha de powerups e duas armas lendárias com comportamentos diferentes.
+Implementar tudo que muda o poder de Elias durante a run: escolha de powerups, arma básica, seis armas especiais, melhoria de arma e a recompensa depois dos bosses.
 
 ## Propriedade
-Você é dono de scenes/powerups, scenes/weapons, scripts/powerups e scripts/weapons. Use placeholders geométricos/visuais simples em assets/placeholders/items. Não edite project.godot, cenas principais, jogador, estágios, HUD ou bosses.
+Dono de scenes/powerups, scenes/weapons, scripts/powerups, scripts/weapons e assets/placeholders/items. Não edite project.godot, cenas principais, jogador, estágios, HUD ou bosses.
 
 ## Entregas
-- Tela/recompensa de fim de estágio que apresenta exatamente três opções distintas e aplica a escolhida. A recompensa é exibida após cada um dos três estágios; após o último combate, registrar a escolha no resultado/debrief sem acrescentar outro combate.
-- Melhorias para velocidade, dano, tiros adicionais/espalhados, escudo e uma melhoria de cadência ou alcance. Valores devem ser configuráveis e combináveis sem um upgrade tornar os demais inúteis.
-- Drops raros de chefe de duas armas: Lança-Laser penetrante e Bomba de Íons de área.
-- Arma lendária substitui a arma equipada e mostra o novo comportamento claramente. A arma básica continua válida se nenhum drop ocorrer.
-- Módulos autocontidos, efeitos e dados configuráveis, sem hardcode de caminhos de cena fora do módulo.
-- Instruções de integração e um método simples de testar recompensas e armas isoladamente.
+- Tela de escolha de powerup com 3 opções distintas sorteadas entre: Dano (+25%), Cadência (+20%), Velocidade (+15% de movimento e dash mais longo), Escudo Reforçado (+1 carga), Recarga Rápida (escudo recarrega 30% mais rápido) e Vida Extra (recupera 1 vida, máximo 3). Vida Extra só entra no sorteio se o jogador já perdeu uma vida. Efeitos acumulam. Valores configuráveis em um único lugar.
+- Arma básica, a usada no início de toda run.
+- Seis armas especiais com comportamento, alcance e efeito visual próprios: Lança-Laser, Bomba de Íons, Enxame de Drones, Arco Voltaico, Canhão de Fragmentos e Anel de Contenção (descrições na tabela de armas do documento de direção).
+- Melhoria de arma: mais dano e um efeito extra próprio de cada arma.
+- Tela de recompensa pós-boss com 3 opções: melhorar a arma atual ou pegar uma de 2 armas novas. A arma equipada não entra no sorteio e as duas oferecidas são diferentes. Uma arma recusada pode reaparecer no boss seguinte.
+- Ao trocar de arma, os upgrades obtidos continuam valendo (a arma lê os atributos do jogador).
+- Resumo da configuração final para o debrief.
+- Cena de teste isolada, com jogador e alvos falsos, para experimentar powerups e armas sem a base do DeepSeek.
 
 ## Contrato
-Usar a interface pública do Player documentada pelo DeepSeek para aplicar upgrades e equipar armas. Se ela ainda não estiver publicada, não editar o jogador: definir um adaptador dentro do módulo e registrar a interface esperada para integração posterior.
+Seguir o contrato em docs/BRANCHES_E_TAREFAS.md. Enquanto o Player do DeepSeek não existir, usar um jogador falso dentro do módulo de teste que implemente a mesma interface; não editar o jogador real.
 
 ## Critérios de aceite
-- Sempre mostrar três opções diferentes por recompensa e aplicar somente a opção escolhida.
-- Upgrades de velocidade, dano, quantidade de tiros e escudo alteram o jogo de forma observável.
-- Laser e bomba têm comportamento, alcance e efeito visual distintos; uma lendária substitui a arma atual.
-- Verificar os recursos no Godot e documentar qualquer ajuste de balanceamento pendente.
+- Toda escolha de powerup mostra 3 opções diferentes e aplica somente a escolhida; Vida Extra respeita a regra de sorteio.
+- Dano, cadência, velocidade, escudo e recarga alteram o jogo de forma observável e acumulam.
+- A recompensa pós-boss segue as regras do sorteio, e a troca de arma preserva os upgrades.
+- As seis armas especiais são visualmente distintas e a partida continua vencível só com a arma básica.
+- Verificar no Godot e documentar balanceamento pendente.

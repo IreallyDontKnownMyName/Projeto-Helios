@@ -20,7 +20,7 @@ Este repositório está na fase de organização. A branch main contém document
 
 - main — documentação estável e, futuramente, apenas integração validada.
 - deepseek — fundação jogável e sistemas base.
-- gpt-sol — chefe final em três fases e padrões bullet hell.
-- claude — powerups e armas lendárias.
+- gpt-sol — os três bosses (Coletor-Mãe, Rainha das Marés e Guardião do Periastro).
+- claude — powerups, armas especiais e recompensas pós-boss.
 
 Use placeholders geométricos nas branches de desenvolvimento. A arte final será criada pelo autor do jogo.
