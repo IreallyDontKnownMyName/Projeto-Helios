@@ -7,11 +7,11 @@ Antes de começar, traga a main atualizada para a sua branch (`git merge origin/
 
 ## Escopo atual (resumo de docs/DIRECAO_DE_JOGO.md)
 - Elias tem 3 vidas por run; ao perder uma, reaparece no mesmo ponto com invencibilidade curta. Um escudo recarregável absorve dano antes da vida.
-- Controles: WASD move, mouse mira, clique esquerdo segurado atira, Espaço faz dash, Esc pausa.
+- Controles: WASD move, mouse mira, clique esquerdo segurado atira, Espaço faz dash, Q ativa a ultimate, Esc pausa.
 - Estágio 1 (Cinturão das Cinzas): ondas, 2 escolhas de powerup durante a fase, boss Coletor-Mãe, recompensa de arma.
 - Estágio 2 (Coroa de Vidro): ondas, 2 escolhas de powerup durante a fase, boss Rainha das Marés, recompensa de arma.
 - Estágio 3 (Coração da Fornalha): apenas o Guardião do Periastro.
-- Seis powerups acumuláveis e seis armas especiais. Ults ficam fora da demo (seção 8 do documento).
+- Seis powerups acumuláveis, seis armas especiais e uma ultimate escolhida antes da partida (Pulso Solar, Raio Solar ou Escudo Solar).
 
 ## Branches
 
@@ -22,7 +22,7 @@ Direção do jogo, lista de artes finais, regras compartilhadas e, futuramente, 
 Leia docs/AGENT_DEEPSEEK.md. Estrutura Godot e fundação: project.godot, cena principal, menus, HUD, pausa, resultado/debrief, jogador (movimento, dash, mira, vidas, escudo, respawn), os seis inimigos comuns, fluxo dos três estágios e o estado da run entre estágios. Dono de project.godot, cenas principais, scripts/core, scripts/player, scripts/enemies, scripts/stages, scripts/ui e assets/placeholders/base.
 
 ### gpt-sol — os três bosses
-Leia docs/AGENT_GPT_SOL.md. Coletor-Mãe, Rainha das Marés e Guardião do Periastro, com fases, padrões bullet hell e avisos. Dono de scenes/bosses, scripts/bosses e assets/placeholders/bosses.
+Leia docs/AGENT_GPT_SOL.md. Coletor-Mãe, Rainha das Marés e Guardião do Periastro, com fases, padrões bullet hell e avisos, além do componente de ultimate (scripts/bosses/ultimate.gd). Dono de scenes/bosses, scripts/bosses e assets/placeholders/bosses.
 
 ### claude — powerups, armas e recompensas
 Leia docs/AGENT_CLAUDE.md. Tela de escolha de powerup, os seis powerups, a arma básica, as seis armas especiais, a melhoria de arma e a tela de recompensa pós-boss. Dono de scenes/powerups, scenes/weapons, scripts/powerups, scripts/weapons e assets/placeholders/items.
@@ -45,7 +45,7 @@ Todos os módulos seguem estes nomes. Se um contrato precisar mudar, documente a
 | 5 | projéteis inimigos e perigos |
 
 ### Dano
-- Inimigos e bosses: `take_damage(amount: float) -> void`. Um boss emite `defeated` uma única vez.
+- Inimigos e bosses: `take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void`. Armas passam a posição global de origem do tiro quando houver (os painéis do Guardião usam isso para bloquear); ataques de área podem omitir. Um boss emite `defeated` uma única vez.
 - Jogador: `take_damage(amount: int = 1) -> void`. O escudo absorve primeiro; durante a invencibilidade o dano é ignorado.
 
 ### Jogador (DeepSeek publica, os outros consomem)
@@ -70,6 +70,12 @@ Toda arma estende `scripts/weapons/weapon_base.gd`:
 - `scenes/weapons/weapon_reward.tscn`: `open(player)`, sinal `closed(choice: StringName)`. Também pausa o jogo.
 - O estágio decide quando abrir: duas escolhas de powerup em cada um dos estágios 1 e 2, e a recompensa de arma depois do `defeated` dos bosses 1 e 2.
 - Resumo para o debrief: `scripts/powerups/loadout.gd` expõe `describe(player) -> PackedStringArray`.
+
+### Ultimate (GPT-Sol publica, DeepSeek integra)
+- Componente `scripts/bosses/ultimate.gd`, documentado em docs/INTEGRACAO_PERIASTRO.md na branch gpt-sol.
+- A base mostra a escolha da ultimate antes da partida, chama `choose(id)` e, com Q, `activate(origin, direction, targets)` passando os nós do grupo `enemies`.
+- `shield_requested(amount)` é aplicado pelo Player; a base decide como converter esse valor em proteção temporária.
+- `charge_changed(remaining, maximum)` alimenta a HUD. Criar uma instância nova ao reiniciar.
 
 ### Boss (GPT-Sol publica, o estágio consome)
 - Sinais: `defeated`, `health_changed(current: float, maximum: float)`, `phase_changed(phase: int)`.

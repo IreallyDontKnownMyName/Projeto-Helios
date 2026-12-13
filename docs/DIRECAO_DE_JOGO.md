@@ -92,6 +92,7 @@ Total por run: 4 escolhas de powerup e 2 recompensas de arma.
 | Mirar | Mouse |
 | Atirar | Clique esquerdo (o tiro sai enquanto o botão é pressionado) |
 | Dash/esquiva | Espaço |
+| Ultimate | Q |
 | Pausar | Esc |
 
 Registrar os controles no README e exibi-los no jogo.
@@ -138,6 +139,16 @@ Regras do sorteio:
 
 Cada arma precisa ter comportamento, alcance e efeito visual próprios.
 
+### Ultimate
+
+Antes da partida, o jogador escolhe uma ultimate, que fica fixa durante a run. Ela é ativada com Q e recarrega com o tempo (18 s por padrão).
+
+| Ultimate | Efeito |
+| --- | --- |
+| Pulso Solar | Dano em área ao redor da nave e remoção de projéteis próximos |
+| Raio Solar | Feixe largo e forte na direção da mira, distinto do Lança-Laser |
+| Escudo Solar | Proteção extra temporária aplicada pelo escudo do jogador |
+
 ### Inimigos
 
 | Estágio | Inimigo | Comportamento |
@@ -175,7 +186,7 @@ Cada arma precisa ter comportamento, alcance e efeito visual próprios.
 
 ## 6. Escopo do protótipo
 
-**Obrigatório:** três estágios; combate bullet hell; arma básica; 3 vidas e escudo recarregável; os inimigos listados; os três bosses; 2 escolhas de powerup (3 opções cada) nos estágios 1 e 2; recompensa de arma após os bosses 1 e 2 com as 6 armas especiais; vitória, derrota e reinício; telas de início, pausa e resultado; README para PC.
+**Obrigatório:** três estágios; combate bullet hell; arma básica; 3 vidas e escudo recarregável; os inimigos listados; os três bosses; 2 escolhas de powerup (3 opções cada) nos estágios 1 e 2; recompensa de arma após os bosses 1 e 2 com as 6 armas especiais; ultimate escolhida antes da partida; vitória, derrota e reinício; telas de início, pausa e resultado; README para PC.
 
 **Fora do escopo inicial:** multiplayer, campanha longa, vários personagens jogáveis, progressão permanente entre tentativas, árvore extensa de habilidades, narrativa ramificada, publicação em loja ou adaptação para celular.
 
@@ -194,4 +205,4 @@ Cada arma precisa ter comportamento, alcance e efeito visual próprios.
 
 Ideias registradas para depois do protótipo. Não implementar na demo.
 
-- **Ults (habilidades ultimate):** um ataque especial e poderoso que carrega durante o combate. Funcionamento a definir.
+- Nenhuma no momento. A ultimate, antes listada aqui, entrou na demo (seção 4).

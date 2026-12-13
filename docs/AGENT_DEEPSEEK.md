@@ -11,6 +11,7 @@ Dono de project.godot, cenas principais, scripts/core, scripts/player, scripts/e
 ## Entregas
 - Projeto Godot com cena principal, tela inicial, HUD, pausa (Esc), resultado/debrief, derrota e reinício.
 - Elias como placeholder controlável: WASD, mira com mouse, tiro segurando o clique esquerdo, dash com Espaço.
+- Escolha da ultimate antes da partida e ativação com Q, usando o componente do GPT-Sol conforme o contrato; recarga visível na HUD.
 - 3 vidas por run; ao perder uma, Elias reaparece no mesmo ponto com alguns segundos de invencibilidade. Escudo com cargas que recarrega sozinho depois de alguns segundos sem dano.
 - Interface pública do Player exatamente como no contrato (atributos por nome, vidas, sinais, montagem de arma). Até a arma do Claude chegar, pode usar um tiro temporário interno, que será trocado pela arma básica na integração.
 - Os seis inimigos comuns da tabela do documento de direção, com comportamentos distintos e padrões legíveis.

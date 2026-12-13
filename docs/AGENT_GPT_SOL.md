@@ -6,7 +6,7 @@ Você trabalha apenas em gpt-sol. Leia AGENTS.md, docs/DIRECAO_DE_JOGO.md e docs
 Implementar os três bosses da demo, com fases, padrões bullet hell legíveis e avisos antes dos ataques perigosos.
 
 ## Propriedade
-Dono de scenes/bosses, scripts/bosses e assets/placeholders/bosses. Não edite project.godot, cenas principais, jogador, inimigos comuns, estágios, HUD, powerups ou armas.
+Dono de scenes/bosses, scripts/bosses (inclusive scripts/bosses/ultimate.gd) e assets/placeholders/bosses. Não edite project.godot, cenas principais, jogador, inimigos comuns, estágios, HUD, powerups ou armas.
 
 ## Entregas
 - **Coletor-Mãe** (estágio 1): fase 1 lança Drones de Manutenção e círculos de tiros girando; fase 2, a partir da metade da vida, painéis solares giram ao redor como escudos e o jogador precisa achar as brechas.
@@ -16,7 +16,7 @@ Dono de scenes/bosses, scripts/bosses e assets/placeholders/bosses. Não edite p
   2. Ecos: escudos giratórios do Coletor-Mãe com os anéis da Rainha das Marés.
   3. Fornalha Exposta: núcleo exposto, arena encolhe com chamas até cerca de 60%, espirais com caminho livre e janelas de dano extra quando o núcleo pulsa. As chamas avançam devagar e com aviso, a espiral nunca fecha e a arena para de encolher se a luta demorar.
 - Para invocar inimigos comuns (drones, enxame), receber a cena por export em vez de caminho fixo.
-- Ults estão fora do escopo da demo (seção 8 do documento de direção); não integrar a ult na build da demo.
+- Manter o componente de ultimate (Pulso Solar, Raio Solar e Escudo Solar) independente do Player e documentado para a integração.
 - Instruções de integração e uma forma de testar cada boss isoladamente.
 
 ## Contrato
