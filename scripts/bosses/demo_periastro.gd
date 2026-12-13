@@ -123,9 +123,7 @@ func hurt(amount: float) -> void:
 	player_health = maxf(0.0, player_health - (amount - absorbed))
 	invulnerability = 0.5
 	if player_health <= 0.0:
-		ended = true
-		status = "DERROTA — pressione R para reiniciar"
-		boss.set_process(false)
+		_end_encounter("DERROTA — pressione R para reiniciar")
 	queue_redraw()
 
 func _on_health_changed(current: float, maximum: float) -> void:
@@ -136,8 +134,21 @@ func _on_phase_changed(new_phase: int) -> void:
 	phase = new_phase
 
 func _on_defeated() -> void:
+	_end_encounter("VITÓRIA — pressione R para reiniciar")
+
+func _end_encounter(message: String) -> void:
+	if ended:
+		return
 	ended = true
-	status = "VITÓRIA — pressione R para reiniciar"
+	status = message
+	boss.set_process(false)
+	for group_name in ["demo_minions", "enemy_projectiles"]:
+		for node in get_tree().get_nodes_in_group(group_name):
+			if is_ancestor_of(node):
+				node.queue_free()
+	shot_flash = 0.0
+	effect_time = 0.0
+	queue_redraw()
 
 func _choose(id: StringName) -> void:
 	if ultimate.choose(id):

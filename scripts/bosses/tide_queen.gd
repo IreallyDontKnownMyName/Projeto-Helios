@@ -18,6 +18,11 @@ func _show_panels() -> bool:
 func _can_summon() -> bool:
 	return phase == 2
 
+func _on_enter_phase() -> void:
+	super._on_enter_phase()
+	arc_warning = -1.0
+	arc_active = 0.0
+
 func _prepare_attack() -> void:
 	if phase == 2 and attack_index % 2 == 1 and is_instance_valid(player):
 		arc_y = clampf(player.global_position.y, arena_rect.position.y + 40.0, arena_rect.end.y - 40.0)

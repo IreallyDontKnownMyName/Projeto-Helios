@@ -27,8 +27,8 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void:
 		defeated.emit()
 	elif phase == 1 and health <= max_health * 0.5:
 		phase = 2
+		_on_enter_phase()
 		phase_changed.emit(phase)
-		attack_timer = maxf(attack_timer, 1.5)
 
 func _process(delta: float) -> void:
 	super._process(delta)

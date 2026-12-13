@@ -39,8 +39,11 @@ func activate(origin: Vector2, direction: Vector2, targets: Array[Node]) -> bool
 				if target.global_position.distance_to(origin) <= 300.0:
 					if target.has_method("take_damage"):
 						target.call("take_damage", pulse_damage)
-				if target.has_method("clear_projectiles_in_radius"):
-					target.call("clear_projectiles_in_radius", origin, 300.0)
+			# Inclui tiros independentes de inimigos comuns e gerenciadores externos.
+			if is_inside_tree():
+				for projectile in get_tree().get_nodes_in_group("enemy_projectiles"):
+					if projectile is Node2D and projectile.global_position.distance_to(origin) <= 300.0:
+						projectile.queue_free()
 		&"beam":
 			for target in targets:
 				if not is_instance_valid(target) or not target is Node2D:

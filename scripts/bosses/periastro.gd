@@ -80,10 +80,15 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void:
 		next_phase = 2
 	if next_phase != phase:
 		phase = next_phase
-		phase_time = 0.0
-		spiral_remaining = 0
-		attack_timer = maxf(attack_timer, 1.5)
+		_on_enter_phase()
 		phase_changed.emit(phase)
+
+func _on_enter_phase() -> void:
+	phase_time = 0.0
+	spiral_remaining = 0
+	warning_kind = -1
+	warning_time = 0.0
+	attack_timer = 1.5
 
 func _process(delta: float) -> void:
 	if dead:

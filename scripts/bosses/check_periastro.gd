@@ -38,8 +38,11 @@ func run_checks() -> void:
 	check(boss.bullets[0].is_in_group("enemy_projectiles") and boss.bullets[0].collision_layer == 16 and boss.bullets[0].collision_mask == 2, "projétil usa grupo e camadas")
 	boss.clear_projectiles_in_radius(boss.global_position, 100.0)
 	check(boss.bullets.is_empty(), "remove projéteis na área")
+	boss.warning_kind = 1
+	boss.warning_time = 0.1
 	boss.take_damage(210.0)
 	check(boss.phase == 2, "entra na fase 2")
+	check(boss.warning_kind == -1 and boss.attack_timer >= 1.5, "troca de fase cancela ataque antigo")
 	boss.elapsed = 0.0
 	var health_before: float = boss.health
 	boss.take_damage(10.0, boss.global_position + Vector2.RIGHT * 100.0)
@@ -72,7 +75,16 @@ func run_checks() -> void:
 	var pulse = load("res://scripts/bosses/ultimate.gd").new()
 	arena.add_child(pulse)
 	pulse.choose(&"pulse")
+	var near_bullet = load("res://scripts/bosses/enemy_projectile.gd").new()
+	near_bullet.bounds = Rect2(0, 0, 1280, 720)
+	arena.add_child(near_bullet)
+	near_bullet.global_position = player.global_position + Vector2(50, 0)
+	var far_bullet = load("res://scripts/bosses/enemy_projectile.gd").new()
+	far_bullet.bounds = Rect2(0, 0, 1280, 720)
+	arena.add_child(far_bullet)
+	far_bullet.global_position = player.global_position + Vector2(400, 0)
 	check(pulse.activate(player.global_position, Vector2.UP, targets), "ativa pulso")
+	check(near_bullet.is_queued_for_deletion() and not far_bullet.is_queued_for_deletion(), "pulso limpa só projéteis próximos, mesmo sem dono entre alvos")
 	arena.queue_free()
 	await process_frame
 	var demo = load("res://scenes/bosses/demo_periastro.tscn").instantiate()
@@ -97,6 +109,14 @@ func run_checks() -> void:
 	key.keycode = KEY_Q
 	demo._unhandled_input(key)
 	check(demo.ultimate.remaining > 0.0, "toque em Q ativa ultimate")
+	demo._on_summon(demo.MINION_SCENE, Vector2(400, 300))
+	var survivor: Node = get_nodes_in_group("demo_minions").back()
+	var demo_bullet = load("res://scripts/bosses/enemy_projectile.gd").new()
+	demo_bullet.bounds = Rect2(0, 0, 1280, 720)
+	demo.add_child(demo_bullet)
+	demo._end_encounter("fim")
+	check(survivor.is_queued_for_deletion() and demo_bullet.is_queued_for_deletion(), "fim remove inimigos e tiros da arena")
+	check(demo.ended and not demo.boss.is_processing(), "fim interrompe chefe")
 	demo.queue_free()
 	await process_frame
 	player = Node2D.new()
