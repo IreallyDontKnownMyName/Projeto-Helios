@@ -1,5 +1,6 @@
 extends Node2D
 ## Paredes de tiles em volta da arena, com a arte de assets/tiles.
+## Os obstáculos móveis ficam em stage_obstacles.gd.
 ##
 ## Desenha só fora da arena, então o fundo do estágio continua visível no
 ## meio. É apenas visual: a arena e a colisão continuam definidas pelo
@@ -10,15 +11,12 @@ const SCREEN := Rect2(0.0, 0.0, 1280.0, 720.0)
 ## Mesma moldura que stage.gd desenha.
 const ARENA := Rect2(22.0, 72.0, 1236.0, 582.0)
 const PREFIX := {1: "cinturao", 2: "coroa", 3: "fornalha"}
-## Obstáculos decorativos sobre a parede de baixo (posição x do centro).
-const OBSTACLE_X: Array[float] = [150.0, 470.0, 820.0, 1130.0]
 
 var stage_index := 1
 
 var _wall_1: Texture2D
 var _wall_2: Texture2D
 var _border := {}
-var _obstacle: Texture2D
 var _bands: Array[Rect2] = []
 
 
@@ -29,7 +27,6 @@ func _ready() -> void:
 	_wall_2 = _load(prefix, "parede_2")
 	for side in ["cima", "baixo", "esq", "dir"]:
 		_border[side] = _load(prefix, "borda_" + side)
-	_obstacle = _load(prefix, "obstaculo")
 	_bands = [
 		Rect2(SCREEN.position, Vector2(SCREEN.size.x, ARENA.position.y)),
 		Rect2(0.0, ARENA.end.y, SCREEN.size.x, SCREEN.end.y - ARENA.end.y),
@@ -67,10 +64,6 @@ func _draw() -> void:
 		_draw_clipped(_border["esq"], Rect2(ARENA.position.x - TILE, y, TILE, TILE))
 		_draw_clipped(_border["dir"], Rect2(ARENA.end.x, y, TILE, TILE))
 		y += TILE
-
-	if _obstacle != null:
-		for center_x in OBSTACLE_X:
-			draw_texture(_obstacle, Vector2(center_x - TILE * 0.5, ARENA.end.y + 1.0))
 
 
 ## Desenha a parte do tile que cai fora da arena (e antes de max_x, se dado).

@@ -42,6 +42,8 @@ func _physics_process(delta: float) -> void:
 	var step := velocity * delta
 	global_position = from + step
 	_travelled += step.length()
+	if _blocked_by_obstacle():
+		return
 	for enemy in WeaponCombat.enemies_on_segment(get_tree(), from, global_position, radius):
 		if enemy in _already_hit:
 			continue
@@ -63,6 +65,19 @@ func _physics_process(delta: float) -> void:
 		return
 	if style == Style.ORB:
 		queue_redraw()
+
+
+## Obstáculos do estágio (grupo "obstacles") param o projétil.
+func _blocked_by_obstacle() -> bool:
+	for obstacle in get_tree().get_nodes_in_group("obstacles"):
+		if obstacle.has_method("blocks_point") and obstacle.call("blocks_point", global_position, radius):
+			if explode_radius > 0.0:
+				_explode()
+			else:
+				_spawn_fx(FxScript.Kind.SPARK, radius * 3.0, 0.15)
+				queue_free()
+			return true
+	return false
 
 
 func current_damage() -> float:

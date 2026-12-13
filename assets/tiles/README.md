@@ -20,4 +20,6 @@ Tiles 64×64 gerados proceduralmente por `tools/tilegen/gerador_procedural.py` e
 4. Em Project Settings → Rendering → Textures, use **Default Texture Filter = Nearest** para não borrar os pixels.
 
 ## Onde estão em uso
-`scripts/stages/stage_tiles.gd` desenha as paredes em volta da arena de cada estágio: miolo alternando `parede_1` e `parede_2`, a borda virada para a arena e 4 obstáculos decorativos sobre a parede de baixo. É só visual; a área jogável continua definida pelo `arena_rect` do Player e dos chefes. `stage.gd` cria esse nó em `_add_tile_walls()`.
+- `scripts/stages/stage_tiles.gd` desenha as paredes em volta da arena de cada estágio: miolo alternando `parede_1` e `parede_2` e a borda virada para a arena. É só visual; a área jogável continua definida pelo `arena_rect` do Player e dos chefes.
+- `scripts/stages/stage_obstacles.gd` usa o `obstaculo` do estágio: 3 obstáculos nos estágios 1 e 2 e 2 no estágio 3, flutuando e quicando nas paredes e entre si. Eles empurram o jogador e os inimigos comuns para fora, apagam tiros inimigos e param os projéteis do jogador. Os chefes passam por baixo. Laser, arco e anel atingem os inimigos direto e não são bloqueados.
+- `stage.gd` cria os dois nós em `_add_tile_walls()`.

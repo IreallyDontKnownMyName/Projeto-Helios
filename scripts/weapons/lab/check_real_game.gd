@@ -49,6 +49,7 @@ func _ready() -> void:
 	await _test_weapon_reward_on_real_player()
 	await _test_pause_during_choice()
 	await _test_stage_transition_keeps_loadout()
+	await _test_moving_obstacles()
 	_report()
 
 
@@ -208,6 +209,73 @@ func _test_stage_transition_keeps_loadout() -> void:
 	_check(is_equal_approx(player.get_stat(&"damage_mult"), damage_mult), "powerup de dano continua no estágio 2")
 	_check(player.get_shield_max() == shield_max, "escudo extra continua no estágio 2")
 	_stop_current_stage()
+
+
+# --- Obstáculos móveis do estágio ------------------------------------------------
+
+func _test_moving_obstacles() -> void:
+	var expected := {1: 3, 2: 3, 3: 2}
+	for index in 3:
+		game.call("_load_stage", index)
+		await _frames(2)
+		_stop_current_stage()
+		var stage: Node = game.call("get_stage")
+		var obstacles: Node2D = stage.get_node_or_null("Obstacles")
+		_check(obstacles != null, "estágio %d tem obstáculos" % (index + 1))
+		if obstacles == null:
+			continue
+		# O estágio parado desliga o processamento; os obstáculos seguem ligados no teste.
+		obstacles.process_mode = Node.PROCESS_MODE_ALWAYS
+		var start: PackedVector2Array = obstacles.call("get_obstacle_positions")
+		_check(start.size() == expected[index + 1], "estágio %d tem %d obstáculos" % [index + 1, expected[index + 1]])
+		var inside := true
+		for i in 600:
+			await get_tree().physics_frame
+			for point in obstacles.get_obstacle_positions():
+				if not Rect2(36.0, 86.0, 1208.0, 546.0).grow(1.0).has_point(point):
+					inside = false
+		var now: PackedVector2Array = obstacles.call("get_obstacle_positions")
+		var moved := now[0].distance_to(start[0]) > 1.0
+		_check(moved, "obstáculos do estágio %d se movem" % (index + 1))
+		_check(inside, "obstáculos do estágio %d ficam dentro da arena por 10 s" % (index + 1))
+
+	var stage: Node = game.call("get_stage")
+	var obstacles: Node2D = stage.get_node("Obstacles")
+	var center: Vector2 = obstacles.get_obstacle_positions()[0]
+	var radius: float = obstacles.get_obstacle_radius()
+
+	# Jogador dentro do obstáculo é empurrado para fora.
+	player.global_position = center + Vector2(3.0, 0.0)
+	await _frames(2)
+	center = obstacles.get_obstacle_positions()[0]
+	_check(player.global_position.distance_to(center) >= radius + 10.0, "obstáculo empurra o jogador para fora")
+
+	# Inimigo comum também é empurrado.
+	var enemy: Node2D = ENEMY_SCENES["drone"].instantiate()
+	stage.get_node("Enemies").add_child(enemy)
+	enemy.process_mode = Node.PROCESS_MODE_DISABLED
+	center = obstacles.get_obstacle_positions()[1]
+	enemy.global_position = center
+	await _frames(2)
+	center = obstacles.get_obstacle_positions()[1]
+	_check(enemy.global_position.distance_to(center) >= radius, "obstáculo empurra inimigos comuns")
+	enemy.queue_free()
+
+	# Tiro inimigo que encosta some.
+	var bullet: Node2D = load("res://scenes/core/EnemyBullet.tscn").instantiate()
+	add_child(bullet)
+	bullet.process_mode = Node.PROCESS_MODE_DISABLED
+	bullet.global_position = obstacles.get_obstacle_positions()[0]
+	await _frames(2)
+	_check(not is_instance_valid(bullet) or bullet.is_queued_for_deletion(), "obstáculo bloqueia tiro inimigo")
+
+	# Projétil do jogador que encosta para.
+	var weapon: WeaponBase = player.get_weapon()
+	center = obstacles.get_obstacle_positions()[0]
+	var shot := weapon.spawn_projectile_at(center + Vector2(0.0, 80.0), Vector2.UP, 600.0, {"damage": 10.0, "radius": 4.0, "max_distance": 800.0})
+	var shot_ref: WeakRef = weakref(shot)
+	await _seconds(0.5)
+	_check(shot_ref.get_ref() == null, "obstáculo bloqueia projétil do jogador")
 
 
 # --- Apoio --------------------------------------------------------------------------
