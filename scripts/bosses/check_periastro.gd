@@ -32,14 +32,23 @@ func run_checks() -> void:
 	check(boss.bullets.is_empty(), "remove projéteis na área")
 	boss.take_damage(210.0)
 	check(boss.phase == 2, "entra na fase 2")
+	boss.elapsed = 0.0
+	var health_before: float = boss.health
+	boss.take_damage(10.0, boss.global_position + Vector2.RIGHT * 100.0)
+	check(boss.health == health_before, "painel bloqueia ataques na sua direção")
+	boss.take_damage(10.0, boss.global_position + Vector2.DOWN * 100.0)
+	check(boss.health == health_before - 10.0, "brecha deixa ataque passar")
 	boss.take_damage(200.0)
 	check(boss.phase == 3, "entra na fase 3")
+	boss.phase_time = 50.0
+	check(is_equal_approx(boss._safe_arena().size.x, boss.arena_rect.size.x * 0.6), "arena para em 60%")
+	boss.phase_time = 3.0
 	var ultimate = load("res://scripts/bosses/ultimate.gd").new()
 	arena.add_child(ultimate)
 	check(ultimate.choose(&"beam"), "escolhe raio")
 	var targets: Array[Node] = [boss]
 	check(ultimate.activate(player.global_position, Vector2.UP, targets), "ativa raio")
-	check(boss.health == 40.0, "raio causa dano")
+	check(boss.health == 30.0, "raio causa dano")
 	check(not ultimate.activate(player.global_position, Vector2.UP, targets), "bloqueia recarga")
 	check(not ultimate.choose(&"pulse"), "trava escolha depois de ativar")
 	boss.take_damage(100.0)
