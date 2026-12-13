@@ -7,7 +7,7 @@ signal health_changed(current: float, maximum: float)
 @export var max_health: float = 600.0
 @export var player_path: NodePath
 @export var arena_rect: Rect2 = Rect2(0, 0, 1280, 720)
-@export var projectile_damage: float = 10.0
+@export var projectile_damage: int = 1
 @export var projectile_speed: float = 180.0
 
 var health: float
@@ -34,6 +34,7 @@ func clear_projectiles_in_radius(center: Vector2, radius: float) -> void:
 	queue_redraw()
 
 func _ready() -> void:
+	add_to_group("enemies")
 	health = max_health
 	if not player_path.is_empty():
 		player = get_node_or_null(player_path) as Node2D
@@ -169,7 +170,7 @@ func _update_bullets(delta: float) -> void:
 func _draw() -> void:
 	var colors := [Color(0.9, 0.55, 0.12), Color(0.95, 0.27, 0.12), Color(0.85, 0.12, 0.35)]
 	draw_circle(Vector2.ZERO, 38.0, colors[phase - 1])
-	if phase == 2:
+	if phase == 2 and _show_panels():
 		for offset in [0.0, PI]:
 			draw_arc(Vector2.ZERO, 62.0, elapsed + offset - 0.30, elapsed + offset + 0.30, 12, Color.CYAN, 9.0)
 	if phase == 3:
@@ -200,5 +201,8 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, 75.0, 0.0, TAU, 40, Color(1.0, 0.3, 0.3, 0.7), 4.0)
 		else:
 			draw_arc(Vector2.ZERO, 60.0, 0.0, TAU, 40, Color(1.0, 0.8, 0.2), 3.0)
+
+func _show_panels() -> bool:
+	return true
 
 
