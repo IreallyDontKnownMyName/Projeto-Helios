@@ -36,3 +36,11 @@ Para usar antes da base existir, abra o PowerShell na raiz do repositório na br
 Em Godot 4.8, a cena foi iniciada sem erros no modo headless. Verificações programáticas confirmaram que o chefe encontra o jogador, gera e limpa projéteis, muda de fase e emite derrota uma vez; também verificaram bloqueio e brecha dos painéis, limite da arena e as três ativações, dano do raio, sinal de escudo, travamento da escolha e recarga. A seleção de chefe, o início do combate, a ativação da ultimate e a primeira invocação com placeholder foram verificados visualmente na arena do Coletor. Testes automatizados também conferiram a interrupção de ataques na mudança de fase e a limpeza de inimigos e projéteis ao terminar a demonstração. O balanceamento, as demais fases e a integração com a base ainda exigem partidas manuais.
 
 A execução headless também confirmou uma colisão física real entre o projétil na camada 5 e uma hurtbox de jogador na camada 2, com um único dano. Ainda é necessário jogar visualmente e verificar com o Player e as armas definitivos.
+
+## Teste com as armas da main
+
+O teste scripts/bosses/check_weapons_integration.gd exige as cenas dos bosses e os scripts de armas no mesmo projeto. Importe o projeto no Godot para registrar as classes globais e execute, na raiz do projeto:
+
+`godot --headless --path . --script res://scripts/bosses/check_weapons_integration.gd`
+
+Em Godot 4.8, com o código de armas da main no commit ec3724f1c51782744f7551a10ce1cd8967321a30, a arma básica e as seis especiais causaram dano ao Guardião. O teste também verificou raio de acerto, bloqueio e brecha dos painéis. Na arena isolada sem o módulo de armas, a verificação informa SKIP. Isso não substitui uma partida completa nem valida as armas contra os demais inimigos.

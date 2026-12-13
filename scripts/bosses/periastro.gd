@@ -28,6 +28,9 @@ var spiral_timer := 0.0
 var spiral_remaining := 0
 var spiral_angle := 0.0
 
+func get_hit_radius() -> float:
+	return 38.0
+
 func clear_projectiles_in_radius(center: Vector2, radius: float) -> void:
 	for i in range(bullets.size() - 1, -1, -1):
 		var bullet := bullets[i]
