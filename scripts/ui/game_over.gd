@@ -23,6 +23,7 @@ func _ready() -> void:
 	_style_button(_menu_button, false)
 	if _retry_button != null:
 		_retry_button.pressed.connect(_on_retry_pressed)
+		_retry_button.grab_focus()
 	if _menu_button != null:
 		_menu_button.pressed.connect(_on_menu_pressed)
 

@@ -99,9 +99,9 @@ tests/SmokeTest.tscn              teste integrado headless
 docs/                             direção, contratos, arte e áudio
 ```
 
-A tela inicial usa a arte fornecida pelo autor; o planeta de lava animado fica
-com o centro exato no canto inferior esquerdo e é envolvido pelas esferas de
-Dyson. A estrela animada pequena fica com o centro no canto superior direito.
+A tela inicial usa a arte fornecida pelo autor. O Sol morto animado aparece no
+canto inferior esquerdo, dentro das faixas de Dyson. Alfa Centauri aparece
+inteira no canto superior direito.
 O Raio Solar usa `solar_beam.png`, exportado de `solar_beam.aseprite`. Para
 conferir o efeito, selecione **Raio Solar** antes de iniciar e pressione `Q`.
 
@@ -143,9 +143,10 @@ Também foram executadas as verificações da main:
 
 O SmokeTest verifica a transição pelos três estágios e o debrief. Ele também
 confere vidas, escudo, recompensas, gravação do legado e o efeito do Raio Solar.
-Em Godot 4.7.2 no macOS, foram **204 verificações e 0 falhas** tanto com janela
-quanto em modo headless. O laboratório Claude exercita armas e powerups
-separadamente.
+Em Godot 4.7.2 no macOS, foram **208 verificações e 0 falhas** com janela. Uma
+partida automatizada com eventos de teclado e mouse também percorreu as ondas e
+venceu os três chefes com o Canhão de Serviço, fazendo as nove escolhas e
+testando pausa, movimento, dash e Raio Solar.
 
 ### Checklist manual
 
@@ -160,23 +161,32 @@ separadamente.
 8. Fechar e abrir o jogo; conferir que legado e volumes permaneceram.
 9. Testar save ausente/inválido e o botão de apagar progresso.
 
-## Exportação para PC
+## Exportação para Windows e macOS
 
-Não há preset de exportação versionado. No Godot:
+Use os presets **Windows Desktop** (x64) e **macOS** (universal) no Godot.
 
 1. Instale os export templates da mesma versão em **Editor → Gerenciar Templates
    de Exportação**.
-2. Em **Projeto → Exportar**, adicione **Windows Desktop** (ou Linux/macOS).
-3. Use `scenes/ui/MainMenu.tscn` como cena principal e exporte para uma pasta
-   `build/`. O `.gitignore` já ignora `build/`.
+2. Crie a pasta `build/` no projeto e abra **Projeto → Exportar**.
+3. Escolha o preset da máquina de destino e exporte para `build/`.
 4. Teste o executável fora do editor, incluindo save em `user://`.
+
+```sh
+mkdir -p build
+"$GODOT" --headless --path . --export-release "Windows Desktop"
+"$GODOT" --headless --path . --export-release macOS
+```
+
+O preset de macOS usa `codesign` das ferramentas de linha de comando da Apple
+para assinar a build ad hoc, destinada ao teste local. O pacote abre como
+`Apagao Solar.app` e usa a mesma pasta de save do projeto no editor.
 
 ## O que falta para a apresentação da Parte 1
 
-- Jogar uma partida completa com a arma básica e ajustar a dificuldade, a leitura
-  dos ataques, o volume e a duração dos três estágios.
-- Exportar e abrir o executável na máquina da apresentação. Conferir controles,
-  áudio e persistência do Legado Solar fora do editor.
+- Fazer uma partida humana na máquina da apresentação para ajustar a dificuldade,
+  a leitura dos ataques, o volume e a duração dos três estágios.
+- No Windows, abrir o executável exportado e conferir controles, áudio e
+  persistência do Legado Solar fora do editor.
 - Caso a apresentação exija acabamento final, substituir os placeholders de
   cenários, chefes, inimigos restantes e ícones, e registrar os créditos da arte
   e as licenças do áudio. A lista está em `docs/ARTE_PARA_DESENHAR.md`.

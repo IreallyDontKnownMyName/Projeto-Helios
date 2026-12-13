@@ -15,6 +15,7 @@ func _ready() -> void:
 	_style_button(_continue_button)
 	if _continue_button != null:
 		_continue_button.pressed.connect(_on_continue_pressed)
+		_continue_button.grab_focus()
 
 
 func setup(stage_number: int, stage_name: String) -> void:

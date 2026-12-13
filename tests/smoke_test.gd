@@ -393,6 +393,8 @@ func _test_game_over() -> void:
 	await get_tree().process_frame
 	_check(game.state == "game_over", "perder as vidas leva a game_over")
 	_check(game.get_overlay() != null, "tela de derrota aparece")
+	var focused := get_viewport().gui_get_focus_owner()
+	_check(focused != null and focused.name == &"RetryButton", "derrota dá foco ao botão de tentar novamente")
 
 	get_tree().paused = false
 	game.queue_free()
@@ -466,7 +468,15 @@ func _test_game_flow() -> void:
 				continue_button = overlay.find_child("ContinueButton", true, false) as BaseButton
 			_check(continue_button != null, "tela de estágio concluído possui continuar")
 			if continue_button != null:
-				continue_button.emit_signal("pressed")
+				_check(get_viewport().gui_get_focus_owner() == continue_button,
+						"conclusão do estágio dá foco ao botão continuar")
+				var confirm := InputEventAction.new()
+				confirm.action = &"ui_accept"
+				confirm.pressed = true
+				get_viewport().push_input(confirm)
+				confirm = confirm.duplicate() as InputEventAction
+				confirm.pressed = false
+				get_viewport().push_input(confirm)
 			else:
 				game.call("_advance_stage")
 			await get_tree().process_frame
@@ -483,6 +493,8 @@ func _test_game_flow() -> void:
 			await get_tree().process_frame
 			_check(game.state == "victory", "derrotar o chefe final leva a victory")
 			_check(game.get_overlay() != null, "tela de vitória/debrief aparece")
+			var focused := get_viewport().gui_get_focus_owner()
+			_check(focused != null and focused.name == &"RetryButton", "vitória dá foco ao botão de jogar novamente")
 
 	get_tree().paused = false
 	game.queue_free()
