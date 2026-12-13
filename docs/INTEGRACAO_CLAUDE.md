@@ -122,7 +122,7 @@ As telas pausam a árvore enquanto abertas (`get_tree().paused = true`), restaur
 - O cartão de Vida Extra mostra quantas vidas o jogador tem agora.
 
 ## Como testar
-Enquanto a base não existe, crie um `project.godot` local (Godot 4.3, janela 1280×720) na raiz e abra `scenes/weapons/lab/weapon_lab.tscn`:
+O jogo completo abre pelo `project.godot` da base. Para testar só as armas, abra `scenes/weapons/lab/weapon_lab.tscn` e rode a cena atual (F6):
 - WASD move, mouse mira, clique esquerdo atira.
 - 1 a 7 equipam as armas, U melhora a arma, P abre a escolha de powerup, B abre a recompensa de boss, K perde uma vida (para Vida Extra aparecer), R reinicia a run.
 - O canto inferior esquerdo mostra o dano por segundo, os atributos e o resumo do debrief.
@@ -132,12 +132,14 @@ Checagens automáticas, sem tela:
 godot --headless --path . --import
 godot --headless --path . res://scenes/weapons/lab/check_claude.tscn
 godot --headless --path . res://scenes/weapons/lab/check_bosses.tscn
+godot --headless --path . --fixed-fps 60 res://scenes/weapons/lab/check_real_game.tscn
 ```
 - `check_claude`: sorteios, acúmulo, Vida Extra, telas, recompensa, fluxo `RunRewards` (fila, regras por estágio, reinício) e dano das armas. Sai com código 0 quando tudo passa.
+- `check_real_game`: abre o `Game.tscn` de verdade e testa as armas e escolhas com o Player e os inimigos da base (ver a seção abaixo). Com `--fixed-fps 60` termina em segundos.
 - `check_bosses`: luta de cada arma contra os três chefes reais, com a carga típica de cada momento da run, e imprime o tempo para vencer. Roda em tempo real (alguns minutos).
 
 ## Verificação feita
-Godot 4.3 (Compatibility). A checagem automática passou (3033 verificações, 0 falhas): sorteios, acúmulo, Vida Extra, telas pausando e aplicando só a escolha, recompensa seguindo as regras e as sete armas causando dano. Também conferi por captura de tela as telas de escolha e o visual de cada arma. Ainda não foi testado com o Player, os inimigos e os bosses reais, nem jogado com mouse por uma pessoa.
+Godot 4.3 (Compatibility). A checagem automática passou (3033 verificações, 0 falhas): sorteios, acúmulo, Vida Extra, telas pausando e aplicando só a escolha, recompensa seguindo as regras e as sete armas causando dano. Também conferi por captura de tela as telas de escolha e o visual de cada arma. Depois, no Godot 4.8 e com o código da base junto: `check_claude` 3049 verificações, `check_real_game` 85 e o teste da base (`tests/SmokeTest.tscn`) 201, todos sem falhas. Ainda não foi jogado com mouse por uma pessoa.
 
 Dano em 4 s contra alvos de treino (1 s mirando em cada grupo), sem powerups:
 
@@ -169,6 +171,37 @@ Segundos para vencer:
 Todas as armas vencem os três chefes, `defeated` é emitido uma única vez e as armas ficam numa faixa parecida entre si (nenhuma é obrigatória). **Mas as lutas são curtas demais:** os três chefes têm 600 de vida, e a arma básica causa cerca de 60 de dano por segundo no início, chegando a uns 150 com as melhorias. Mesmo contando a esquiva, uma luta real duraria uns 10 a 20 segundos.
 
 Sugestão para lutas de 1 a 1,5 minuto, considerando que o jogador acerta cerca de 60% do tempo enquanto esquiva: **Coletor-Mãe ~3500, Rainha das Marés ~6000, Guardião do Periastro ~9000** de vida. `max_health` é exportado, então dá para ajustar na cena do chefe ou na integração sem mexer no código. A referência de dano das armas para os inimigos comuns é a mesma: arma básica ≈ 60 de dano por segundo sem melhorias.
+
+## Integração com o jogo real
+A base (branch deepseek) já usa o módulo diretamente:
+- `Player` cria o Canhão de Serviço com `WeaponCatalog.create()`, monta a arma em `WeaponMount` com `equip_weapon()` e implementa `get_stat`/`modify_stat`, `restore_life()` e `get_weapon()`.
+- `Stage` abre `powerup_choice.tscn` entre as ondas (2 vezes nos estágios 1 e 2, nenhuma no 3) e `weapon_reward.tscn` depois dos chefes 1 e 2. A tela de legado permanente (`legacy_choice.gd`) estende a mesma `choice_screen.gd`.
+- `Game` zera `RunLoadout` a cada run e mostra `RunLoadout.describe()` no debrief.
+
+Como a base tem o próprio gatilho entre ondas, o `RunRewards` ficou opcional. Ele continua testado e serve se a campanha quiser abrir as escolhas por progresso em vez de por onda.
+
+`check_real_game` (Godot 4.8, 85 verificações, 0 falhas) confere, no `Game.tscn` real:
+- as 7 armas equipadas no `Player` real e causando dano nos 6 inimigos comuns;
+- os 6 powerups mudando o `Player` real (dano e cadência da arma, velocidade e dash, escudo máximo com carga nova cheia, recarga, Vida Extra só com vida perdida e avisando o HUD por `lives_changed`);
+- a recompensa trocando a arma no `WeaponMount`, mantendo o nível e os powerups, removendo a arma antiga e oferecendo "Melhorar arma" primeiro;
+- Esc não abre a pausa por cima de uma escolha, e a pausa normal volta a funcionar depois;
+- ao passar para o estágio 2, a mesma arma, o nível e os powerups continuam.
+
+Dano por segundo contra os inimigos reais (1,5 s, sem powerups, cada arma no seu alcance):
+
+| Arma | Drone | Torreta | Coletor | Sentinela | Medusa | Enxame |
+| --- | --- | --- | --- | --- | --- | --- |
+| Canhão de Serviço | 53 | 47 | 47 | 53 | 47 | 47 |
+| Lança-Laser | 43 | 43 | 43 | 43 | 43 | 43 |
+| Bomba de Íons | 45 | 23 | 23 | 23 | 45 | 45 |
+| Enxame de Drones | 28 | 28 | 28 | 28 | 28 | 33 |
+| Arco Voltaico | 43 | 32 | 32 | 43 | 32 | 32 |
+| Canhão de Fragmentos | 46 | 31 | 58 | 31 | 36 | 20 |
+| Anel de Contenção | 33 | 33 | 33 | 33 | 33 | 33 |
+
+Em 1,5 s as armas lentas disparam poucas vezes, então os números variam com o momento do primeiro tiro; a tabela serve para confirmar que todas acertam todos os inimigos, não para comparar armas. Os inimigos comuns têm de 15 a 160 de vida, então morrem em menos de 1 a 3 s com qualquer arma.
+
+A base define a vida dos chefes no `Stage` (520, 720 e 900). A observação de "Armas contra os chefes reais" continua valendo: com melhorias, as lutas ficam curtas.
 
 ## Balanceamento pendente
 - Valores tirados só dos alvos de treino; ajustar com a vida real dos inimigos e bosses. Os números ficam no `_init()` de cada arma e em `PowerupCatalog.POWERUPS`.

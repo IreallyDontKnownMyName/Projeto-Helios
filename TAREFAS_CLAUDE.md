@@ -2,7 +2,7 @@
 
 Antes de iniciar, incorpore a main atual à branch preservando seus commits. Leia AGENTS.md e docs/BRANCHES_E_TAREFAS.md atualizados para contratos, divisão de arquivos e critérios. Esta lista registra trabalho pendente, não trabalho concluído.
 
-- [ ] Integrar as armas e recompensas ao jogador real; preservar melhorias ao trocar de arma. **Aguardando o jogador da branch deepseek.**
+- [x] Integrar as armas e recompensas ao jogador real; preservar melhorias ao trocar de arma. Verificado com `check_real_game`.
 - [x] Testar seis armas, sorteios sem duplicação, powerups, vida extra, pausa e reinício.
 - [x] Ajustar interface, descrições e integração de escolhas com a campanha; testar interações com chefes.
 

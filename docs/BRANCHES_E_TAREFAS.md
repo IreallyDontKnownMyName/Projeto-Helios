@@ -106,7 +106,7 @@ Estas tarefas ainda precisam ser verificadas e implementadas. A arena existente 
 - [ ] Documentar verificações e corrigir os problemas identificados.
 
 ### claude — poucas tarefas difíceis: armas e escolhas
-- [ ] Integrar armas e recompensas existentes ao jogador real, com mira, cadência, colisões, troca e preservação de melhorias.
+- [x] Integrar armas e recompensas existentes ao jogador real, com mira, cadência, colisões, troca e preservação de melhorias.
 - [x] Validar as seis armas, sorteios sem duplicatas, três opções de powerup, vida extra, pausa e reinício.
 - [x] Ajustar interface e descrições e tornar os gatilhos de escolha reutilizáveis pela campanha.
 - [x] Testar interações entre armas, chefes e melhorias acumuladas; documentar contrato e limitações.
