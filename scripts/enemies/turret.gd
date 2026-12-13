@@ -1,16 +1,16 @@
 extends EnemyBase
-## Torreta Órfã: estacionária, dispara círculos de projéteis que giram.
+## Torreta Órfã: acompanha a nave e dispara após um breve aviso.
 
 const TURRET_TEXTURE := preload("res://assets/art/enemies/turret.png")
 
 const FIRE_INTERVAL := 1.95
-const BULLET_COUNT := 8
-const SHOT_SPEED := 190.0
+const SHOT_SPEED := 260.0
+const TURN_SPEED := 3.0
 const BODY_COLOR := Color("f2c94c")
 const LABEL_COLOR := Color("ffe89a")
 
 var _fire_timer := 0.0
-var _ring_angle := 0.0
+var _aim_angle := PI * 0.5
 var _charge_time := 0.0
 
 
@@ -22,34 +22,32 @@ func _ready() -> void:
 
 func _behaviour(delta: float) -> void:
 	velocity = Vector2.ZERO
+	var player := get_player()
+	if player == null:
+		return
+
+	var offset := player.global_position - global_position
+	if offset.length_squared() > 1.0:
+		_aim_angle = rotate_toward(_aim_angle, offset.angle(), TURN_SPEED * delta)
+
 	if _charge_time > 0.0:
 		_charge_time = maxf(0.0, _charge_time - delta)
 		if _charge_time <= 0.0:
-			_fire_ring()
-		queue_redraw()
-		return
-
-	_fire_timer -= delta
-	if _fire_timer <= 0.0:
-		_fire_timer = FIRE_INTERVAL + randf_range(-0.25, 0.3)
-		_charge_time = 0.35
+			fire_bullet(Vector2.from_angle(_aim_angle), SHOT_SPEED, 1.0, BODY_COLOR, 5.0)
+	else:
+		_fire_timer -= delta
+		if _fire_timer <= 0.0:
+			_fire_timer = FIRE_INTERVAL + randf_range(-0.25, 0.3)
+			_charge_time = 0.35
 	queue_redraw()
 
 
-func _fire_ring() -> void:
-	if get_player() == null:
-		return
-	for index in BULLET_COUNT:
-		var angle := _ring_angle + TAU * float(index) / float(BULLET_COUNT)
-		fire_bullet(Vector2.from_angle(angle), SHOT_SPEED, 1.0, BODY_COLOR, 5.0)
-	_ring_angle += 0.35
-
-
 func _draw() -> void:
-	var ring_alpha := 0.15 + (0.35 if _charge_time > 0.0 else 0.0)
-	draw_arc(Vector2.ZERO, 26.0, _ring_angle, _ring_angle + TAU * 0.8, 24,
-			Color(BODY_COLOR.r, BODY_COLOR.g, BODY_COLOR.b, ring_alpha), 3.0, true)
+	draw_set_transform(Vector2.ZERO, _aim_angle - PI * 0.5, Vector2.ONE)
 	draw_texture_rect(TURRET_TEXTURE, Rect2(-24, -24, 48, 48), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _charge_time > 0.0:
-		draw_circle(Vector2.ZERO, 7.0, Color(1.0, 0.95, 0.62, 0.6))
-	_draw_centered_label("TORRE", 35.0, LABEL_COLOR)
+		var direction := Vector2.from_angle(_aim_angle)
+		draw_line(direction * 22.0, direction * 90.0, Color(1.0, 0.8, 0.25, 0.75), 2.0)
+		draw_circle(direction * 24.0, 4.0, Color(1.0, 0.95, 0.62, 0.9))
+	_draw_centered_label("TORRETA", 35.0, LABEL_COLOR)

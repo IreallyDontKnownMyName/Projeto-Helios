@@ -12,9 +12,9 @@ const DEPARTURE := [
 	["RUMO A ALFA CENTAURI", "Elias Varga parte em busca de uma semente estelar capaz de estabilizar o Sol. Para alcanca-la, tera de cruzar as defesas da estrela."],
 ]
 const RETURN := [
-	["A SEMENTE FICOU PARA TRAS", "A extracao falhou. A Malha Helio entrou em ressonancia com a semente e trouxe Elias de volta a Terra, nos nossos dias."],
+	["UMA SEGUNDA CHANCE", "A extracao destruiu Alfa Centauri. A ressonancia trouxe Elias de volta a Terra, nos nossos dias, antes do futuro que ele conheceu."],
 	["O PRIMEIRO APAGAO", "A tempestade pode afetar os transformadores. Sem energia, a UTI, as bombas de agua e a central de alertas ficam em risco."],
-	["CINCO ANOS PARA PREPARAR A REDE", "Depois do primeiro teste, invista em uma rede que dure. Leia como cada medida funciona e compare os servicos ativos e a pressao extrativa."],
+	["CINCO ANOS PARA PREPARAR A REDE", "Agora e hora de prevenir. Proteja a rede, economize energia e repare equipamentos para evitar que a crise se repita."],
 ]
 
 var cards: Array = DEPARTURE

@@ -43,7 +43,7 @@ A estrela próxima abriga **formas de vida nativas** feitas de plasma e energia.
 
 ### Desfecho
 
-Ao acionar a tentativa de extração, o campo da nave entra em ressonância com o núcleo. A semente fica em Alfa Centauri, e a Malha Hélio devolve Elias à Terra no presente. Uma tempestade geomagnética ameaça a rede da cidade, que precisa preparar o hospital, o abastecimento de água e as comunicações.
+Ao acionar a tentativa de extração, o campo da nave entra em ressonância com o núcleo. A tentativa desestabiliza a estrela de Alfa Centauri, que explode junto com a semente e a fauna local. A ressonância da Malha Hélio devolve Elias à Terra no presente, oferecendo uma segunda chance para prevenir a crise. Uma tempestade geomagnética ameaça a rede da cidade, que precisa preparar o hospital, o abastecimento de água e as comunicações.
 
 A cidade decide o que instalar com os recursos disponíveis e testa sua resposta a um apagão. Cinco anos depois, um segundo teste mostra o que os investimentos conseguiram manter e o custo extrativo do caminho escolhido. A Malha Hélio e a viagem no tempo pertencem à ficção da campanha. O clima espacial e a resiliência elétrica fornecem a base educativa da simulação. [NOAA](https://www.spaceweather.gov/impacts/electric-power-transmission)
 
@@ -55,7 +55,7 @@ A cidade decide o que instalar com os recursos disponíveis e testa sua resposta
 - Os inimigos são máquinas, drones, defesas automatizadas, fenômenos estelares e a fauna nativa da estrela próxima. Os aliens são criaturas do ambiente, não uma civilização invasora nem vilões: não dar a eles planos, motivações malignas ou culpa pelo Apagão.
 - Não introduzir facções ou personagens centrais novos sem necessidade para a demo.
 - A semente de ignição é tecnologia especulativa, não uma explicação científica real. Tratá-la com consistência como catalisador, não como combustível infinito ou cura instantânea.
-- Alfa Centauri permanece com a semente após a tentativa.
+- A estrela de Alfa Centauri e a semente são destruídas na tentativa de extração. A volta ao presente oferece uma chance de prevenir a crise.
 - Manter nomes e fatos deste documento consistentes em diálogos, menus, descrições, arte e textos de encerramento.
 
 ## 4. Estrutura de gameplay
@@ -178,7 +178,7 @@ Antes da partida, o jogador escolhe uma ultimate, que fica fixa durante a run. E
 | Estágio | Inimigo | Comportamento |
 | --- | --- | --- |
 | Cinturão das Cinzas | Drone de Manutenção | Avança em direção ao jogador e atira devagar em linha reta |
-| Cinturão das Cinzas | Torreta Órfã | Estacionária; solta tiros em círculo, girando |
+| Cinturão das Cinzas | Torreta Órfã | Estacionária; gira para acompanhar a nave e dispara em sua direção após um aviso |
 | Cinturão das Cinzas | Coletor Avariado | Grande e lento; explode em fragmentos ao ser destruído |
 | Coroa de Vidro | Sentinela da Estação | Rajadas em leque mirando o jogador |
 | Coroa de Vidro | Medusa de Plasma (fauna estelar) | Flutua devagar e solta anéis de projéteis que se expandem |
@@ -223,7 +223,7 @@ Antes da partida, o jogador escolhe uma ultimate, que fica fixa durante a run. E
 - Após os bosses 1 e 2, o jogador pode melhorar a arma atual ou escolher uma de 2 armas sorteadas, seguindo as regras do sorteio; os upgrades passam para a arma nova.
 - Cada uma das 6 armas especiais tem comportamento visualmente distinto.
 - Perder uma vida faz Elias reaparecer no mesmo ponto; perder as 3 permite iniciar uma nova tentativa sem estado quebrado ou recompensa indevida.
-- O Guardião e o último Legado levam à tentativa de extração. Ela falha, preserva a semente em Alfa Centauri e abre a cidade no presente.
+- O Guardião e o último Legado levam à tentativa de extração. Ela falha, destrói a estrela de Alfa Centauri e leva Elias à cidade no presente.
 - A cidade apresenta previsões atualizadas pelo plano, dois testes e reinício. Planos distintos produzem coberturas e pressões extrativas diferentes.
 - Os textos e recursos do jogo respeitam a história e as regras de continuidade deste documento.
 

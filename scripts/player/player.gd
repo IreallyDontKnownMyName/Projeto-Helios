@@ -205,7 +205,7 @@ func take_damage(amount: int = 1) -> void:
 		shield -= absorbed
 		remaining -= absorbed
 		_emit_shield()
-		AudioManager.play_sfx("shield_off" if shield == 0 else "shield", -12.0, 0.0)
+		AudioManager.play_sfx("shield_break" if shield == 0 else "shield_off", -12.0, 0.0)
 		if remaining <= 0:
 			return
 	_lose_life()

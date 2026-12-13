@@ -104,9 +104,11 @@ redes locais de sustentar cargas essenciais durante interrupções.
 - `Boozinho` acompanha inimigos comuns e a explosão da bomba. `Boon` sinaliza
   a destruição de um chefe ou a derrota da nave. `Shield ativando` toca ao
   recuperar um escudo vazio ou ativar Escudo Solar. `Shield desativar` toca
-  quando a última carga de escudo é consumida.
-- O Godot procura arquivos `.ogg` ou `.wav` pelo nome do efeito. Músicas e
+  quando uma carga é consumida e ainda resta escudo. O novo efeito de quebra
+  acompanha a perda da última carga.
+- O Godot procura arquivos `.ogg`, `.wav` ou `.mp3` pelo nome do efeito. Músicas e
   efeitos sem gravação continuam usando os sons procedurais do projeto.
+- A música `space_ambient_mix.mp3` acompanha a exploração. Os novos efeitos indicam chegada, mudança de fase e derrota de chefe, perda de vida e quebra do escudo.
 - Barramentos `Master`, `Music` e `SFX`; volumes configuráveis na tela inicial.
 - Músicas finais devem ser escolhidas/licenciadas pela equipe conforme
   `docs/AUDIO_NECESSARIO.md`.

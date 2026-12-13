@@ -137,6 +137,9 @@ func play_music(track_name: String) -> void:
 		stream = _music_streams.get(track_name) as AudioStream
 	if stream == null:
 		return
+	if stream is AudioStreamMP3:
+		stream = stream.duplicate()
+		stream.loop = true
 	_current_music = track_name
 	_music_player.stream = stream
 	_music_player.play()
@@ -189,7 +192,7 @@ func _bus_for_key(key: String) -> String:
 
 
 func _external_stream(folder: String, stream_name: String) -> AudioStream:
-	for extension in ["ogg", "wav"]:
+	for extension in ["ogg", "wav", "mp3"]:
 		var path := "res://assets/audio/%s/%s.%s" % [folder, stream_name, extension]
 		if ResourceLoader.exists(path):
 			var loaded = load(path)

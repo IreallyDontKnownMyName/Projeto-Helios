@@ -361,7 +361,7 @@ func _on_boss_phase_changed(phase: int) -> void:
 func _on_boss_defeated() -> void:
 	if _cleared or _state == "reward" or _state == "legacy":
 		return
-	AudioManager.play_sfx("explosion_large", -9.0, 0.0)
+	AudioManager.play_sfx("boss_death", -9.0, 0.0)
 	if stage_index < 3:
 		_state = "reward"
 		if is_instance_valid(_player):

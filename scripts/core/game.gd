@@ -144,7 +144,7 @@ func _on_stage_started(stage_index: int, stage_name: String) -> void:
 	GameState.start_stage(stage_index, stage_name)
 	hud.call("set_stage", stage_index, stage_name)
 	hud.call("show_banner", "Estágio %d — %s" % [stage_index, stage_name], 2.4)
-	AudioManager.play_music("stage_%d" % stage_index)
+	AudioManager.play_music("space_ambient_mix")
 
 
 func _on_wave_changed(current: int, total: int) -> void:
@@ -155,7 +155,7 @@ func _on_boss_spawned(boss_name: String, max_health: float) -> void:
 	hud.call("show_boss", boss_name, max_health)
 	hud.call("show_banner", "Chefe: %s" % boss_name, 2.2)
 	AudioManager.play_music("boss")
-	AudioManager.play_sfx("boss_warning", -4.0, 0.0)
+	AudioManager.play_sfx("boss_arrival", -8.0, 0.0)
 
 
 func _on_boss_health_changed(current: float, maximum: float) -> void:

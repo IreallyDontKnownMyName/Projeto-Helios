@@ -41,7 +41,7 @@ func open() -> void:
 	_title.text = "A SEMENTE DE ALFA CENTAURI"
 	_title.add_theme_color_override("font_color", Color(1.0, 0.9, 0.65, 1.0))
 	_body.text = "Com o Guardiao derrotado, Elias tem poucos segundos para tentar extrair a semente."
-	_note.text = "A operacao pode ferir a estrela."
+	_note.text = "A operacao pode destruir a estrela."
 	_hint.hide()
 	_primary_button.text = "Tentar extrair a semente"
 	_secondary_button.text = "Voltar ao menu"
@@ -68,8 +68,8 @@ func _show_failure() -> void:
 	_overline.text = "ALFA CENTAURI"
 	_title.text = "A EXTRACAO FALHOU"
 	_title.add_theme_color_override("font_color", Color(1.0, 0.54, 0.4, 1.0))
-	_body.text = "O nucleo entra em ressonancia com a nave. A semente permanece na estrela."
-	_note.text = "A Malha Helio muda as coordenadas da nave."
+	_body.text = "A tentativa desestabiliza o nucleo. Alfa Centauri explode, destruindo a estrela e sua fauna."
+	_note.text = "A ressonancia devolve Elias ao passado. Ele recebe uma segunda chance."
 	_primary_button.text = "Acordar na Terra"
 	_primary_button.grab_focus()
 	AudioManager.stop_music()
