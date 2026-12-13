@@ -118,8 +118,8 @@ func _ready() -> void:
 	stage_name = String(_data.get("name", "Estágio"))
 	_rng.seed = 7919 + stage_index * 131
 	_generate_backdrop()
-	_add_planets()
 	_add_tile_walls()
+	_add_planets()
 	queue_redraw()
 
 
@@ -152,6 +152,7 @@ func _add_planets() -> void:
 		planet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		planet.modulate.a = 0.68
 		add_child(planet)
+		move_child(planet, index + 1)
 		var animation := create_tween().set_loops()
 		animation.tween_property(planet, "frame", 59, 4.72).from(0)
 
