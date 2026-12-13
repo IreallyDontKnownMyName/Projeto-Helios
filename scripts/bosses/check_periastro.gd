@@ -136,9 +136,10 @@ func run_checks() -> void:
 	key.keycode = KEY_SPACE
 	demo._unhandled_input(key)
 	check(demo.pilot.dash_remaining > 0.0 and demo.invulnerability > 0.0, "esquiva com Espaço concede invulnerabilidade")
-	var before_dash_health: float = demo.player_health
+	var before_dash_lives: int = demo.pilot.lives
+	var before_dash_shield: int = demo.pilot.shield_charges
 	demo.hurt(10.0)
-	check(demo.player_health == before_dash_health, "esquiva impede dano")
+	check(demo.pilot.lives == before_dash_lives and demo.pilot.shield_charges == before_dash_shield, "esquiva impede dano")
 	demo.pilot._process(0.08)
 	check(demo.pilot.position.distance_to(initial_position) > 40.0, "esquiva move o piloto")
 	check(not demo.pilot.try_dash(), "esquiva aguarda recarga")
@@ -150,6 +151,40 @@ func run_checks() -> void:
 	check(demo.player_shield == 40.0 and demo.shield_time == 8.0, "demo ativa escudo temporário")
 	demo._process(8.1)
 	check(demo.player_shield == 0.0, "escudo temporário expira")
+	demo.hurt(1.0)
+	check(demo.pilot.shield_charges == 1 and demo.pilot.lives == 3, "escudo comum absorve um acerto")
+	demo.pilot._process(3.1)
+	check(demo.pilot.shield_charges == 2, "escudo comum recarrega após espera")
+	demo.invulnerability = 0.0
+	demo.pilot.shield_charges = 0
+	demo.hurt(1.0)
+	check(demo.pilot.lives == 2 and demo.invulnerability >= 2.0, "perda de vida concede invulnerabilidade")
+	demo.invulnerability = 0.0
+	demo._open_powerup()
+	check(demo.powerup_open and paused and demo.powerup_screen._ids.size() == 3, "P abre escolha real de três powerups")
+	demo.powerup_screen._process(0.6)
+	demo.powerup_screen._select(0)
+	check(not demo.powerup_open and not paused, "escolha de powerup fecha e retoma a arena")
+	var old_damage: float = demo.weapon.get_damage()
+	PowerupCatalog.apply(demo.pilot, &"damage")
+	check(is_equal_approx(demo.weapon.get_damage(), old_damage + 2.5), "powerup aumenta dano da arma real na arena")
+	var old_rate: float = demo.pilot.get_stat(&"fire_rate_mult")
+	PowerupCatalog.apply(demo.pilot, &"fire_rate")
+	check(is_equal_approx(demo.pilot.get_stat(&"fire_rate_mult"), old_rate + 0.2), "powerup aumenta cadência do piloto da arena")
+	var old_speed: float = demo.pilot.get_stat(&"move_speed_mult")
+	var old_dash: float = demo.pilot.get_stat(&"dash_mult")
+	PowerupCatalog.apply(demo.pilot, &"speed")
+	check(is_equal_approx(demo.pilot.get_stat(&"move_speed_mult"), old_speed + 0.15) and is_equal_approx(demo.pilot.get_stat(&"dash_mult"), old_dash + 0.15), "powerup aumenta movimento e distância de esquiva")
+	var old_max: float = demo.pilot.get_stat(&"shield_max")
+	var old_charges: int = demo.pilot.shield_charges
+	PowerupCatalog.apply(demo.pilot, &"shield")
+	check(demo.pilot.get_stat(&"shield_max") == old_max + 1.0 and demo.pilot.shield_charges == old_charges + 1, "powerup aumenta e repõe uma carga de escudo")
+	var old_recharge: float = demo.pilot.get_stat(&"shield_recharge_mult")
+	PowerupCatalog.apply(demo.pilot, &"recharge")
+	check(is_equal_approx(demo.pilot.get_stat(&"shield_recharge_mult"), old_recharge + 0.3), "powerup acelera recarga do escudo")
+	demo.pilot.lives = 2
+	PowerupCatalog.apply(demo.pilot, &"extra_life")
+	check(demo.pilot.lives == 3, "powerup restaura vida na arena")
 	demo.boss.summon_timer = 0.0
 	demo.boss._process(0.1)
 	check(get_nodes_in_group("demo_minions").is_empty(), "demo avisa antes da invocação")
@@ -204,7 +239,8 @@ func run_checks() -> void:
 	sequence._unhandled_input(sequence_key)
 	sequence_key.keycode = KEY_2
 	sequence._unhandled_input(sequence_key)
-	sequence.player_health = 73.0
+	sequence.pilot.lives = 2
+	sequence.pilot.shield_charges = 1
 	sequence.player_shield = 20.0
 	sequence.shield_time = 4.0
 	sequence.ultimate.remaining = 9.0
@@ -229,7 +265,7 @@ func run_checks() -> void:
 	sequence._unhandled_input(sequence_key)
 	check(sequence.boss_name == "Rainha das Marés" and sequence.sequence_index == 1, "sequência avança para a Rainha")
 	check(sequence.pilot.dash_remaining == 0.0, "transição não retoma esquiva antiga")
-	check(sequence.player_health == 73.0 and sequence.player_shield == 20.0 and sequence.shield_time == 4.0 and sequence.ultimate.remaining == 9.0 and sequence.weapon.weapon_id == &"laser_lance" and sequence.weapon.level == 2, "sequência preserva vida, escudo, arma melhorada e recarga")
+	check(sequence.pilot.lives == 2 and sequence.pilot.shield_charges == 1 and sequence.player_shield == 20.0 and sequence.shield_time == 4.0 and sequence.ultimate.remaining == 9.0 and sequence.weapon.weapon_id == &"laser_lance" and sequence.weapon.level == 2, "sequência preserva vidas, escudos, arma melhorada e recarga")
 	sequence.boss.take_damage(10000.0)
 	check(sequence.between_bosses and not sequence.ended, "segundo chefe abre transição")
 	await process_frame
@@ -252,6 +288,8 @@ func run_checks() -> void:
 	defeat_preview._unhandled_input(sequence_key)
 	sequence_key.keycode = KEY_1
 	defeat_preview._unhandled_input(sequence_key)
+	defeat_preview.pilot.lives = 1
+	defeat_preview.pilot.shield_charges = 0
 	defeat_preview.hurt(1000.0)
 	check(defeat_preview.sequence_mode and defeat_preview.ended and not defeat_preview.between_bosses and defeat_preview.status.contains("DERROTA"), "derrota encerra tentativa em vez de avançar")
 	defeat_preview.queue_free()

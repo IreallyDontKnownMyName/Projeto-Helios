@@ -7,13 +7,13 @@ const MINION_SCENE = preload("res://scenes/bosses/demo_minion.tscn")
 const ULTIMATE_SCRIPT = preload("res://scripts/bosses/ultimate.gd")
 const WEAPON_CATALOG = preload("res://scripts/weapons/weapon_catalog.gd")
 const REWARD_SCENE = preload("res://scenes/weapons/weapon_reward.tscn")
+const POWERUP_SCENE = preload("res://scenes/powerups/powerup_choice.tscn")
 const WEAPON_IDS: Array[StringName] = [&"basic", &"laser_lance", &"ion_bomb", &"drone_swarm", &"voltaic_arc", &"fragment_cannon", &"containment_ring"]
 const ARENA = Rect2(0, 0, 1280, 720)
 var boss
 var pilot
 var weapon
 var weapon_index := 0
-var player_health: float = 100.0
 var invulnerability: float = 0.0
 var ended: bool = false
 var status: String = ""
@@ -35,14 +35,16 @@ var sequence_index := 0
 var between_bosses := false
 var reward_open := false
 var reward_screen
+var powerup_open := false
+var powerup_screen
 
 func _ready() -> void:
 	_start()
 
 func _start() -> void:
+	RunLoadout.reset()
 	ended = false
 	status = ""
-	player_health = 100.0
 	invulnerability = 0.0
 	pilot = DemoPilot.new()
 	pilot.demo = self
@@ -127,17 +129,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		ultimate.activate(pilot.global_position, pilot.global_position.direction_to(get_global_mouse_position()), targets)
 	elif not ended and event.keycode == KEY_SPACE:
 		pilot.try_dash()
+	elif not ended and event.keycode == KEY_P:
+		_open_powerup()
 
 func hurt(amount: float) -> void:
 	if ended or between_bosses or invulnerability > 0.0:
 		return
-	var absorbed := minf(player_shield, amount)
-	player_shield -= absorbed
-	if player_shield <= 0.0:
-		shield_time = 0.0
-	player_health = maxf(0.0, player_health - (amount - absorbed))
-	invulnerability = 0.5
-	if player_health <= 0.0:
+	if amount <= 0.0:
+		return
+	pilot.shield_wait = 3.0
+	if player_shield > 0.0:
+		player_shield = maxf(0.0, player_shield - amount * 10.0)
+		if player_shield <= 0.0:
+			shield_time = 0.0
+		invulnerability = 0.5
+	elif pilot.shield_charges > 0:
+		pilot.shield_charges -= 1
+		invulnerability = 0.5
+	else:
+		pilot.lives = maxi(0, pilot.lives - 1)
+		invulnerability = 2.0
+	if pilot.lives <= 0:
 		_end_encounter("DERROTA — pressione R para reiniciar")
 	queue_redraw()
 
@@ -235,6 +247,20 @@ func _open_reward() -> void:
 	reward_screen.closed.connect(_on_reward_closed)
 	reward_screen.open(pilot)
 
+func _open_powerup() -> void:
+	if powerup_open or ended or choosing or between_bosses:
+		return
+	powerup_open = true
+	powerup_screen = POWERUP_SCENE.instantiate()
+	add_child(powerup_screen)
+	powerup_screen.closed.connect(_on_powerup_closed)
+	powerup_screen.open(pilot)
+
+func _on_powerup_closed(_choice: StringName) -> void:
+	powerup_open = false
+	powerup_screen = null
+	queue_redraw()
+
 func _on_reward_closed(_choice: StringName) -> void:
 	reward_open = false
 	reward_screen = null
@@ -288,10 +314,10 @@ func _draw() -> void:
 			&"pulse": draw_arc(effect_origin, 300.0, 0.0, TAU, 64, Color.CYAN, 8.0)
 			&"beam": draw_line(effect_origin, effect_origin + effect_direction * 1500.0, Color.GOLD, 40.0)
 			&"shield": draw_arc(effect_origin, 35.0, 0.0, TAU, 32, Color.CYAN, 6.0)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | clique: atirar | Espaço: esquiva | Tab: arma | R: reiniciar", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d  Escudo: %d (%.1fs)  Chefe: %d/%d  Fase: %d  Ultimate: %s (%.1fs) — Q" % [player_health, player_shield, shield_time, boss_health, boss_max, phase, ultimate.selected, ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | clique: atirar | Espaço: esquiva | Tab: arma | P: testar melhoria | R: reiniciar", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vidas: %d/%d  Escudo: %d/%d  Extra: %d (%.1fs)  Chefe: %d/%d  Fase: %d" % [pilot.lives, pilot.max_lives, pilot.shield_charges, int(pilot.get_stat(&"shield_max")), player_shield, shield_time, boss_health, boss_max, phase], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 85), "Esquiva: pronta" if pilot.dash_cooldown <= 0.0 else "Esquiva: %.1fs" % pilot.dash_cooldown, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 112), "Arma: %s — Tab troca" % weapon.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 112), "Arma: %s — Tab troca | Ultimate: %s (%.1fs) — Q" % [weapon.display_name, ultimate.selected, ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if choosing:
 		draw_string(ThemeDB.fallback_font, Vector2(100, 330), "Escolha sua ultimate: 1 Pulso | 2 Raio Solar | 3 Escudo", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
@@ -312,10 +338,29 @@ class DemoPilot extends Area2D:
 	var dash_direction := Vector2.UP
 	var dash_remaining := 0.0
 	var dash_cooldown := 0.0
+	var lives := 3
+	var max_lives := 3
+	var shield_charges := 2
+	var shield_wait := 0.0
+	var stats := {
+		&"damage_mult": 1.0, &"fire_rate_mult": 1.0, &"move_speed_mult": 1.0,
+		&"dash_mult": 1.0, &"shield_max": 2.0, &"shield_recharge_mult": 1.0
+	}
 	func get_weapon() -> Node2D:
 		return demo.weapon
 	func equip_weapon(new_weapon: Node2D) -> void:
 		demo._set_weapon(new_weapon)
+	func get_stat(key: StringName) -> float:
+		return float(stats.get(key, 1.0))
+	func modify_stat(key: StringName, amount: float) -> void:
+		stats[key] = get_stat(key) + amount
+		if key == &"shield_max":
+			shield_charges = mini(shield_charges + int(amount), int(stats[key]))
+	func restore_life() -> bool:
+		if lives >= max_lives:
+			return false
+		lives += 1
+		return true
 	func _ready() -> void:
 		name = "DemoPilot"
 		collision_layer = 1 << 1
@@ -329,6 +374,11 @@ class DemoPilot extends Area2D:
 		if demo.ended or demo.choosing or demo.between_bosses:
 			return
 		dash_cooldown = maxf(0.0, dash_cooldown - delta)
+		if shield_charges < int(get_stat(&"shield_max")):
+			shield_wait -= delta
+			if shield_wait <= 0.0:
+				shield_charges += 1
+				shield_wait = 2.5 / maxf(get_stat(&"shield_recharge_mult"), 0.01)
 		var move := Vector2(
 			float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
 			float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
@@ -337,11 +387,11 @@ class DemoPilot extends Area2D:
 			last_direction = move
 		if dash_remaining > 0.0:
 			var dash_step := minf(delta, dash_remaining)
-			position += dash_direction * DASH_SPEED * dash_step
+			position += dash_direction * DASH_SPEED * get_stat(&"dash_mult") * dash_step
 			dash_remaining = maxf(0.0, dash_remaining - delta)
-			position += move * 260.0 * (delta - dash_step)
+			position += move * 260.0 * get_stat(&"move_speed_mult") * (delta - dash_step)
 		else:
-			position += move * 260.0 * delta
+			position += move * 260.0 * get_stat(&"move_speed_mult") * delta
 		position.x = clampf(position.x, 16.0, 1264.0)
 		position.y = clampf(position.y, 75.0, 704.0)
 		queue_redraw()
@@ -358,7 +408,7 @@ class DemoPilot extends Area2D:
 		demo.invulnerability = maxf(demo.invulnerability, DASH_DURATION)
 		return true
 	func take_damage(amount: float) -> void:
-		demo.hurt(amount * 10.0)
+		demo.hurt(amount)
 	func _draw() -> void:
 		var color := Color.CYAN if demo.invulnerability <= 0.0 else Color.WHITE
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -15), Vector2(12, 12), Vector2(0, 7), Vector2(-12, 12)]), color)
