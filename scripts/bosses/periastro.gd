@@ -2,6 +2,7 @@ extends Node2D
 
 const BOSS_ART := preload("res://assets/placeholders/enemies/enemies_atlas.png")
 const SHIELD_PANEL_ART := preload("res://assets/art/bosses/boss_shield_panel.png")
+const SHIELD_GLOW_ART := preload("res://assets/art/bosses/boss_shield_glow.png")
 const SHIELD_PANEL_RADIUS := 76.0
 const SHIELD_PANEL_SCALE := 1.0
 ## Metade do ângulo coberto pelo sprite (30 px de meia largura a 76 px do centro).
@@ -331,6 +332,10 @@ func _draw() -> void:
 func _draw_shield_panel(angle: float) -> void:
 	var size := SHIELD_PANEL_ART.get_size() * SHIELD_PANEL_SCALE
 	draw_set_transform(Vector2.from_angle(angle) * SHIELD_PANEL_RADIUS, angle - PI * 0.5, Vector2.ONE)
+	# Brilho ciano suave atrás do escudo, pulsando devagar.
+	var glow_size := SHIELD_GLOW_ART.get_size() * SHIELD_PANEL_SCALE
+	var glow_alpha := 0.7 + 0.3 * sin(elapsed * 5.0)
+	draw_texture_rect(SHIELD_GLOW_ART, Rect2(-glow_size * 0.5, glow_size), false, Color(1, 1, 1, glow_alpha))
 	draw_texture_rect(SHIELD_PANEL_ART, Rect2(-size * 0.5, size), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
