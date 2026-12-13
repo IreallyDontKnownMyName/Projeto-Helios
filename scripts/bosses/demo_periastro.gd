@@ -1,6 +1,7 @@
 extends Node2D
 ## Arena provisória para testar o chefe sem depender do jogador principal.
 const BOSS_SCENE = preload("res://scenes/bosses/periastro.tscn")
+const ULTIMATE_SCRIPT = preload("res://scripts/bosses/ultimate.gd")
 const ARENA = Rect2(0, 0, 1280, 720)
 var boss
 var pilot
@@ -15,6 +16,13 @@ var shot_to := Vector2.ZERO
 var boss_health: float = 600.0
 var boss_max: float = 600.0
 var phase: int = 1
+var ultimate
+var choosing := true
+var player_shield: float = 0.0
+var effect_time: float = 0.0
+var effect_origin := Vector2.ZERO
+var effect_direction := Vector2.UP
+var effect_kind: StringName = &""
 
 func _ready() -> void:
 	_start()
@@ -35,6 +43,11 @@ func _start() -> void:
 	boss.arena_rect = ARENA
 	boss.player_path = NodePath("../DemoPilot")
 	add_child(boss)
+	boss.set_process(false)
+	ultimate = ULTIMATE_SCRIPT.new()
+	add_child(ultimate)
+	ultimate.activated.connect(_on_ultimate)
+	ultimate.shield_requested.connect(_on_shield)
 	boss.health_changed.connect(_on_health_changed)
 	boss.phase_changed.connect(_on_phase_changed)
 	boss.defeated.connect(_on_defeated)
@@ -43,12 +56,25 @@ func _start() -> void:
 	phase = boss.phase
 
 func _process(delta: float) -> void:
+	if choosing:
+		if Input.is_key_pressed(KEY_1):
+			_choose(&"pulse")
+		elif Input.is_key_pressed(KEY_2):
+			_choose(&"beam")
+		elif Input.is_key_pressed(KEY_3):
+			_choose(&"shield")
+		queue_redraw()
+		return
 	if ended:
 		if Input.is_key_pressed(KEY_R):
 			get_tree().reload_current_scene()
 		return
 	invulnerability = maxf(0.0, invulnerability - delta)
 	shot_flash = maxf(0.0, shot_flash - delta)
+	effect_time = maxf(0.0, effect_time - delta)
+	if Input.is_key_pressed(KEY_SPACE):
+		var targets: Array[Node] = [boss]
+		ultimate.activate(pilot.global_position, pilot.global_position.direction_to(get_global_mouse_position()), targets)
 	shot_timer -= delta
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and shot_timer <= 0.0:
 		shot_timer = 0.12
@@ -67,7 +93,9 @@ func _process(delta: float) -> void:
 func hurt(amount: float) -> void:
 	if ended or invulnerability > 0.0:
 		return
-	player_health = maxf(0.0, player_health - amount)
+	var absorbed := minf(player_shield, amount)
+	player_shield -= absorbed
+	player_health = maxf(0.0, player_health - (amount - absorbed))
 	invulnerability = 0.5
 	if player_health <= 0.0:
 		ended = true
@@ -86,12 +114,34 @@ func _on_defeated() -> void:
 	ended = true
 	status = "VITÓRIA — pressione R para reiniciar"
 
+func _choose(id: StringName) -> void:
+	if ultimate.choose(id):
+		choosing = false
+		boss.set_process(true)
+
+func _on_shield(amount: float) -> void:
+	player_shield = minf(80.0, player_shield + amount)
+
+func _on_ultimate(id: StringName, origin: Vector2, direction: Vector2) -> void:
+	effect_kind = id
+	effect_origin = origin
+	effect_direction = direction
+	effect_time = 0.35
+
 func _draw() -> void:
 	draw_rect(ARENA, Color(0.035, 0.02, 0.07))
+	if effect_time > 0.0:
+		match effect_kind:
+			&"pulse": draw_arc(effect_origin, 300.0, 0.0, TAU, 64, Color.CYAN, 8.0)
+			&"beam": draw_line(effect_origin, effect_origin + effect_direction * 1500.0, Color.GOLD, 40.0)
+			&"shield": draw_arc(effect_origin, 35.0, 0.0, TAU, 32, Color.CYAN, 6.0)
 	if shot_flash > 0.0:
 		draw_line(shot_from, shot_to, Color.CYAN, 2.0)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | botão esquerdo: disparar | R: reiniciar após fim", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d   Chefe: %d/%d   Fase: %d" % [player_health, boss_health, boss_max, phase], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d  Escudo: %d  Chefe: %d/%d  Fase: %d  Ultimate: %s (%.1fs) — ESPAÇO" % [player_health, player_shield, boss_health, boss_max, phase, ultimate.selected, ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	if choosing:
+		draw_string(ThemeDB.fallback_font, Vector2(100, 330), "Escolha sua ultimate: 1 Pulso | 2 Raio Solar | 3 Escudo", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 	if not status.is_empty():
 		draw_string(ThemeDB.fallback_font, Vector2(350, 360), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 
@@ -100,7 +150,7 @@ class DemoPilot extends Node2D:
 	func _ready() -> void:
 		name = "DemoPilot"
 	func _process(delta: float) -> void:
-		if demo.ended:
+		if demo.ended or demo.choosing:
 			return
 		var move := Vector2(
 			float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
@@ -115,3 +165,5 @@ class DemoPilot extends Node2D:
 	func _draw() -> void:
 		var color := Color.CYAN if demo.invulnerability <= 0.0 else Color.WHITE
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -15), Vector2(12, 12), Vector2(0, 7), Vector2(-12, 12)]), color)
+
+
