@@ -1,4 +1,5 @@
 extends Node2D
+const PROJECTILE_SCRIPT = preload("res://scripts/bosses/enemy_projectile.gd")
 ## Guardião autocontido. O integrador chama take_damage e conecta defeated.
 signal defeated
 signal phase_changed(phase: int)
@@ -18,7 +19,7 @@ var attack_index: int = 0
 var warning_time: float = 0.0
 var warning_angle: float = 0.0
 var warning_kind: int = -1
-var bullets: Array[Dictionary] = []
+var bullets: Array[Node2D] = []
 var dead: bool = false
 var player: Node2D
 var phase_time := 0.0
@@ -29,12 +30,20 @@ var spiral_angle := 0.0
 
 func clear_projectiles_in_radius(center: Vector2, radius: float) -> void:
 	for i in range(bullets.size() - 1, -1, -1):
-		if bullets[i].position.distance_to(center) <= radius:
+		var bullet := bullets[i]
+		if not is_instance_valid(bullet):
+			bullets.remove_at(i)
+		elif bullet.global_position.distance_to(center) <= radius:
+			bullet.queue_free()
 			bullets.remove_at(i)
 	queue_redraw()
 
 func _ready() -> void:
 	add_to_group("enemies")
+	var hurtbox := BossHurtbox.new()
+	hurtbox.name = "BossHurtbox"
+	hurtbox.boss = self
+	add_child(hurtbox)
 	health = max_health
 	if not player_path.is_empty():
 		player = get_node_or_null(player_path) as Node2D
@@ -58,7 +67,8 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void:
 	health_changed.emit(health, max_health)
 	if health <= 0.0:
 		dead = true
-		bullets.clear()
+		_disable_hurtbox()
+		_clear_all_projectiles()
 		warning_kind = -1
 		queue_redraw()
 		defeated.emit()
@@ -82,7 +92,7 @@ func _process(delta: float) -> void:
 	phase_time += delta
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player") as Node2D
-	_update_bullets(delta)
+	_prune_projectiles()
 	if phase == 3:
 		_update_final_phase(delta)
 	if warning_kind >= 0:
@@ -150,22 +160,36 @@ func _update_final_phase(delta: float) -> void:
 		flame_damage_timer = 1.0
 
 func _spawn(angle: float, speed: float) -> void:
-	bullets.append({"position": global_position + Vector2.from_angle(angle) * 42.0,
-		"velocity": Vector2.from_angle(angle) * speed, "age": 0.0})
+	var bullet = PROJECTILE_SCRIPT.new()
+	bullet.velocity = Vector2.from_angle(angle) * speed
+	bullet.damage = projectile_damage
+	bullet.bounds = arena_rect
+	if get_tree().current_scene != null:
+		get_tree().current_scene.add_child(bullet)
+	else:
+		get_parent().add_child(bullet)
+	bullet.global_position = global_position + Vector2.from_angle(angle) * 42.0
+	bullets.append(bullet)
 
-func _update_bullets(delta: float) -> void:
+func _prune_projectiles() -> void:
 	for i in range(bullets.size() - 1, -1, -1):
-		var bullet := bullets[i]
-		bullet.position += bullet.velocity * delta
-		bullet.age += delta
-		if bullet.age > 8.0 or not arena_rect.grow(80.0).has_point(bullet.position):
+		if not is_instance_valid(bullets[i]) or bullets[i].is_queued_for_deletion():
 			bullets.remove_at(i)
-			continue
-		# Raio de colisão provisório; o jogador pode implementar take_damage(amount).
-		if is_instance_valid(player) and bullet.position.distance_to(player.global_position) < 16.0:
-			if player.has_method("take_damage"):
-				player.call("take_damage", projectile_damage)
-			bullets.remove_at(i)
+
+func _clear_all_projectiles() -> void:
+	for bullet in bullets:
+		if is_instance_valid(bullet):
+			bullet.queue_free()
+	bullets.clear()
+
+func _disable_hurtbox() -> void:
+	remove_from_group("enemies")
+	var hurtbox := get_node_or_null("BossHurtbox") as Area2D
+	if hurtbox != null:
+		hurtbox.set_deferred("collision_layer", 0)
+
+func _exit_tree() -> void:
+	_clear_all_projectiles()
 
 func _draw() -> void:
 	var colors := [Color(0.9, 0.55, 0.12), Color(0.95, 0.27, 0.12), Color(0.85, 0.12, 0.35)]
@@ -188,8 +212,6 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, 45.0, 0.0, TAU, 40, Color.WHITE, 3.0)
 	for i in range(phase):
 		draw_circle(Vector2.from_angle(elapsed + i * TAU / phase) * 24.0, 5.0, Color.WHITE)
-	for bullet in bullets:
-		draw_circle(to_local(bullet.position), 6.0, Color(1.0, 0.25, 0.4))
 	if warning_kind >= 0:
 		var direction := Vector2.from_angle(warning_angle)
 		if warning_kind == 0:
@@ -204,5 +226,19 @@ func _draw() -> void:
 
 func _show_panels() -> bool:
 	return true
+
+class BossHurtbox extends Area2D:
+	var boss: Node2D
+	func _ready() -> void:
+		collision_layer = 1 << 3
+		collision_mask = 0
+		var collision := CollisionShape2D.new()
+		var circle := CircleShape2D.new()
+		circle.radius = 38.0
+		collision.shape = circle
+		add_child(collision)
+	func take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void:
+		if is_instance_valid(boss):
+			boss.call("take_damage", amount, source_position)
 
 

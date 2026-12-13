@@ -5,7 +5,7 @@ Instancie scenes/bosses/periastro.tscn no terceiro estágio e posicione-o na are
 
 Conecte defeated para concluir o encontro; o sinal é emitido uma única vez. Conecte health_changed(current, maximum) e phase_changed(phase) à HUD. Para atingir o chefe, a arma do jogador chama take_damage(amount, source_position_global); informe a origem global para que os painéis da segunda fase bloqueiem tiros corretamente. A origem é opcional para ataques de área; não há hitbox de arma definida enquanto o contrato da base não existe. O estágio remove o chefe após a transição.
 
-Os projéteis usam colisão provisória por distância de 16 unidades ao centro do jogador e chamam take_damage(amount) quando o método existe. Adapte essa interface ao Player real. O retângulo exportado limita os projéteis; velocidade, dano e vida são configuráveis.
+Projéteis são Area2D na camada 5, detectam a camada 2, entram no grupo enemy_projectiles e chamam take_damage(amount) no nó player ou no ancestral pertencente ao grupo. A hurtbox do jogador precisa estar na camada 2. O retângulo exportado limita os projéteis; velocidade, dano e vida são configuráveis.
 
 As fases mudam em 2/3 e 1/3 da vida. Na fase 2, dois painéis giratórios bloqueiam ataques vindos de suas direções. Na fase 3, após 3 segundos de aviso, a área segura encolhe ao longo de 40 segundos até 60% da largura e altura; fora dela o jogador recebe dano uma vez por segundo. A cada 8 segundos o núcleo fica vulnerável por 2 segundos e recebe 50% a mais de dano. As espirais têm dois braços separados. O chefe anuncia padrões durante 0,9 a 1,1 segundo e faz pausas entre ataques. O arco ciano aponta a abertura do anel; linhas amarelas delimitam o leque; o círculo anuncia o padrão radial e a linha vermelha anuncia a rajada. As cores e formas são placeholders.
 
@@ -15,7 +15,7 @@ Instancie scenes/bosses/collector.tscn ou scenes/bosses/tide_queen.tscn. Ambos u
 
 Configure drone_scene no Coletor e swarm_scene na Rainha com a PackedScene de inimigo correspondente. Conecte summon_requested(scene, where) no controlador do estágio e instancie a cena recebida na posição global where; sem essa conexão ou sem cena configurada, a invocação não acontece. A Rainha só pede invocações na segunda fase. A demonstração isolada não inclui cenas de inimigos comuns, portanto não mostra invocações.
 
-Todos os bosses entram no grupo enemies. Os projéteis são provisórios, desenhados e atualizados pelo próprio boss, com colisão por distância; ainda não são nós em enemy_projectiles ou na camada física 5. A integração com as armas e o jogador reais precisa adaptar as colisões e testar os painéis com a origem dos disparos.
+Todos os bosses vivos entram no grupo enemies e possuem uma Area2D filha BossHurtbox na camada 4, que encaminha take_damage ao boss. A hurtbox não entra no grupo enemies para evitar alvo duplicado; armas com colisão podem chamar take_damage diretamente nela. Passe a origem dos disparos para permitir que os painéis bloqueiem os ataques. Os projéteis pertencem ao grupo enemy_projectiles e à camada 5.
 
 ## Ultimates
 O componente scripts/bosses/ultimate.gd é independente do Player. Antes da partida, crie o componente como filho de um nó ativo e chame choose com uma das opções:
@@ -34,3 +34,5 @@ Para usar antes da base existir, copie scenes/bosses e scripts/bosses para um pr
 
 ## Verificação
 Em Godot 4.8, a cena foi iniciada sem erros no modo headless. Verificações programáticas confirmaram que o chefe encontra o jogador, gera e limpa projéteis, muda de fase e emite derrota uma vez; também verificaram bloqueio e brecha dos painéis, limite da arena e as três ativações, dano do raio, sinal de escudo, travamento da escolha e recarga. A experiência visual, o balanceamento e a integração com a base ainda exigem uma partida manual.
+
+A execução headless também confirmou uma colisão física real entre o projétil na camada 5 e uma hurtbox de jogador na camada 2, com um único dano. Ainda é necessário jogar visualmente e verificar com o Player e as armas definitivos.

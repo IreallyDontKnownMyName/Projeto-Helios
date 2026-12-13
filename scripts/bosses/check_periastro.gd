@@ -3,6 +3,10 @@ var failures := 0
 var defeated_count := 0
 var shield_received := 0.0
 var summon_count := 0
+class TestPlayer extends Area2D:
+	var hits := 0
+	func take_damage(amount: int) -> void:
+		hits += amount
 func _initialize() -> void:
 	call_deferred("run_checks")
 func check(condition: bool, label: String) -> void:
@@ -25,10 +29,13 @@ func run_checks() -> void:
 	boss.defeated.connect(func(): defeated_count += 1)
 	await process_frame
 	check(boss.player == player, "encontra jogador no grupo")
+	var hurtbox := boss.get_node("BossHurtbox") as Area2D
+	check(hurtbox.collision_layer == 8, "hurtbox do chefe na camada 4")
 	boss._prepare_attack()
 	boss.warning_kind = 0
 	boss._fire_warned()
 	check(boss.bullets.size() > 0, "cria padrão de projéteis")
+	check(boss.bullets[0].is_in_group("enemy_projectiles") and boss.bullets[0].collision_layer == 16 and boss.bullets[0].collision_mask == 2, "projétil usa grupo e camadas")
 	boss.clear_projectiles_in_radius(boss.global_position, 100.0)
 	check(boss.bullets.is_empty(), "remove projéteis na área")
 	boss.take_damage(210.0)
@@ -55,6 +62,7 @@ func run_checks() -> void:
 	boss.take_damage(100.0)
 	boss.take_damage(100.0)
 	check(defeated_count == 1, "derrota emitida uma vez")
+	check(not boss.is_in_group("enemies"), "chefe derrotado sai do grupo de alvos")
 	var shield = load("res://scripts/bosses/ultimate.gd").new()
 	arena.add_child(shield)
 	shield.shield_requested.connect(func(amount): shield_received += amount)
@@ -101,6 +109,21 @@ func run_checks() -> void:
 			encounter._fire_warned()
 			check(encounter.arc_active > 0.0, "arco elétrico é ativado")
 		encounter.queue_free()
+	var physics_player := TestPlayer.new()
+	physics_player.add_to_group("player")
+	physics_player.collision_layer = 2
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = 12.0
+	shape.shape = circle
+	physics_player.add_child(shape)
+	root.add_child(physics_player)
+	var projectile = load("res://scripts/bosses/enemy_projectile.gd").new()
+	projectile.bounds = Rect2(-100, -100, 200, 200)
+	root.add_child(projectile)
+	for i in range(5):
+		await physics_frame
+	check(physics_player.hits == 1, "colisão física causa dano uma vez")
 	print("Failures: ", failures)
 	quit(1 if failures else 0)
 

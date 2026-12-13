@@ -171,10 +171,17 @@ func _draw() -> void:
 	if not status.is_empty():
 		draw_string(ThemeDB.fallback_font, Vector2(350, 360), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 
-class DemoPilot extends Node2D:
+class DemoPilot extends Area2D:
 	var demo
 	func _ready() -> void:
 		name = "DemoPilot"
+		collision_layer = 1 << 1
+		collision_mask = 0
+		var collision := CollisionShape2D.new()
+		var circle := CircleShape2D.new()
+		circle.radius = 10.0
+		collision.shape = circle
+		add_child(collision)
 	func _process(delta: float) -> void:
 		if demo.ended or demo.choosing:
 			return

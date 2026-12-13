@@ -20,7 +20,8 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void:
 	health_changed.emit(health, max_health)
 	if health <= 0.0:
 		dead = true
-		bullets.clear()
+		_disable_hurtbox()
+		_clear_all_projectiles()
 		warning_kind = -1
 		queue_redraw()
 		defeated.emit()
