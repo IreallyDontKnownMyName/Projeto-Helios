@@ -387,7 +387,7 @@ func _on_ultimate_activated(id: StringName, origin: Vector2, direction: Vector2)
 		&"shield":
 			AudioManager.play_sfx("shield_on", -9.0, 0.0)
 		&"pulse":
-			AudioManager.play_sfx("ultimate", -3.0, 0.0)
+			AudioManager.play_sfx("explosion_large", -4.0, 0.0)
 			_show_solar_pulse(origin)
 		_:
 			AudioManager.play_sfx("ultimate", -3.0, 0.0)

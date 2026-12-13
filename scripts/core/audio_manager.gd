@@ -9,7 +9,7 @@ const SAMPLE_RATE := 22050
 const SFX_POOL_SIZE := 12
 const SFX_MIN_GAP_MS := {
 	"drone_shot": 90,
-	"explosion_small": 130,
+	"explosion_small": 90,
 }
 const SFX_BUS := "SFX"
 const MUSIC_BUS := "Music"

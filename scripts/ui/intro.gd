@@ -6,6 +6,7 @@ const SUN := preload("res://assets/art/ui/main_menu/planet_lava_sheet.png")
 const SUN_FRAMES := 64
 const FRAME_TIME := 0.08
 const CARD_DURATION := 8.0
+const STORY_THEME_PATH := "res://assets/audio/music/story_theme.wav"
 const DEPARTURE := [
 	["A ERA DA MALHA HELIO", "A humanidade ergueu cidades em orbita. Para mante-las acesas, cobriu o Sol de coletores."],
 	["O APAGAO SOLAR", "A Malha Helio extraiu cada vez mais energia. O Sol se tornou instavel e as colonias comecaram a apagar."],
@@ -28,6 +29,7 @@ var _title: Label
 var _body: Label
 var _counter: Label
 var _next_button: Button
+var _theme: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -63,6 +65,7 @@ func _ready() -> void:
 	_add_button(actions, "PULAR [ESC]", _finish)
 	_next_button.grab_focus()
 	_update_card()
+	_play_theme()
 
 
 func _process(delta: float) -> void:
@@ -148,4 +151,36 @@ func _finish() -> void:
 		return
 	_done = true
 	set_process(false)
+	_stop_theme()
 	finished.emit()
+
+
+## Tema da historia: toca uma vez inteiro e para na hora se a tela for pulada.
+func _play_theme() -> void:
+	if not ResourceLoader.exists(STORY_THEME_PATH):
+		return
+	var stream := load(STORY_THEME_PATH) as AudioStream
+	if stream == null:
+		return
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("stop_music")
+	_theme = AudioStreamPlayer.new()
+	_theme.stream = stream
+	_theme.bus = "Music"
+	_theme.volume_db = -4.0
+	add_child(_theme)
+	_theme.play()
+
+
+func _stop_theme() -> void:
+	if _theme != null and is_instance_valid(_theme):
+		_theme.stop()
+
+
+func is_theme_playing() -> bool:
+	return _theme != null and is_instance_valid(_theme) and _theme.playing
+
+
+func _exit_tree() -> void:
+	_stop_theme()
