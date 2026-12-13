@@ -18,15 +18,18 @@ func open(player: Node) -> void:
 	for id in PowerupCatalog.roll_options(player, rng):
 		var info := PowerupCatalog.get_info(id)
 		var stacks := RunLoadout.count_powerup(id)
+		var subtitle := "Você já tem: %d" % stacks if stacks > 0 else ""
+		if id == &"extra_life" and player != null:
+			subtitle = "Vidas agora: %d de %d" % [int(player.get("lives")), int(player.get("max_lives"))]
 		entries.append({
 			"id": id,
 			"title": info["name"],
-			"subtitle": "Você já tem: %d" % stacks if stacks > 0 else "",
+			"subtitle": subtitle,
 			"body": info["description"],
 			"icon": info["icon"],
 			"color": info["color"],
 		})
-	_show_choices("Escolha uma melhoria", "As melhorias se acumulam até o fim da expedição.", entries)
+	_show_choices("Escolha uma melhoria", "As melhorias se acumulam até o fim da expedição.", entries, loadout_footer(player))
 
 
 func _on_selected(choice: StringName) -> void:

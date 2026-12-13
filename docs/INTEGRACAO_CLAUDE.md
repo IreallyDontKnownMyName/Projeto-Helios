@@ -14,6 +14,7 @@ Módulos desta branch: `scripts/powerups`, `scripts/weapons`, `scenes/powerups`,
 | `scripts/powerups/powerup_catalog.gd` (`PowerupCatalog`) | Os seis powerups, valores, sorteio e aplicação. |
 | `scenes/powerups/powerup_choice.tscn` | Escolha de powerup com 3 opções distintas. |
 | `scripts/powerups/loadout.gd` (`RunLoadout`) | Registro da run e `describe(player)` para o debrief. |
+| `scripts/powerups/run_rewards.gd` (`RunRewards`) | Gatilhos prontos para a campanha: escolhas por progresso de onda, recompensa pós-boss, fila e reinício. |
 | `scenes/weapons/lab/weapon_lab.tscn` | Laboratório para testar tudo sem a base. |
 | `scenes/weapons/lab/check_claude.tscn` | Checagem automática (regras de sorteio, acúmulo, telas, dano das armas). |
 
@@ -46,7 +47,34 @@ As armas acertam por distância os nós do grupo `enemies` que tenham `take_dama
 
 O `periastro.gd` atual (branch gpt-sol) ainda não entra no grupo `enemies` nem define `hit_radius`; na integração basta `add_to_group("enemies")` e um `hit_radius` do tamanho do corpo do chefe.
 
-### Estágio
+### Estágio — jeito recomendado: `RunRewards`
+`RunRewards` já aplica as regras da demo (2 escolhas de powerup durante os estágios 1 e 2, nenhuma no 3, recompensa de arma depois dos bosses 1 e 2) e põe as telas numa fila, sem nunca abrir duas ao mesmo tempo.
+
+```gdscript
+var rewards := RunRewards.new()
+
+func _ready() -> void:
+	add_child(rewards)
+	rewards.setup(player)
+
+func start_expedition() -> void:
+	rewards.reset_run()            # zera o registro, os contadores e fecha telas pendentes
+
+func on_wave_cleared(stage: int, waves_cleared: int, total_waves: int) -> void:
+	rewards.report_progress(stage, float(waves_cleared) / total_waves)   # abre em 40% e 80%
+
+func on_boss_defeated(stage: int) -> void:
+	rewards.boss_defeated(stage)   # recompensa de arma nos estágios 1 e 2
+	await rewards.wait_until_free()
+	go_to_next_stage()
+```
+
+- Antes de começar o boss, `await rewards.wait_until_free()` garante que nenhuma escolha ficou aberta.
+- `remaining_powerups(stage)` diz quantas escolhas ainda faltam, caso as ondas terminem antes de 80%.
+- Sinais: `choice_opened(kind)`, `choice_finished(kind, choice)` (`kind` é `&"powerup"` ou `&"weapon"`) e `all_choices_finished`, úteis para áudio e HUD.
+- Os limites ficam em `powerup_schedule` (`{1: [0.4, 0.8], 2: [0.4, 0.8], 3: []}`) e `weapon_reward_stages` (`[1, 2]`).
+
+### Estágio — usando as telas diretamente
 ```gdscript
 const PowerupChoice := preload("res://scenes/powerups/powerup_choice.tscn")
 const WeaponReward := preload("res://scenes/weapons/weapon_reward.tscn")
@@ -89,18 +117,24 @@ As telas pausam a árvore enquanto abertas (`get_tree().paused = true`), restaur
 - O Enxame de Drones atira sozinho, mesmo sem o botão pressionado. O Anel de Contenção fica sempre ligado; segurar o botão expande o anel.
 - Entrada das telas bloqueada por 0,5 s ao abrir, para o clique de tiro segurado não escolher um cartão sem querer.
 
+## Interface
+- As duas telas mostram no rodapé a configuração atual de Elias (arma, nível e melhorias acumuladas).
+- O cartão de Vida Extra mostra quantas vidas o jogador tem agora.
+
 ## Como testar
 Enquanto a base não existe, crie um `project.godot` local (Godot 4.3, janela 1280×720) na raiz e abra `scenes/weapons/lab/weapon_lab.tscn`:
 - WASD move, mouse mira, clique esquerdo atira.
 - 1 a 7 equipam as armas, U melhora a arma, P abre a escolha de powerup, B abre a recompensa de boss, K perde uma vida (para Vida Extra aparecer), R reinicia a run.
 - O canto inferior esquerdo mostra o dano por segundo, os atributos e o resumo do debrief.
 
-Checagem automática, sem tela:
+Checagens automáticas, sem tela:
 ```
 godot --headless --path . --import
 godot --headless --path . res://scenes/weapons/lab/check_claude.tscn
+godot --headless --path . res://scenes/weapons/lab/check_bosses.tscn
 ```
-Sai com código 0 quando tudo passa e imprime uma tabela de dano por arma.
+- `check_claude`: sorteios, acúmulo, Vida Extra, telas, recompensa, fluxo `RunRewards` (fila, regras por estágio, reinício) e dano das armas. Sai com código 0 quando tudo passa.
+- `check_bosses`: luta de cada arma contra os três chefes reais, com a carga típica de cada momento da run, e imprime o tempo para vencer. Roda em tempo real (alguns minutos).
 
 ## Verificação feita
 Godot 4.3 (Compatibility). A checagem automática passou (3033 verificações, 0 falhas): sorteios, acúmulo, Vida Extra, telas pausando e aplicando só a escolha, recompensa seguindo as regras e as sete armas causando dano. Também conferi por captura de tela as telas de escolha e o visual de cada arma. Ainda não foi testado com o Player, os inimigos e os bosses reais, nem jogado com mouse por uma pessoa.

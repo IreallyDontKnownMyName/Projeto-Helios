@@ -119,4 +119,6 @@ Estas tarefas ainda precisam ser verificadas e implementadas. A arena existente 
 ### Alinhar regras antes de concluir
 O pedido original inclui melhorias permanentes e escolher uma entre três opções de powerup ao fim de cada estágio. A direção atual exclui progresso permanente e prevê duas escolhas durante cada um dos dois primeiros estágios, nenhuma no terceiro. O trabalho acima inclui o save solicitado. Atualizar a direção e o fluxo para refletir o pedido original e definir como a escolha após o terceiro estágio será útil depois da vitória.
 
+**Decisão da equipe (13/12):** manter 2 escolhas de powerup durante cada um dos estágios 1 e 2 e nenhuma no estágio 3, como em docs/DIRECAO_DE_JOGO.md. O fluxo de escolhas da branch claude (`RunRewards`) segue essa regra. O progresso permanente continua com a branch deepseek.
+
 Consultar docs/ARTE_PARA_DESENHAR.md e docs/AUDIO_NECESSARIO.md. As IAs devem usar somente artes provisórias; a arte definitiva é feita pela equipe.

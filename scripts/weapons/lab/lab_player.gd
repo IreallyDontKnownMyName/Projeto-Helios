@@ -26,6 +26,8 @@ var shield := BASE_SHIELD
 var arena := Rect2(20, 20, 1240, 680)
 ## Se falso, a arma não recebe mira nem gatilho do mouse (usado nos testes).
 var manual_control := true
+## Ignora dano (usado nos testes de tempo de luta contra os chefes).
+var invulnerable := false
 
 var _weapon: Node2D = null
 var _mount: Node2D
@@ -69,6 +71,8 @@ func restore_life() -> bool:
 
 
 func take_damage(_amount: int = 1) -> void:
+	if invulnerable:
+		return
 	if shield > 0:
 		shield -= 1
 		shield_changed.emit(shield, int(get_stat(&"shield_max")))
