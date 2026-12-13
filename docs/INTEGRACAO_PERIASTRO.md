@@ -3,7 +3,7 @@
 ## Chefe
 Instancie scenes/bosses/periastro.tscn no terceiro estágio e posicione-o na arena. Configure arena_rect em coordenadas globais e player_path, ou coloque o jogador no grupo player antes da cena entrar na árvore. Os limites da arena devem estar em coordenadas globais.
 
-Conecte defeated para concluir o encontro; o sinal é emitido uma única vez. Conecte health_changed(current, maximum) e phase_changed(phase) à HUD. Para atingir o chefe, a arma do jogador chama take_damage(amount, source_position_global); informe a origem global para que os painéis da segunda fase bloqueiem tiros corretamente. A origem é opcional para ataques de área; não há hitbox de arma definida enquanto o contrato da base não existe. O estágio remove o chefe após a transição.
+Conecte defeated para concluir o encontro; o sinal é emitido uma única vez. Conecte health_changed(current, maximum) e phase_changed(phase) à HUD. Para atingir o chefe, a arma do jogador chama take_damage(amount, source_position_global); informe a origem global para que os painéis da segunda fase bloqueiem tiros corretamente. A origem é opcional para ataques de área; a hurtbox na camada 4 encaminha essa chamada ao boss. O estágio remove o chefe após a transição.
 
 Projéteis são Area2D na camada 5, detectam a camada 2, entram no grupo enemy_projectiles e chamam take_damage(amount) no nó player ou no ancestral pertencente ao grupo. A hurtbox do jogador precisa estar na camada 2. O retângulo exportado limita os projéteis; velocidade, dano e vida são configuráveis.
 
