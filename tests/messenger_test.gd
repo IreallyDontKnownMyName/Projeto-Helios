@@ -21,6 +21,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	city._close_dialogue()
+	check(not city._interaction_prompt.visible, "exploração começa sem lista fixa de controles")
 	var start_position: Vector2 = city.pilot.position
 	var move := InputEventKey.new()
 	move.keycode = KEY_D
@@ -32,8 +33,10 @@ func _ready() -> void:
 	move.pressed = false
 	Input.parse_input_event(move)
 	check(city.pilot.position.x > start_position.x, "WASD movimenta Elias")
+	check(city.pilot.facing == Vector2.RIGHT and city.pilot._walking, "Elias vira e caminha na direção da entrada")
 	city.pilot.position = Vector2(100, 110)
 	city._process(0.0)
+	check(city._interaction_prompt.visible and city.hint.text.contains("NARA"), "a dica aparece somente perto da interação")
 	var interact := InputEventKey.new()
 	interact.keycode = KEY_E
 	interact.physical_keycode = KEY_E
@@ -41,6 +44,7 @@ func _ready() -> void:
 	Input.parse_input_event(interact)
 	await get_tree().process_frame
 	check(city.manager.started.detect and city.dialogue.visible, "tecla E inicia conversa proxima")
+	check(not city.pilot._walking, "abrir um diálogo interrompe a caminhada")
 	city._close_dialogue()
 	city.manager.started.detect = false
 	city._interact("sensor_sun")

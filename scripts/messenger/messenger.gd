@@ -7,6 +7,7 @@ const Interactable := preload("res://scenes/messenger/Interactable.tscn")
 const Briefings := preload("res://scripts/messenger/briefings.gd")
 const DistrictMap := preload("res://scripts/messenger/district_map.gd")
 const PixelStyle := preload("res://scripts/messenger/pixel_style.gd")
+const Pilot := preload("res://scripts/messenger/pilot.gd")
 const SPEED := 145.0
 const AREA_NAMES := {"plaza": "Praça central", "observatory": "Observatório", "district": "Bairro e escola", "station": "Subestação"}
 const PORTALS := {
@@ -19,7 +20,7 @@ const PORTALS := {
 var manager: Node
 var view: SubViewport
 var world: Node2D
-var pilot: Node2D
+var pilot: Pilot
 var markers: Array[Node2D] = []
 var nearest: Node2D
 var dialogue: PanelContainer
@@ -42,6 +43,7 @@ var _quiz_id := ""
 var _question_index := 0
 var _completed_briefings: Dictionary = {}
 var _menu_button: Button
+var _interaction_prompt: PanelContainer
 
 const ITEMS := {
 	"plaza": [
@@ -101,8 +103,7 @@ func _ready() -> void:
 	world.set_script(preload("res://scripts/messenger/world.gd"))
 	view.add_child(world)
 
-	pilot = Node2D.new()
-	pilot.set_script(preload("res://scripts/messenger/pilot.gd"))
+	pilot = Pilot.new()
 	pilot.position = Vector2(320, 205)
 	world.add_child(pilot)
 	_build_interface()
@@ -119,7 +120,9 @@ func _process(delta: float) -> void:
 	var direction := Vector2(
 		float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
 		float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
-	pilot.position = (pilot.position + direction.normalized() * SPEED * delta).clamp(Vector2(18, 76), Vector2(622, 336))
+	var before := pilot.position
+	pilot.position = (before + direction.normalized() * SPEED * delta).clamp(Vector2(18, 76), Vector2(622, 336))
+	pilot.update_motion(pilot.position - before, delta)
 	_minimap.set_player_position(pilot.position)
 	var closest: Node2D = null
 	var distance := 34.0
@@ -137,8 +140,11 @@ func _process(delta: float) -> void:
 
 
 func _update_hint() -> void:
-	hint.text = "E  " + nearest.label if nearest != null else "WASD / SETAS"
-	if nearest != null and nearest.active:
+	_interaction_prompt.visible = nearest != null and not dialogue.visible
+	if nearest == null:
+		return
+	hint.text = "E  ·  " + nearest.label
+	if nearest.active:
 		hint.text += "  OK"
 
 
@@ -196,7 +202,6 @@ func _load_area(next_area: String, spawn: Vector2) -> void:
 		_add_marker(["route:" + portal[0], AREA_NAMES[portal[0]].to_upper(), true, portal[1]])
 	pilot.position = spawn
 	_area_label.text = AREA_NAMES[area].to_upper()
-	hint.text = "WASD / SETAS"
 	_minimap.set_area(area)
 	_minimap.set_player_position(spawn)
 	_refresh()
@@ -213,6 +218,7 @@ func _travel(destination: String) -> void:
 	if _transitioning or not AREA_NAMES.has(destination):
 		return
 	_transitioning = true
+	pilot.stop()
 	var spawn := Vector2(320, 205)
 	for portal in PORTALS[destination]:
 		if portal[0] == area:
@@ -396,6 +402,7 @@ func _check_ready() -> void:
 func _close_dialogue() -> void:
 	dialogue.hide()
 	_minimap.show()
+	_update_hint()
 	if pending_ending:
 		pending_ending = false
 		_end_story()
@@ -458,13 +465,8 @@ func _build_interface() -> void:
 	objective.position = Vector2(14, 42)
 	objective.size = Vector2(610, 15)
 	layer.add_child(objective)
-	hint = _make_label("WASD / SETAS", 8, Color("fff2bd"))
-	hint.position = Vector2(250, 13)
-	hint.size = Vector2(255, 16)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	layer.add_child(hint)
 	_menu_button = Button.new()
-	_menu_button.text = "ESC  MENU"
+	_menu_button.text = "MENU"
 	_menu_button.tooltip_text = "Voltar à tela inicial"
 	_menu_button.position = Vector2(520, 5)
 	PixelStyle.style_button(_menu_button)
@@ -476,6 +478,22 @@ func _build_interface() -> void:
 	_minimap.position = Vector2(485, 64)
 	_minimap.size = Vector2(146, 100)
 	layer.add_child(_minimap)
+	_interaction_prompt = PanelContainer.new()
+	_interaction_prompt.position = Vector2(165, 337)
+	_interaction_prompt.size = Vector2(310, 18)
+	_interaction_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hint_style := StyleBoxFlat.new()
+	hint_style.bg_color = Color("102135")
+	hint_style.border_color = PixelStyle.TEAL
+	hint_style.set_border_width_all(1)
+	hint_style.anti_aliasing = false
+	_interaction_prompt.add_theme_stylebox_override("panel", hint_style)
+	hint = _make_label("", PixelStyle.TEXT_SIZE, Color("fff2bd"))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_interaction_prompt.add_child(hint)
+	layer.add_child(_interaction_prompt)
+	_interaction_prompt.hide()
 
 	dialogue = PanelContainer.new()
 	dialogue.position = Vector2(55, 65)
@@ -522,6 +540,7 @@ func _make_label(value: String, font_size: int, color: Color) -> Label:
 
 
 func _show_dialogue(title: String, body: String, choices: Array) -> void:
+	pilot.stop()
 	for child in dialogue_buttons.get_children():
 		dialogue_buttons.remove_child(child)
 		child.queue_free()
@@ -538,6 +557,7 @@ func _show_dialogue(title: String, body: String, choices: Array) -> void:
 	dialogue.show()
 	_fit_dialogue.call_deferred()
 	_minimap.hide()
+	_interaction_prompt.hide()
 	if dialogue_buttons.get_child_count() > 0:
 		dialogue_buttons.get_child(0).grab_focus()
 
