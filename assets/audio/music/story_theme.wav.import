@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://b54wj0wjk1pkv"
-path="res://.godot/imported/boss_phase.wav-6cf03c0a06d8ed0b53f17860777f3167.sample"
+path="res://.godot/imported/story_theme.wav-a436cd072a788e0a8f04bbfda1e5d6d0.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/boss_phase.wav"
-dest_files=["res://.godot/imported/boss_phase.wav-6cf03c0a06d8ed0b53f17860777f3167.sample"]
+source_file="res://assets/audio/music/story_theme.wav"
+dest_files=["res://.godot/imported/story_theme.wav-a436cd072a788e0a8f04bbfda1e5d6d0.sample"]
 
 [params]
 

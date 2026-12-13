@@ -31,6 +31,8 @@ const STAT_SHIELD_RECHARGE := &"shield_recharge_mult"
 @export var invulnerability_time: float = 2.0
 @export var shield_recharge_delay: float = 4.0
 @export var shield_recharge_time: float = 2.4
+## Duração das cargas extras do Escudo Solar (ultimate).
+@export var ultimate_shield_duration: float = 8.0
 @export_range(0.1, 2.0, 0.05) var weapon_fire_rate_scale := 0.8
 @export var arena_rect: Rect2 = Rect2(36.0, 86.0, 1208.0, 546.0)
 
@@ -46,6 +48,9 @@ var _dash_direction: Vector2 = Vector2.UP
 var _aim_direction: Vector2 = Vector2.UP
 var _shield_recharge_timer: float = 0.0
 var _shield_recharge_progress: float = 0.0
+var _ultimate_shield_time: float = 0.0
+## Quantas das cargas atuais são extras do Escudo Solar.
+var _ultimate_shield_extra: int = 0
 var _stats: Dictionary = {}
 var _weapon: Node2D = null
 
@@ -91,6 +96,7 @@ func _physics_process(delta: float) -> void:
 	_invulnerable = maxf(0.0, _invulnerable - delta)
 	_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
 	_update_shield_regen(delta)
+	_update_ultimate_shield(delta)
 	_update_invulnerability_visual()
 
 	if _controls_enabled:
@@ -183,6 +189,22 @@ func _update_shield_regen(delta: float) -> void:
 		queue_redraw()
 
 
+## As cargas extras do Escudo Solar que sobrarem somem quando o tempo acaba.
+func _update_ultimate_shield(delta: float) -> void:
+	if _ultimate_shield_extra <= 0:
+		_ultimate_shield_time = 0.0
+		return
+	_ultimate_shield_time = maxf(0.0, _ultimate_shield_time - delta)
+	if _ultimate_shield_time <= 0.0:
+		shield = maxi(0, shield - _ultimate_shield_extra)
+		_ultimate_shield_extra = 0
+		_emit_shield()
+
+
+func get_ultimate_shield_time() -> float:
+	return _ultimate_shield_time
+
+
 func _update_invulnerability_visual() -> void:
 	if _invulnerable > 0.0:
 		modulate.a = 0.45 + 0.55 * absf(sin(_invulnerable * 26.0))
@@ -203,6 +225,8 @@ func take_damage(amount: int = 1) -> void:
 	if shield > 0:
 		var absorbed := mini(shield, remaining)
 		shield -= absorbed
+		# O dano gasta primeiro as cargas extras do Escudo Solar.
+		_ultimate_shield_extra = maxi(0, _ultimate_shield_extra - absorbed)
 		remaining -= absorbed
 		_emit_shield()
 		AudioManager.play_sfx("shield_break" if shield == 0 else "shield_off", -12.0, 0.0)
@@ -223,6 +247,8 @@ func _lose_life() -> void:
 		_die()
 		return
 	shield = _shield_max_charges()
+	_ultimate_shield_extra = 0
+	_ultimate_shield_time = 0.0
 	_emit_shield()
 	_invulnerable = invulnerability_time
 	_shield_recharge_timer = shield_recharge_delay
@@ -279,7 +305,10 @@ func grant_ultimate_shield(amount: float) -> void:
 	if not _alive or amount <= 0.0:
 		return
 	var charges := maxi(1, ceili(amount / 20.0))
-	shield += charges
+	# Não acumula com um Escudo Solar anterior: troca as extras que sobraram e renova o tempo.
+	shield = shield - _ultimate_shield_extra + charges
+	_ultimate_shield_extra = charges
+	_ultimate_shield_time = ultimate_shield_duration
 	_emit_shield()
 	queue_redraw()
 
@@ -379,9 +408,15 @@ func _draw() -> void:
 	if not _alive:
 		return
 
-	if shield > 0:
-		var ring_alpha := 0.18 + 0.08 * float(mini(shield, 4))
-		draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 48, Color(0.35, 0.85, 1.0, ring_alpha), 2.0)
+	if _ultimate_shield_extra > 0:
+		# Anel dourado do Escudo Solar; pisca nos últimos 2 segundos.
+		var blink := _ultimate_shield_time > 2.0 or fmod(_ultimate_shield_time, 0.3) > 0.12
+		if blink:
+			var pulse := 0.5 + 0.5 * sin(_ultimate_shield_time * 6.0)
+			draw_arc(Vector2.ZERO, 33.0, 0.0, TAU, 48, Color(1.0, 0.78, 0.32, 0.55 + 0.3 * pulse), 3.0)
+			for i in _ultimate_shield_extra:
+				var angle := _ultimate_shield_time * 1.5 + TAU * float(i) / float(_ultimate_shield_extra)
+				draw_circle(Vector2(cos(angle), sin(angle)) * 33.0, 4.0, Color(1.0, 0.95, 0.8, 0.95))
 
 	if _invulnerable > 0.0:
 		draw_arc(Vector2.ZERO, 29.0, -0.4, 2.2, 20, Color(1.0, 1.0, 1.0, 0.7), 1.5)

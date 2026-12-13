@@ -110,6 +110,15 @@ offset_right = 1240.0
 offset_bottom = 658.0
 text = "Como jogar"
 
+[node name="MessengerButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 620.0
+offset_top = 615.0
+offset_right = 1028.0
+offset_bottom = 658.0
+mouse_default_cursor_shape = 2
+text = "PARTE 2  ·  MENSAGEIRO DO FUTURO"
+
 [node name="TutorialPanel" type="Control" parent="."]
 visible = false
 layout_mode = 1

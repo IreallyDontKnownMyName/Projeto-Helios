@@ -171,7 +171,6 @@ func _die() -> void:
 		effect.duration = 0.28
 		get_parent().add_child(effect)
 		effect.global_position = global_position
-	AudioManager.play_sfx("explosion_small", -17.0, 0.10)
 	_on_death()
 	died.emit(self)
 	var game_state := get_node_or_null("/root/GameState")

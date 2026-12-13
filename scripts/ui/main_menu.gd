@@ -3,6 +3,7 @@ extends Control
 
 const INTRO := preload("res://scripts/ui/intro.gd")
 const GAME_PATH := "res://scenes/ui/UltimateSelect.tscn"
+const MESSENGER_PATH := "res://scenes/messenger/Messenger.tscn"
 const LAVA_FRAMES := 64
 const STAR_FRAMES := 66
 const FRAME_TIME := 0.08
@@ -13,6 +14,7 @@ const FRAME_TIME := 0.08
 @onready var _settings_button: Button = $ConfiguracoesButton
 @onready var _quit_button: Button = $SairButton
 @onready var _tutorial_button: Button = $TutorialButton
+@onready var _messenger_button: Button = $MessengerButton
 @onready var _tutorial_panel: Control = $TutorialPanel
 @onready var _close_tutorial_button: Button = $TutorialPanel/Center/Card/Margin/Content/CloseButton
 @onready var _settings_panel: Control = $SettingsPanel
@@ -34,6 +36,7 @@ func _ready() -> void:
 	_settings_button.pressed.connect(_on_settings_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_tutorial_button.pressed.connect(_on_tutorial_pressed)
+	_messenger_button.pressed.connect(_on_messenger_pressed)
 	_close_tutorial_button.pressed.connect(_on_close_tutorial_pressed)
 	_close_settings_button.pressed.connect(_on_close_settings_pressed)
 	_fullscreen_toggle.toggled.connect(_on_fullscreen_toggled)
@@ -47,6 +50,7 @@ func _ready() -> void:
 	_style_hit_button(_settings_button)
 	_style_hit_button(_quit_button)
 	_style_dialog_button(_tutorial_button)
+	_style_dialog_button(_messenger_button)
 	_style_dialog_button(_close_tutorial_button)
 	_style_dialog_button(_close_settings_button)
 	_style_dialog_button(_reset_button)
@@ -78,6 +82,11 @@ func _on_tutorial_pressed() -> void:
 	AudioManager.play_sfx("ui_click", -8.0)
 	_tutorial_panel.visible = true
 	_close_tutorial_button.grab_focus()
+
+
+func _on_messenger_pressed() -> void:
+	AudioManager.play_sfx("ui_click", -8.0)
+	get_tree().change_scene_to_file(MESSENGER_PATH)
 
 
 func _on_close_tutorial_pressed() -> void:

@@ -44,7 +44,9 @@ func _physics_process(delta: float) -> void:
 	_travelled += step.length()
 	if _blocked_by_obstacle():
 		return
-	for enemy in WeaponCombat.enemies_on_segment(get_tree(), from, global_position, radius):
+	# Projéteis explosivos têm espoleta de proximidade: explodem ao passar perto.
+	var detect_radius := radius if explode_radius <= 0.0 else maxf(radius, explode_radius * 0.5)
+	for enemy in WeaponCombat.enemies_on_segment(get_tree(), from, global_position, detect_radius):
 		if enemy in _already_hit:
 			continue
 		_already_hit.append(enemy)

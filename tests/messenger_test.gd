@@ -54,6 +54,14 @@ func _ready() -> void:
 	check(city.manager.done.detect and city.manager.preparation() == 33, "monitoramento conclui uma vez")
 	city.manager.activate_instrument("sensor_sun")
 	check(city.manager.preparation() == 33, "instrumento nao duplica progresso")
+	city._travel("observatory")
+	await get_tree().create_timer(0.5).timeout
+	check(city.area == "observatory" and city._minimap._area == "observatory", "rota atualiza o cenário e o minimapa")
+	check(city.markers.size() == 5, "observatório mostra apenas seus pontos e a saída")
+	city._start_briefing("forecast")
+	city._answer(0)
+	check(city._question_index == 0 and city.dialogue_title.text == "REVEJA A DECISÃO", "erro explica o conceito e mantém a pergunta")
+	_complete_briefing(city, "forecast")
 	city._student()
 	city._student_alerts()
 	city._close_dialogue()
@@ -61,6 +69,10 @@ func _ready() -> void:
 		city._interact(id)
 		city._close_dialogue()
 	check(city.manager.done.communicate and city.manager.preparation() == 67, "alertas completam segunda missao")
+	city._load_area("district", Vector2(122, 280))
+	_complete_briefing(city, "broadcast")
+	_complete_briefing(city, "safety")
+	city._load_area("station", Vector2(320, 150))
 	city._engineer()
 	city._energy_screen()
 	city._toggle_energy("hospital")
@@ -73,7 +85,28 @@ func _ready() -> void:
 	city._confirm_energy()
 	check(city.manager.done.prevent and city.manager.preparation() == 100, "priorizar servicos conclui terceira missao")
 	city._close_dialogue()
+	check(not city.ended, "tempestade aguarda todos os exercícios")
+	_complete_briefing(city, "grid")
 	check(city.ended and city.world.storm, "tempestade abre encerramento")
 	game.queue_free()
 	await get_tree().process_frame
+	get_tree().current_scene = null
+	get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")
+	await get_tree().scene_changed
+	var button := get_tree().current_scene.get_node("MessengerButton") as Button
+	check(button.visible and not button.disabled, "menu mostra o acesso direto à Parte 2")
+	button.pressed.emit()
+	await get_tree().scene_changed
+	check(get_tree().current_scene.scene_file_path == "res://scenes/messenger/Messenger.tscn", "atalho abre o capítulo do Mensageiro")
 	get_tree().quit(1 if failures else 0)
+
+
+func _complete_briefing(city: Control, id: String) -> void:
+	city._start_briefing(id)
+	var questions: Array = city.Briefings.BRIEFINGS[id][1]
+	for index in questions.size():
+		city._answer(questions[index][2])
+		var button := city.dialogue_buttons.get_child(0) as Button
+		button.pressed.emit()
+	check(city._completed_briefings.has(id), "conclui questionário " + id)
+	city._close_dialogue()

@@ -17,7 +17,7 @@ func _ready() -> void:
 	AudioManager.play_music("menu")
 	_setup_choice(_pulse_button, "pulse", "Pulso Solar", "Causa dano ao redor da nave e dissipa projéteis.", "ultimate_pulse", Color("ffcf5c"), "1")
 	_setup_choice(_beam_button, "beam", "Raio Solar", "Dispara um feixe forte na direção da mira.", "weapon_laser_lance", Color("ff7a59"), "2")
-	_setup_choice(_shield_button, "shield", "Escudo Solar", "Reforça o escudo por um breve período.", "powerup_shield", Color("58c8ff"), "3")
+	_setup_choice(_shield_button, "shield", "Escudo Solar", "+2 cargas de escudo extras por 8 segundos.", "powerup_shield", Color("58c8ff"), "3")
 	_pulse_button.grab_focus()
 	_style_button(_back_button, Color("5f7890"))
 	_back_button.pressed.connect(_back)

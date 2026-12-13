@@ -51,11 +51,11 @@ continua disponível para todas as armas.
 
 ## Parte 2 — O Mensageiro do Futuro
 
-Depois do último Legado Solar, tente a extração em Alfa Centauri e siga a introdução do retorno à Terra. Para testar o capítulo diretamente no Godot, abra `scenes/messenger/Messenger.tscn` e pressione **F6**.
+Selecione **Parte 2 · Mensageiro do Futuro** no menu para ir direto ao capítulo. Pela campanha, tente a extração em Alfa Centauri após o último Legado Solar e siga a introdução do retorno à Terra.
 
-Mova Elias com **WASD ou as setas** e pressione **E** perto de pessoas e objetos. Converse com a cientista e ative os três instrumentos. Com o estudante, distribua alertas na escola, nas moradias e na central. Com a gestora, distribua as três unidades de energia entre os serviços essenciais. Uma escolha incorreta pode ser reorganizada.
+Mova Elias com **WASD ou as setas** e pressione **E** perto de pessoas, terminais e saídas. Use o minimapa para navegar entre a praça, o observatório, o bairro e a subestação. Converse com a equipe, ative três instrumentos, leve três avisos e reserve energia para os serviços essenciais.
 
-O marcador de preparação chega a 100% ao concluir as três missões. A simulação apresenta conceitos simplificados de monitoramento, comunicação e priorização de infraestrutura.
+Conclua os quatro exercícios de cenário, com três perguntas cada. As respostas recebem explicações e podem ser revistas. A tempestade chega quando as missões e os exercícios terminam. O capítulo foi pensado para o ensino médio, com base nas referências da [NOAA sobre clima espacial](https://www.spaceweather.gov/impacts), da [NASA sobre tempestades solares](https://science.nasa.gov/sun/solar-storms-and-flares/), da [FEMA sobre preparação para apagões](https://www.ready.gov/power-outages) e do [Departamento de Energia dos EUA sobre redes locais resilientes](https://www.energy.gov/cmei/systems/resilient-distribution-systems-powered-solar-energy).
 
 ## Progresso permanente e save
 

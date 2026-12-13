@@ -18,6 +18,15 @@ const ATTACK_CROSS := 5
 @export var projectile_damage: int = 1
 @export var projectile_speed: float = 180.0
 @export_range(0.3, 1.0, 0.05) var attack_recovery_scale := 1.0
+## Movimento lateral em px/s (0 desliga). O chefe desliza de um lado a outro.
+@export var sway_speed: float = 0.0
+## Distância máxima para cada lado a partir da posição inicial.
+@export var sway_range: float = 360.0
+## Abaixo desta fração de vida o chefe entra em fúria.
+@export var enrage_threshold: float = 0.25
+## Na fúria, a pausa entre ataques é multiplicada por isto e o movimento acelera.
+@export var enrage_recovery_scale: float = 0.65
+@export var enrage_sway_scale: float = 1.6
 
 var health: float
 var phase: int = 1
@@ -30,6 +39,10 @@ var warning_kind: int = -1
 var bullets: Array[Node2D] = []
 var dead: bool = false
 var player: Node2D
+var enraged := false
+var _sway_origin_x := 0.0
+var _sway_phase := 0.0
+var _sway_ready := false
 var phase_time := 0.0
 var flame_damage_timer := 0.0
 var spiral_timer := 0.0
@@ -112,6 +125,8 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player") as Node2D
 	_prune_projectiles()
+	_update_sway(delta)
+	_update_enrage()
 	if phase == 3:
 		_update_final_phase(delta)
 	if warning_kind >= 0:
@@ -120,12 +135,39 @@ func _process(delta: float) -> void:
 			_fire_warned()
 			warning_kind = -1
 			# O próximo aviso espera a espiral atual terminar.
-			attack_timer = (1.45 if phase < 3 else 2.4) * attack_recovery_scale
+			attack_timer = (1.45 if phase < 3 else 2.4) * attack_recovery_scale * (enrage_recovery_scale if enraged else 1.0)
 	else:
 		attack_timer -= delta
 		if attack_timer <= 0.0 and spiral_remaining == 0 and is_instance_valid(player):
 			_prepare_attack()
 	queue_redraw()
+
+## Desliza de um lado a outro (seno suave), sem sair da arena.
+func _update_sway(delta: float) -> void:
+	if sway_speed <= 0.0 or sway_range <= 0.0:
+		return
+	if not _sway_ready:
+		_sway_origin_x = position.x
+		_sway_ready = true
+	var speed := sway_speed * (enrage_sway_scale if enraged else 1.0)
+	_sway_phase += delta * speed / sway_range
+	var x := _sway_origin_x + sin(_sway_phase) * sway_range
+	var margin := get_hit_radius()
+	var parent_x := global_position.x - position.x
+	position.x = clampf(x, arena_rect.position.x + margin - parent_x, arena_rect.end.x - margin - parent_x)
+
+
+## Fúria: abaixo de enrage_threshold ataca mais rápido, se move mais rápido e fica avermelhado.
+func _update_enrage() -> void:
+	if not enraged and health <= max_health * enrage_threshold:
+		enraged = true
+		var audio := get_node_or_null("/root/AudioManager")
+		if audio != null:
+			audio.call("play_sfx", "boss_phase", -4.0, 0.0)
+	if enraged:
+		var pulse := 0.5 + 0.5 * sin(elapsed * 9.0)
+		modulate = Color(1.0 + 0.35 * pulse, 0.75 - 0.2 * pulse, 0.7 - 0.2 * pulse)
+
 
 func _prepare_attack() -> void:
 	warning_angle = spiral_base_angle if phase == 3 else global_position.angle_to_point(player.global_position)
@@ -234,32 +276,35 @@ func _draw() -> void:
 		draw_rect(Rect2(to_local(Vector2(arena_rect.position.x, safe.end.y)), Vector2(arena_rect.size.x, arena_rect.end.y - safe.end.y)), flame)
 		draw_rect(Rect2(to_local(Vector2(arena_rect.position.x, safe.position.y)), Vector2(safe.position.x - arena_rect.position.x, safe.size.y)), flame)
 		draw_rect(Rect2(to_local(Vector2(safe.end.x, safe.position.y)), Vector2(arena_rect.end.x - safe.end.x, safe.size.y)), flame)
-		draw_rect(Rect2(to_local(safe.position), safe.size), Color(1.0, 0.25, 0.05, 0.8), false, 5.0)
 		if phase_time < 3.0:
 			draw_rect(Rect2(to_local(arena_rect.position + arena_rect.size * 0.2), arena_rect.size * 0.6), Color(1.0, 0.65, 0.1, 0.7), false, 3.0)
 		if fmod(phase_time, 8.0) < 2.0:
-			draw_arc(Vector2.ZERO, 52.0, 0.0, TAU, 32, Color.WHITE, 5.0)
-	draw_arc(Vector2.ZERO, 45.0, 0.0, TAU, 40, Color.WHITE, 3.0)
-	for i in range(phase):
-		draw_circle(Vector2.from_angle(elapsed + i * TAU / phase) * 24.0, 5.0, Color.WHITE)
-	if warning_kind >= 0:
-		var direction := Vector2.from_angle(warning_angle)
-		if warning_kind == 0:
-			draw_arc(Vector2.ZERO, 70.0, warning_angle - 0.52, warning_angle + 0.52, 20, Color.CYAN, 5.0)
-		elif warning_kind == 1:
-			draw_line(Vector2.ZERO, direction.rotated(-0.5) * 700.0, Color(1.0, 0.8, 0.2, 0.7), 3.0)
-			draw_line(Vector2.ZERO, direction.rotated(0.5) * 700.0, Color(1.0, 0.8, 0.2, 0.7), 3.0)
-		elif warning_kind == ATTACK_CROSS:
+			draw_rect(Rect2(-4, -52, 8, 4), Color("ffce68"))
+
+	# Os avisos direcionais dispensam contornos em volta do corpo.
+	var warn := Color(1.0, 0.74, 0.3, 0.7)
+	var direction := Vector2.from_angle(warning_angle)
+	match warning_kind:
+		0:
+			draw_line(direction * 54.0, direction * 105.0, Color.CYAN, 4.0)
+		1:
+			for offset in [-0.5, 0.5]:
+				var edge := direction.rotated(offset)
+				draw_line(edge * 49.0, edge * 700.0, warn, 3.0)
+		ATTACK_CROSS:
 			for arm in range(4):
-				draw_line(Vector2.ZERO, direction.rotated(arm * PI * 0.5) * 500.0, Color(1.0, 0.65, 0.25, 0.6), 4.0)
-		elif warning_kind == 3:
-			draw_arc(Vector2.ZERO, 75.0, 0.0, TAU, 40, Color(1.0, 0.3, 0.3, 0.7), 4.0)
-			# As faixas ciano indicam as duas brechas entre os braços da espiral.
-			var arc_end := warning_angle + float(SPIRAL_STEPS - 1) * SPIRAL_ANGLE_STEP
-			for offset in [0.0, PI]:
-				draw_arc(Vector2.ZERO, 82.0, arc_end + offset, warning_angle + PI + offset, 20, Color.CYAN, 6.0)
-		else:
-			draw_arc(Vector2.ZERO, 60.0, 0.0, TAU, 40, Color(1.0, 0.8, 0.2), 3.0)
+				var ray := direction.rotated(arm * PI * 0.5)
+				draw_line(ray * 49.0, ray * 500.0, warn, 3.0)
+		2:
+			var pulse := Color(1.0, 0.72, 0.25, 0.75)
+			for ray_index in range(8):
+				var ray := direction.rotated(ray_index * TAU / 8.0)
+				draw_line(ray * 55.0, ray * 73.0, pulse, 2.0)
+		3:
+			var last_angle := float(SPIRAL_STEPS - 1) * SPIRAL_ANGLE_STEP
+			var gap := direction.rotated((last_angle + PI) * 0.5)
+			for side in [-1.0, 1.0]:
+				draw_line(gap * 53.0 * side, gap * 105.0 * side, Color.CYAN, 4.0)
 
 func _show_panels() -> bool:
 	return true

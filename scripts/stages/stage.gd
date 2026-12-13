@@ -46,9 +46,10 @@ const STAGE_DATA := {
 	1: {
 		"name": "Cinturão das Cinzas",
 		"boss_name": "Coletor-Mãe",
-		"boss_health": 1800.0,
-		"boss_projectile_speed": 278.0,
-		"boss_attack_recovery_scale": 0.42,
+		"boss_health": 2500.0,
+		"boss_projectile_speed": 300.0,
+		"boss_attack_recovery_scale": 0.52,
+		"boss_sway_speed": 110.0,
 		"backdrop": Color("070c15"),
 		"accent": Color("ffb45c"),
 		"powerup_choices": 2,
@@ -61,9 +62,10 @@ const STAGE_DATA := {
 	2: {
 		"name": "Coroa de Vidro",
 		"boss_name": "Rainha das Marés",
-		"boss_health": 2600.0,
-		"boss_projectile_speed": 305.0,
-		"boss_attack_recovery_scale": 0.38,
+		"boss_health": 3400.0,
+		"boss_projectile_speed": 330.0,
+		"boss_attack_recovery_scale": 0.50,
+		"boss_sway_speed": 140.0,
 		"backdrop": Color("0b0718"),
 		"accent": Color("9d7bff"),
 		"powerup_choices": 2,
@@ -76,9 +78,10 @@ const STAGE_DATA := {
 	3: {
 		"name": "Coração da Fornalha",
 		"boss_name": "Guardião do Periastro",
-		"boss_health": 3400.0,
-		"boss_projectile_speed": 324.0,
-		"boss_attack_recovery_scale": 0.35,
+		"boss_health": 5200.0,
+		"boss_projectile_speed": 350.0,
+		"boss_attack_recovery_scale": 0.50,
+		"boss_sway_speed": 90.0,
 		"backdrop": Color("170609"),
 		"accent": Color("ff6a3d"),
 		"powerup_choices": 0,
@@ -320,6 +323,7 @@ func _spawn_boss() -> void:
 	_set_optional_property(instance, "max_health", float(_data.get("boss_health", 600.0)))
 	_set_optional_property(instance, "projectile_speed", float(_data.get("boss_projectile_speed", 180.0)))
 	_set_optional_property(instance, "attack_recovery_scale", float(_data.get("boss_attack_recovery_scale", 1.0)))
+	_set_optional_property(instance, "sway_speed", float(_data.get("boss_sway_speed", 0.0)))
 	if stage_index == 1:
 		_set_optional_property(instance, "drone_scene", ENEMY_SCENES["drone"])
 	elif stage_index == 2:

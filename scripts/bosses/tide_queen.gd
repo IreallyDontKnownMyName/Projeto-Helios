@@ -81,6 +81,6 @@ func _draw() -> void:
 	if dead:
 		return
 	if warning_kind == 4:
-		draw_line(to_local(Vector2(arena_rect.position.x, arc_y)), to_local(Vector2(arena_rect.end.x, arc_y)), Color(1.0, 0.8, 0.2, 0.7), 5.0)
+		draw_line(to_local(Vector2(arena_rect.position.x, arc_y)), to_local(Vector2(arena_rect.end.x, arc_y)), Color(1.0, 0.8, 0.2, 0.7), 4.0)
 	if arc_active > 0.0:
 		draw_line(to_local(Vector2(arena_rect.position.x, arc_y)), to_local(Vector2(arena_rect.end.x, arc_y)), Color.CYAN, 25.0)
