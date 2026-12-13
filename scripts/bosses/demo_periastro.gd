@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 	invulnerability = maxf(0.0, invulnerability - delta)
 	shot_flash = maxf(0.0, shot_flash - delta)
 	effect_time = maxf(0.0, effect_time - delta)
-	if Input.is_key_pressed(KEY_SPACE):
+	if Input.is_key_pressed(KEY_Q):
 		var targets: Array[Node] = [boss]
 		ultimate.activate(pilot.global_position, pilot.global_position.direction_to(get_global_mouse_position()), targets)
 	shot_timer -= delta
@@ -87,7 +87,7 @@ func _process(delta: float) -> void:
 		var along := target.dot(direction)
 		var perpendicular := absf(target.cross(direction))
 		if along > 0.0 and perpendicular < 40.0:
-			boss.take_damage(12.0)
+			boss.take_damage(12.0, pilot.global_position)
 	queue_redraw()
 
 func hurt(amount: float) -> void:
@@ -138,7 +138,7 @@ func _draw() -> void:
 	if shot_flash > 0.0:
 		draw_line(shot_from, shot_to, Color.CYAN, 2.0)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | botão esquerdo: disparar | R: reiniciar após fim", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d  Escudo: %d  Chefe: %d/%d  Fase: %d  Ultimate: %s (%.1fs) — ESPAÇO" % [player_health, player_shield, boss_health, boss_max, phase, ultimate.selected, ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d  Escudo: %d  Chefe: %d/%d  Fase: %d  Ultimate: %s (%.1fs) — Q" % [player_health, player_shield, boss_health, boss_max, phase, ultimate.selected, ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if choosing:
 		draw_string(ThemeDB.fallback_font, Vector2(100, 330), "Escolha sua ultimate: 1 Pulso | 2 Raio Solar | 3 Escudo", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
