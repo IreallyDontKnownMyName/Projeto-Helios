@@ -298,35 +298,6 @@ func _draw() -> void:
 		draw_rect(Rect2(to_local(Vector2(arena_rect.position.x, safe.end.y)), Vector2(arena_rect.size.x, arena_rect.end.y - safe.end.y)), flame)
 		draw_rect(Rect2(to_local(Vector2(arena_rect.position.x, safe.position.y)), Vector2(safe.position.x - arena_rect.position.x, safe.size.y)), flame)
 		draw_rect(Rect2(to_local(Vector2(safe.end.x, safe.position.y)), Vector2(arena_rect.end.x - safe.end.x, safe.size.y)), flame)
-		if phase_time < 3.0:
-			draw_rect(Rect2(to_local(arena_rect.position + arena_rect.size * 0.2), arena_rect.size * 0.6), Color(1.0, 0.65, 0.1, 0.7), false, 3.0)
-		if fmod(phase_time, 8.0) < 2.0:
-			draw_rect(Rect2(-4, -52, 8, 4), Color("ffce68"))
-
-	# Os avisos direcionais dispensam contornos em volta do corpo.
-	var warn := Color(1.0, 0.74, 0.3, 0.7)
-	var direction := Vector2.from_angle(warning_angle)
-	match warning_kind:
-		0:
-			draw_line(direction * 54.0, direction * 105.0, Color.CYAN, 4.0)
-		1:
-			for offset in [-0.5, 0.5]:
-				var edge := direction.rotated(offset)
-				draw_line(edge * 49.0, edge * 700.0, warn, 3.0)
-		ATTACK_CROSS:
-			for arm in range(4):
-				var ray := direction.rotated(arm * PI * 0.5)
-				draw_line(ray * 49.0, ray * 500.0, warn, 3.0)
-		2:
-			var pulse := Color(1.0, 0.72, 0.25, 0.75)
-			for ray_index in range(8):
-				var ray := direction.rotated(ray_index * TAU / 8.0)
-				draw_line(ray * 55.0, ray * 73.0, pulse, 2.0)
-		3:
-			var last_angle := float(SPIRAL_STEPS - 1) * SPIRAL_ANGLE_STEP
-			var gap := direction.rotated((last_angle + PI) * 0.5)
-			for side in [-1.0, 1.0]:
-				draw_line(gap * 53.0 * side, gap * 105.0 * side, Color.CYAN, 4.0)
 
 ## Escudo giratório: lado ciano virado para fora, deitado sobre o círculo.
 func _draw_shield_panel(angle: float) -> void:

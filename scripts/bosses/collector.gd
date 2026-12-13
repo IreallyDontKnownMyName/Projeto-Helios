@@ -80,18 +80,6 @@ func _has_panels() -> bool:
 	return true
 
 
-func _draw() -> void:
-	super._draw()
-	if dead or summon_warning <= 0.0:
-		return
-	for point in summon_points:
-		var center := to_local(point)
-		var color := Color(1.0, 0.78, 0.27, 0.9)
-		for side in [-1.0, 1.0]:
-			var start := center + Vector2(18.0 * side, -8.0)
-			draw_line(start, start + Vector2(-7.0 * side, 8.0), color, 2)
-			draw_line(start + Vector2(-7.0 * side, 8.0), start + Vector2(0.0, 16.0), color, 2)
-
 func _can_summon() -> bool:
 	return true
 
