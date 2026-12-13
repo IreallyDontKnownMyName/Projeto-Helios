@@ -127,6 +127,26 @@ func run_checks() -> void:
 	check(demo.ended and not demo.boss.is_processing(), "fim interrompe chefe")
 	demo.queue_free()
 	await process_frame
+	var phase_cases := [
+		{"boss_key": KEY_7, "phase_key": KEY_5, "expected": 2},
+		{"boss_key": KEY_8, "phase_key": KEY_6, "expected": 2},
+		{"boss_key": KEY_9, "phase_key": KEY_5, "expected": 2},
+		{"boss_key": KEY_9, "phase_key": KEY_6, "expected": 3},
+	]
+	for test_case in phase_cases:
+		var preview = load("res://scenes/bosses/demo_periastro.tscn").instantiate()
+		root.add_child(preview)
+		var choose_key := InputEventKey.new()
+		choose_key.pressed = true
+		choose_key.keycode = test_case.boss_key
+		preview._unhandled_input(choose_key)
+		choose_key.keycode = test_case.phase_key
+		preview._unhandled_input(choose_key)
+		choose_key.keycode = KEY_1
+		preview._unhandled_input(choose_key)
+		check(preview.phase == test_case.expected, "atalho inicia chefe na fase esperada")
+		preview.queue_free()
+		await process_frame
 	player = Node2D.new()
 	player.position = Vector2(640, 500)
 	root.add_child(player)

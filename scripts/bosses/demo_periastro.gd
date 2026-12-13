@@ -28,6 +28,7 @@ var effect_origin := Vector2.ZERO
 var effect_direction := Vector2.UP
 var effect_kind: StringName = &""
 var boss_name := "Guardião"
+var starting_phase := 1
 
 func _ready() -> void:
 	_start()
@@ -111,6 +112,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_9:
 				if boss_name != "Guardião":
 					_switch_boss(BOSS_SCENE, "Guardião")
+			KEY_4: starting_phase = 1
+			KEY_5: starting_phase = 2
+			KEY_6: starting_phase = 3 if boss_name == "Guardião" else 2
 			KEY_1: _choose(&"pulse")
 			KEY_2: _choose(&"beam")
 			KEY_3: _choose(&"shield")
@@ -159,6 +163,9 @@ func _end_encounter(message: String) -> void:
 
 func _choose(id: StringName) -> void:
 	if ultimate.choose(id):
+		if starting_phase > 1:
+			var target_ratio := 0.70 if starting_phase == 3 else (0.45 if boss_name == "Guardião" else 0.60)
+			boss.take_damage(boss.max_health * target_ratio)
 		choosing = false
 		boss.set_process(true)
 
@@ -183,6 +190,7 @@ func _switch_boss(scene: PackedScene, label: String) -> void:
 	boss_max = boss.max_health
 	phase = boss.phase
 	boss_name = label
+	starting_phase = mini(starting_phase, 3 if label == "Guardião" else 2)
 
 func _on_summon(scene: PackedScene, where: Vector2) -> void:
 	if ended or scene == null:
@@ -216,6 +224,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(100, 330), "Escolha sua ultimate: 1 Pulso | 2 Raio Solar | 3 Escudo", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 410), "Chefe: %s — 7 Coletor | 8 Rainha | 9 Guardião" % boss_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(100, 445), "Fase inicial: %d — 4: fase 1 | 5: fase 2 | 6: fase 3 (Guardião)" % starting_phase, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 	if not status.is_empty():
 		draw_string(ThemeDB.fallback_font, Vector2(350, 360), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 
