@@ -18,3 +18,6 @@ Tiles 64×64 gerados proceduralmente por `tools/tilegen/gerador_procedural.py` e
 2. Na aba TileSet, adicione os PNGs do estágio como fontes de atlas (um arquivo por fonte).
 3. Adicione uma **Physics Layer** ao TileSet usando a camada 1 (mundo, conforme o contrato em docs/BRANCHES_E_TAREFAS.md) e pinte a colisão dos tiles de parede, borda e obstáculo.
 4. Em Project Settings → Rendering → Textures, use **Default Texture Filter = Nearest** para não borrar os pixels.
+
+## Onde estão em uso
+`scripts/stages/stage_tiles.gd` desenha as paredes em volta da arena de cada estágio: miolo alternando `parede_1` e `parede_2`, a borda virada para a arena e 4 obstáculos decorativos sobre a parede de baixo. É só visual; a área jogável continua definida pelo `arena_rect` do Player e dos chefes. `stage.gd` cria esse nó em `_add_tile_walls()`.
