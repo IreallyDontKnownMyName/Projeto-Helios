@@ -51,12 +51,18 @@ func run_checks() -> void:
 	await process_frame
 	check(restarted.powerup_open and paused and restarted.powerup_screen != null, "tecla P abre tela real durante a partida")
 	if restarted.powerup_screen != null:
+		var remaining_before: float = restarted.ultimate.remaining
+		var boss_elapsed_before: float = restarted.boss.elapsed
+		for i in range(3):
+			await physics_frame
+		check(restarted.ultimate.remaining == remaining_before and restarted.boss.elapsed == boss_elapsed_before, "powerup pausa recarga e comportamento do chefe")
 		restarted.powerup_screen._process(0.6)
 		var select_event := InputEventKey.new()
 		select_event.pressed = true
 		select_event.keycode = KEY_1
 		select_event.physical_keycode = KEY_1
 		Input.parse_input_event(select_event)
+		await process_frame
 		await process_frame
 		check(not restarted.powerup_open and not paused and RunLoadout.powerups.size() == 1, "tecla 1 escolhe melhoria e retoma o jogo")
 	restarted.boss.take_damage(10000.0)
@@ -70,6 +76,34 @@ func run_checks() -> void:
 	await process_frame
 	var after_victory = current_scene
 	check(is_instance_valid(after_victory) and after_victory != restarted and after_victory.choosing and RunLoadout.powerups.is_empty(), "reinício por teclado após vitória limpa melhorias")
+	var sequence_event := InputEventKey.new()
+	sequence_event.pressed = true
+	sequence_event.keycode = KEY_T
+	after_victory._unhandled_input(sequence_event)
+	sequence_event.keycode = KEY_1
+	after_victory._unhandled_input(sequence_event)
+	after_victory.boss.take_damage(10000.0)
+	await process_frame
+	await process_frame
+	check(paused and after_victory.reward_open and after_victory.reward_screen != null, "recompensa real abre e pausa sequência")
+	var advance_event := InputEventKey.new()
+	advance_event.pressed = true
+	advance_event.keycode = KEY_ENTER
+	advance_event.physical_keycode = KEY_ENTER
+	Input.parse_input_event(advance_event)
+	await process_frame
+	check(after_victory.sequence_index == 0 and after_victory.reward_open, "Enter não pula recompensa antes da escolha")
+	after_victory.reward_screen._process(0.6)
+	var reward_event := InputEventKey.new()
+	reward_event.pressed = true
+	reward_event.keycode = KEY_1
+	reward_event.physical_keycode = KEY_1
+	Input.parse_input_event(reward_event)
+	await process_frame
+	check(not paused and not after_victory.reward_open and after_victory.weapon.level == 2, "tecla 1 aplica recompensa e retoma sequência")
+	Input.parse_input_event(advance_event)
+	await process_frame
+	check(after_victory.sequence_index == 1 and after_victory.boss_name == "Rainha das Marés" and after_victory.weapon.level == 2, "Enter inicia próximo chefe com melhoria")
 	print("Failures: ", failures)
 	quit(1 if failures else 0)
 

@@ -51,4 +51,4 @@ Após importar a arena independente no Godot, execute `godot --headless --path .
 
 ## Teste de reinício e entrada
 
-No projeto independente importado no Godot, execute `godot --headless --path . --script res://scripts/bosses/check_restart.gd`. A verificação usa a arena como cena principal, passa por derrota e reinício, confere vidas, escudo, arma, ultimate, powerups e projéteis e envia teclas para abrir e selecionar uma melhoria. Também verifica reinício após vitória. Isso não substitui uma partida manual completa.
+No projeto independente importado no Godot, execute `godot --headless --path . --script res://scripts/bosses/check_restart.gd`. A verificação usa a arena como cena principal, passa por derrota e reinício, confere vidas, escudo, arma, ultimate, powerups e projéteis e envia teclas para abrir e selecionar uma melhoria. Também verifica reinício após vitória, pausa da ultimate e do chefe durante a escolha de powerup, e a escolha de recompensa por teclado antes de avançar para o próximo chefe. Isso não substitui uma partida manual completa.
