@@ -6,6 +6,7 @@ const Manager := preload("res://scripts/messenger/mission_manager.gd")
 const Interactable := preload("res://scenes/messenger/Interactable.tscn")
 const Briefings := preload("res://scripts/messenger/briefings.gd")
 const DistrictMap := preload("res://scripts/messenger/district_map.gd")
+const PixelStyle := preload("res://scripts/messenger/pixel_style.gd")
 const SPEED := 145.0
 const AREA_NAMES := {"plaza": "Praça central", "observatory": "Observatório", "district": "Bairro e escola", "station": "Subestação"}
 const PORTALS := {
@@ -33,38 +34,39 @@ var pending_ending := false
 var selection_feedback := ""
 var area := "plaza"
 var _transitioning := false
+var _leaving := false
 var _fade: ColorRect
 var _area_label: Label
 var _minimap: Control
 var _quiz_id := ""
 var _question_index := 0
 var _completed_briefings: Dictionary = {}
-var _reading_font := SystemFont.new()
+var _menu_button: Button
 
 const ITEMS := {
 	"plaza": [
-		["scientist", "DRA. NARA", "npc", Vector2(100, 110)],
-		["student", "LIA", "npc", Vector2(313, 110)],
-		["engineer", "JOANA", "npc", Vector2(451, 122)],
+		["scientist", "DRA. NARA", true, Vector2(100, 110)],
+		["student", "LIA", true, Vector2(313, 110)],
+		["engineer", "JOANA", true, Vector2(451, 122)],
 	],
 	"observatory": [
-		["sensor_sun", "SOL", "instrument", Vector2(110, 193)],
-		["sensor_wind", "VENTO SOLAR", "instrument", Vector2(260, 260)],
-		["sensor_earth", "CAMPO TERRESTRE", "instrument", Vector2(420, 193)],
-		["forecast", "ANALISAR DADOS", "quiz", Vector2(280, 114)],
+		["sensor_sun", "SOL", false, Vector2(110, 193)],
+		["sensor_wind", "VENTO SOLAR", false, Vector2(260, 260)],
+		["sensor_earth", "CAMPO TERRESTRE", false, Vector2(420, 193)],
+		["forecast", "ANALISAR DADOS", true, Vector2(280, 114)],
 	],
 	"district": [
-		["school", "ESCOLA", "alert", Vector2(179, 154)],
-		["homes", "MORADIAS", "alert", Vector2(436, 154)],
-		["station", "CENTRAL DE AVISOS", "alert", Vector2(342, 288)],
-		["safety", "SIMULADO DA ESCOLA", "quiz", Vector2(180, 236)],
-		["broadcast", "RÁDIO DO BAIRRO", "quiz", Vector2(505, 245)],
+		["school", "ESCOLA", true, Vector2(179, 154)],
+		["homes", "MORADIAS", true, Vector2(436, 154)],
+		["station", "CENTRAL DE AVISOS", true, Vector2(342, 288)],
+		["safety", "SIMULADO DA ESCOLA", true, Vector2(180, 236)],
+		["broadcast", "RÁDIO DO BAIRRO", true, Vector2(505, 245)],
 	],
 	"station": [
-		["energy", "DISTRIBUIR RESERVAS", "npc", Vector2(320, 213)],
-		["grid", "BANCO DE TESTES", "quiz", Vector2(490, 267)],
-		["hospital", "HOSPITAL", "info", Vector2(126, 248)],
-		["water", "ESTAÇÃO DE ÁGUA", "info", Vector2(287, 298)],
+		["energy", "DISTRIBUIR RESERVAS", true, Vector2(320, 213)],
+		["grid", "BANCO DE TESTES", true, Vector2(490, 267)],
+		["hospital", "HOSPITAL", false, Vector2(126, 248)],
+		["water", "ESTAÇÃO DE ÁGUA", false, Vector2(287, 298)],
 	],
 }
 const FACILITIES := [
@@ -78,7 +80,6 @@ const FACILITIES := [
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_reading_font.font_names = PackedStringArray(["Segoe UI", "Noto Sans", "DejaVu Sans", "Arial"])
 	manager = Manager.new()
 	add_child(manager)
 	manager.changed.connect(_refresh)
@@ -92,6 +93,8 @@ func _ready() -> void:
 	add_child(container)
 	view = SubViewport.new()
 	view.size = Vector2i(640, 360)
+	view.snap_2d_transforms_to_pixel = true
+	view.snap_2d_vertices_to_pixel = true
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	container.add_child(view)
 	world = Node2D.new()
@@ -130,7 +133,19 @@ func _process(delta: float) -> void:
 		for marker in markers:
 			marker.nearest = marker == nearest
 			marker.queue_redraw()
-		hint.text = "E  " + nearest.label if nearest != null else "WASD / SETAS  ·  E INTERAGE"
+		_update_hint()
+
+
+func _update_hint() -> void:
+	hint.text = "E  " + nearest.label if nearest != null else "WASD / SETAS"
+	if nearest != null and nearest.active:
+		hint.text += "  OK"
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_request_menu()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -178,10 +193,10 @@ func _load_area(next_area: String, spawn: Vector2) -> void:
 	for item in ITEMS[area]:
 		_add_marker(item)
 	for portal in PORTALS[area]:
-		_add_marker(["route:" + portal[0], AREA_NAMES[portal[0]], "route", portal[1]])
+		_add_marker(["route:" + portal[0], AREA_NAMES[portal[0]].to_upper(), true, portal[1]])
 	pilot.position = spawn
 	_area_label.text = AREA_NAMES[area].to_upper()
-	hint.text = "WASD / SETAS  ·  E INTERAGE"
+	hint.text = "WASD / SETAS"
 	_minimap.set_area(area)
 	_minimap.set_player_position(spawn)
 	_refresh()
@@ -403,6 +418,9 @@ func _final_message() -> void:
 
 
 func _request_menu() -> void:
+	if _leaving:
+		return
+	_leaving = true
 	if get_signal_connection_list("menu_requested").is_empty():
 		get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")
 	else:
@@ -418,6 +436,7 @@ func _refresh() -> void:
 		marker.active = manager.instruments.has(marker.item_id) or manager.alerts.has(marker.item_id) \
 			or _completed_briefings.has(marker.item_id) or (marker.item_id == "energy" and manager.done.prevent)
 		marker.queue_redraw()
+	_update_hint()
 
 
 func _build_interface() -> void:
@@ -431,7 +450,7 @@ func _build_interface() -> void:
 	_area_label = _make_label("", 8, Color("88dedc"))
 	_area_label.position = Vector2(14, 25)
 	layer.add_child(_area_label)
-	hud = _make_label("PREPARACAO  0%", 10, Color("ffe396"))
+	hud = _make_label("OPERAÇÃO APAGÃO", PixelStyle.TEXT_SIZE, Color("ffe396"))
 	hud.position = Vector2(14, 8)
 	hud.size = Vector2(270, 16)
 	layer.add_child(hud)
@@ -440,10 +459,19 @@ func _build_interface() -> void:
 	objective.size = Vector2(610, 15)
 	layer.add_child(objective)
 	hint = _make_label("WASD / SETAS", 8, Color("fff2bd"))
-	hint.position = Vector2(327, 9)
-	hint.size = Vector2(300, 16)
+	hint.position = Vector2(250, 13)
+	hint.size = Vector2(255, 16)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	layer.add_child(hint)
+	_menu_button = Button.new()
+	_menu_button.text = "ESC  MENU"
+	_menu_button.tooltip_text = "Voltar à tela inicial"
+	_menu_button.position = Vector2(520, 5)
+	PixelStyle.style_button(_menu_button)
+	_menu_button.custom_minimum_size = Vector2(106, 24)
+	_menu_button.pressed.connect(_request_menu)
+	layer.add_child(_menu_button)
+	_menu_button.reset_size.call_deferred()
 	_minimap = DistrictMap.new()
 	_minimap.position = Vector2(485, 64)
 	_minimap.size = Vector2(146, 100)
@@ -451,14 +479,13 @@ func _build_interface() -> void:
 
 	dialogue = PanelContainer.new()
 	dialogue.position = Vector2(55, 65)
-	dialogue.size = Vector2(530, 275)
+	dialogue.custom_minimum_size = Vector2(530, 90)
+	dialogue.size = Vector2(530, 270)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.045, 0.075, 0.12, 0.98)
 	style.border_color = Color("f3c66b")
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.76)
-	style.shadow_size = 14
+	style.anti_aliasing = false
 	style.content_margin_left = 14
 	style.content_margin_right = 14
 	style.content_margin_top = 10
@@ -468,16 +495,11 @@ func _build_interface() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 5)
 	dialogue.add_child(column)
-	dialogue_title = _make_label("", 10, Color("ffd878"))
-	dialogue_title.add_theme_font_override("font", _reading_font)
-	dialogue_title.add_theme_font_size_override("font_size", 15)
-	dialogue_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialogue_title = _make_label("", PixelStyle.TEXT_SIZE, Color("ffd878"))
+	dialogue_title.add_theme_constant_override("line_spacing", 5)
 	column.add_child(dialogue_title)
 	dialogue_body = _make_label("", 8, Color("e6f0ee"))
-	dialogue_body.add_theme_font_override("font", _reading_font)
-	dialogue_body.add_theme_font_size_override("font_size", 13)
-	dialogue_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_body.add_theme_constant_override("line_spacing", 3)
+	dialogue_body.add_theme_constant_override("line_spacing", 6)
 	column.add_child(dialogue_body)
 	dialogue_buttons = VBoxContainer.new()
 	dialogue_buttons.add_theme_constant_override("separation", 3)
@@ -494,7 +516,7 @@ func _make_label(value: String, font_size: int, color: Color) -> Label:
 	var result := Label.new()
 	result.text = value
 	result.add_theme_font_size_override("font_size", font_size)
-	result.add_theme_font_override("font", ThemeDB.fallback_font)
+	result.add_theme_font_override("font", PixelStyle.font())
 	result.add_theme_color_override("font_color", color)
 	return result
 
@@ -503,32 +525,39 @@ func _show_dialogue(title: String, body: String, choices: Array) -> void:
 	for child in dialogue_buttons.get_children():
 		dialogue_buttons.remove_child(child)
 		child.queue_free()
-	dialogue_title.text = title
-	dialogue_body.text = body
+	dialogue_title.text = _wrap_text(title, 480)
+	dialogue_body.text = _wrap_text(body, 480)
 	for choice in choices:
 		var button := Button.new()
-		button.text = _wrap_choice(choice[0])
+		button.text = _wrap_text(choice[0], 460)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_font_override("font", _reading_font)
-		button.add_theme_font_size_override("font_size", 13)
+		PixelStyle.style_button(button)
 		button.custom_minimum_size.y = 23
 		button.pressed.connect(choice[1])
 		dialogue_buttons.add_child(button)
 	dialogue.show()
+	_fit_dialogue.call_deferred()
 	_minimap.hide()
 	if dialogue_buttons.get_child_count() > 0:
 		dialogue_buttons.get_child(0).grab_focus()
 
 
-func _wrap_choice(value: String) -> String:
+func _fit_dialogue() -> void:
+	var minimum := dialogue.get_combined_minimum_size()
+	dialogue.size = Vector2(530, maxf(112, minimum.y))
+
+
+func _wrap_text(value: String, width: float) -> String:
 	var lines := PackedStringArray()
-	var line := ""
-	for word in value.split(" ", false):
-		var candidate := word if line.is_empty() else line + " " + word
-		if not line.is_empty() and _reading_font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x > 450:
-			lines.append(line)
-			line = word
-		else:
-			line = candidate
-	lines.append(line)
+	var font := PixelStyle.font()
+	for paragraph in value.split("\n"):
+		var line := ""
+		for word in paragraph.split(" ", false):
+			var candidate := word if line.is_empty() else line + " " + word
+			if not line.is_empty() and font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, PixelStyle.TEXT_SIZE).x > width:
+				lines.append(line)
+				line = word
+			else:
+				line = candidate
+		lines.append(line)
 	return "\n".join(lines)

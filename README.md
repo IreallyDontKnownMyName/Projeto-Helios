@@ -53,7 +53,7 @@ continua disponível para todas as armas.
 
 Selecione **Parte 2 · Mensageiro do Futuro** no menu para ir direto ao capítulo. Pela campanha, tente a extração em Alfa Centauri após o último Legado Solar e siga a introdução do retorno à Terra.
 
-Mova Elias com **WASD ou as setas** e pressione **E** perto de pessoas, terminais e saídas. Use o minimapa para navegar entre a praça, o observatório, o bairro e a subestação. Converse com a equipe, ative três instrumentos, leve três avisos e reserve energia para os serviços essenciais.
+Mova Elias com **WASD ou as setas** e pressione **E** perto de pessoas, terminais e saídas. Os pinos vermelhos destacam locais importantes e o minimapa mostra a área atual. Converse com a equipe, ative três instrumentos, leve três avisos e reserve energia para os serviços essenciais. Pressione **Esc** ou clique em **Menu** a qualquer momento para voltar à tela inicial. Ao entrar novamente, o capítulo começa do início.
 
 Conclua os quatro exercícios de cenário, com três perguntas cada. As respostas recebem explicações e podem ser revistas. A tempestade chega quando as missões e os exercícios terminam. O capítulo foi pensado para o ensino médio, com base nas referências da [NOAA sobre clima espacial](https://www.spaceweather.gov/impacts), da [NASA sobre tempestades solares](https://science.nasa.gov/sun/solar-storms-and-flares/), da [FEMA sobre preparação para apagões](https://www.ready.gov/power-outages) e do [Departamento de Energia dos EUA sobre redes locais resilientes](https://www.energy.gov/cmei/systems/resilient-distribution-systems-powered-solar-energy).
 

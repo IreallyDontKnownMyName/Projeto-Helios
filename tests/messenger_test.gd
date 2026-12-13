@@ -58,6 +58,11 @@ func _ready() -> void:
 	await get_tree().create_timer(0.5).timeout
 	check(city.area == "observatory" and city._minimap._area == "observatory", "rota atualiza o cenário e o minimapa")
 	check(city.markers.size() == 5, "observatório mostra apenas seus pontos e a saída")
+	var marked_locations := 0
+	for marker in city.markers:
+		if marker.important:
+			marked_locations += 1
+	check(marked_locations == 2, "instrumentos ficam sem ícone e a saída e o terminal têm pinos")
 	city._start_briefing("forecast")
 	city._answer(0)
 	check(city._question_index == 0 and city.dialogue_title.text == "REVEJA A DECISÃO", "erro explica o conceito e mantém a pergunta")
@@ -98,6 +103,22 @@ func _ready() -> void:
 	button.pressed.emit()
 	await get_tree().scene_changed
 	check(get_tree().current_scene.scene_file_path == "res://scenes/messenger/Messenger.tscn", "atalho abre o capítulo do Mensageiro")
+	var standalone := get_tree().current_scene
+	check(standalone.dialogue.visible and standalone._menu_button.visible, "botão do menu fica visível durante o diálogo")
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	Input.parse_input_event(escape)
+	await get_tree().scene_changed
+	check(get_tree().current_scene.scene_file_path == "res://scenes/ui/MainMenu.tscn", "Esc sai para o menu mesmo durante o diálogo")
+	get_tree().current_scene.get_node("MessengerButton").pressed.emit()
+	await get_tree().scene_changed
+	standalone = get_tree().current_scene
+	standalone._close_dialogue()
+	standalone._travel("observatory")
+	standalone._menu_button.pressed.emit()
+	await get_tree().scene_changed
+	check(get_tree().current_scene.scene_file_path == "res://scenes/ui/MainMenu.tscn", "botão volta ao menu mesmo durante a troca de área")
 	get_tree().quit(1 if failures else 0)
 
 
