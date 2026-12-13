@@ -6,6 +6,9 @@ var fire_timer := 1.5
 var player: Node2D
 var arena_rect := Rect2(0, 0, 1280, 720)
 
+func get_hit_radius() -> float:
+	return 13.0
+
 func _ready() -> void:
 	add_to_group("enemies")
 	add_to_group("demo_minions")

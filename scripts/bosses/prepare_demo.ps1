@@ -5,6 +5,9 @@ param(
 $ErrorActionPreference = "Stop"
 $repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "../..")).Path
 $target = [System.IO.Path]::GetFullPath($Destination)
+if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "scripts/weapons/weapon_catalog.gd"))) {
+    throw "O módulo de armas não foi encontrado. Atualize a branch gpt-sol antes de preparar a arena."
+}
 if (Test-Path -LiteralPath $target) {
     throw "A pasta de destino já existe: $target. Escolha uma pasta nova para preservar seus arquivos."
 }
@@ -14,6 +17,10 @@ New-Item -ItemType Directory -Path (Join-Path $target "scripts") | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $target "scenes") | Out-Null
 Copy-Item -LiteralPath (Join-Path $repoRoot "scripts/bosses") -Destination (Join-Path $target "scripts/bosses") -Recurse
 Copy-Item -LiteralPath (Join-Path $repoRoot "scenes/bosses") -Destination (Join-Path $target "scenes/bosses") -Recurse
+New-Item -ItemType Directory -Path (Join-Path $target "scripts/weapons") | Out-Null
+Get-ChildItem -LiteralPath (Join-Path $repoRoot "scripts/weapons") -Filter "*.gd" -File |
+    Where-Object { $_.Name -ne "weapon_reward.gd" } |
+    Copy-Item -Destination (Join-Path $target "scripts/weapons")
 
 $project = @'
 config_version=5

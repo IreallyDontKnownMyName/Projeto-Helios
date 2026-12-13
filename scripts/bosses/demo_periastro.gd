@@ -5,17 +5,17 @@ const COLLECTOR_SCENE = preload("res://scenes/bosses/collector.tscn")
 const QUEEN_SCENE = preload("res://scenes/bosses/tide_queen.tscn")
 const MINION_SCENE = preload("res://scenes/bosses/demo_minion.tscn")
 const ULTIMATE_SCRIPT = preload("res://scripts/bosses/ultimate.gd")
+const WEAPON_CATALOG = preload("res://scripts/weapons/weapon_catalog.gd")
+const WEAPON_IDS: Array[StringName] = [&"basic", &"laser_lance", &"ion_bomb", &"drone_swarm", &"voltaic_arc", &"fragment_cannon", &"containment_ring"]
 const ARENA = Rect2(0, 0, 1280, 720)
 var boss
 var pilot
+var weapon
+var weapon_index := 0
 var player_health: float = 100.0
-var shot_timer: float = 0.0
 var invulnerability: float = 0.0
 var ended: bool = false
 var status: String = ""
-var shot_flash: float = 0.0
-var shot_from := Vector2.ZERO
-var shot_to := Vector2.ZERO
 var boss_health: float = 600.0
 var boss_max: float = 600.0
 var phase: int = 1
@@ -37,13 +37,13 @@ func _start() -> void:
 	ended = false
 	status = ""
 	player_health = 100.0
-	shot_timer = 0.0
 	invulnerability = 0.0
 	pilot = DemoPilot.new()
 	pilot.demo = self
 	pilot.position = Vector2(640, 580)
 	pilot.add_to_group("player")
 	add_child(pilot)
+	_equip_weapon()
 	boss = BOSS_SCENE.instantiate()
 	boss.position = Vector2(640, 150)
 	boss.arena_rect = ARENA
@@ -72,34 +72,17 @@ func _process(delta: float) -> void:
 		shield_time = maxf(0.0, shield_time - delta)
 		if shield_time == 0.0:
 			player_shield = 0.0
-	shot_flash = maxf(0.0, shot_flash - delta)
 	effect_time = maxf(0.0, effect_time - delta)
-	shot_timer -= delta
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and shot_timer <= 0.0:
-		shot_timer = 0.12
-		var direction: Vector2 = pilot.global_position.direction_to(get_global_mouse_position())
-		shot_from = pilot.global_position
-		shot_to = shot_from + direction * 1300.0
-		shot_flash = 0.06
-		# Acerto instantâneo provisório, bloqueado pelo primeiro alvo na linha.
-		var nearest: Node2D = null
-		var nearest_distance := INF
-		var targets: Array[Node] = get_tree().get_nodes_in_group("enemies")
-		for candidate in targets:
-			if not candidate is Node2D or candidate.is_queued_for_deletion():
-				continue
-			var target: Vector2 = candidate.global_position - pilot.global_position
-			var along := target.dot(direction)
-			var radius := 40.0 if candidate == boss else 14.0
-			if along > 0.0 and along < nearest_distance and absf(target.cross(direction)) < radius:
-				nearest = candidate
-				nearest_distance = along
-		if nearest != null:
-			nearest.call("take_damage", 12.0, pilot.global_position)
+	weapon.set_aim(pilot.global_position.direction_to(get_global_mouse_position()))
+	weapon.set_firing(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
 	queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_TAB and not ended:
+		weapon_index = (weapon_index + 1) % WEAPON_IDS.size()
+		_equip_weapon()
 		return
 	if choosing:
 		match event.keycode:
@@ -155,11 +138,14 @@ func _end_encounter(message: String) -> void:
 	ended = true
 	status = message
 	boss.set_process(false)
+	weapon.set_physics_process(false)
 	for group_name in ["demo_minions", "enemy_projectiles"]:
 		for node in get_tree().get_nodes_in_group(group_name):
 			if is_ancestor_of(node):
 				node.queue_free()
-	shot_flash = 0.0
+	for node in get_children():
+		if node.get_script() == weapon.ProjectileScript or node.get_script() == weapon.FxScript:
+			node.queue_free()
 	effect_time = 0.0
 	queue_redraw()
 
@@ -170,6 +156,16 @@ func _choose(id: StringName) -> void:
 			boss.take_damage(boss.max_health * target_ratio)
 		choosing = false
 		boss.set_process(true)
+		weapon.set_physics_process(true)
+
+func _equip_weapon() -> void:
+	if is_instance_valid(weapon):
+		weapon.set_physics_process(false)
+		weapon.queue_free()
+	weapon = WEAPON_CATALOG.create(WEAPON_IDS[weapon_index])
+	pilot.add_child(weapon)
+	weapon.setup(pilot, self)
+	weapon.set_physics_process(not choosing and not ended)
 
 func _switch_boss(scene: PackedScene, label: String) -> void:
 	boss.queue_free()
@@ -218,11 +214,10 @@ func _draw() -> void:
 			&"pulse": draw_arc(effect_origin, 300.0, 0.0, TAU, 64, Color.CYAN, 8.0)
 			&"beam": draw_line(effect_origin, effect_origin + effect_direction * 1500.0, Color.GOLD, 40.0)
 			&"shield": draw_arc(effect_origin, 35.0, 0.0, TAU, 32, Color.CYAN, 6.0)
-	if shot_flash > 0.0:
-		draw_line(shot_from, shot_to, Color.CYAN, 2.0)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | clique: atirar | Espaço: esquiva | R: reiniciar", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | clique: atirar | Espaço: esquiva | Tab: arma | R: reiniciar", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d  Escudo: %d (%.1fs)  Chefe: %d/%d  Fase: %d  Ultimate: %s (%.1fs) — Q" % [player_health, player_shield, shield_time, boss_health, boss_max, phase, ultimate.selected, ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 85), "Esquiva: pronta" if pilot.dash_cooldown <= 0.0 else "Esquiva: %.1fs" % pilot.dash_cooldown, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 112), "Arma: %s — Tab troca" % weapon.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if choosing:
 		draw_string(ThemeDB.fallback_font, Vector2(100, 330), "Escolha sua ultimate: 1 Pulso | 2 Raio Solar | 3 Escudo", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)

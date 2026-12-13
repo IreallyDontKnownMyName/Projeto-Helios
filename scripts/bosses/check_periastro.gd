@@ -126,6 +126,12 @@ func run_checks() -> void:
 	demo._unhandled_input(key)
 	await process_frame
 	check(not demo.choosing and demo.boss.is_processing(), "demo inicia após escolha")
+	check(demo.weapon.weapon_id == &"basic" and demo.weapon.is_physics_processing(), "demo inicia com arma básica")
+	for expected_id in [&"laser_lance", &"ion_bomb", &"drone_swarm", &"voltaic_arc", &"fragment_cannon", &"containment_ring", &"basic"]:
+		var previous_weapon = demo.weapon
+		key.keycode = KEY_TAB
+		demo._unhandled_input(key)
+		check(demo.weapon.weapon_id == expected_id and not previous_weapon.is_physics_processing(), "Tab troca arma e desativa a anterior")
 	var initial_position: Vector2 = demo.pilot.position
 	key.keycode = KEY_SPACE
 	demo._unhandled_input(key)
@@ -164,6 +170,7 @@ func run_checks() -> void:
 	demo._end_encounter("fim")
 	check(survivor.is_queued_for_deletion() and demo_bullet.is_queued_for_deletion(), "fim remove inimigos e tiros da arena")
 	check(demo.ended and not demo.boss.is_processing(), "fim interrompe chefe")
+	check(not demo.weapon.is_physics_processing(), "fim interrompe arma do jogador")
 	demo.queue_free()
 	await process_frame
 	var phase_cases := [
