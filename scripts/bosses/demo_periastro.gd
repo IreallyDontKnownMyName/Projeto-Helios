@@ -2,13 +2,16 @@ extends Node2D
 ## Arena provisória para testar o chefe sem depender do jogador principal.
 const BOSS_SCENE = preload("res://scenes/bosses/periastro.tscn")
 const ARENA = Rect2(0, 0, 1280, 720)
-var boss: Node2D
-var pilot: Node2D
+var boss
+var pilot
 var player_health: float = 100.0
 var shot_timer: float = 0.0
 var invulnerability: float = 0.0
 var ended: bool = false
 var status: String = ""
+var shot_flash: float = 0.0
+var shot_from := Vector2.ZERO
+var shot_to := Vector2.ZERO
 var boss_health: float = 600.0
 var boss_max: float = 600.0
 var phase: int = 1
@@ -30,7 +33,7 @@ func _start() -> void:
 	boss = BOSS_SCENE.instantiate()
 	boss.position = Vector2(640, 150)
 	boss.arena_rect = ARENA
-	boss.player_path = boss.get_path_to(pilot) if boss.is_inside_tree() else NodePath("../DemoPilot")
+	boss.player_path = NodePath("../DemoPilot")
 	add_child(boss)
 	boss.health_changed.connect(_on_health_changed)
 	boss.phase_changed.connect(_on_phase_changed)
@@ -45,11 +48,15 @@ func _process(delta: float) -> void:
 			get_tree().reload_current_scene()
 		return
 	invulnerability = maxf(0.0, invulnerability - delta)
+	shot_flash = maxf(0.0, shot_flash - delta)
 	shot_timer -= delta
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and shot_timer <= 0.0:
 		shot_timer = 0.12
-		var direction := pilot.global_position.direction_to(get_global_mouse_position())
-		var target := boss.global_position - pilot.global_position
+		var direction: Vector2 = pilot.global_position.direction_to(get_global_mouse_position())
+		shot_from = pilot.global_position
+		shot_to = shot_from + direction * 1300.0
+		shot_flash = 0.06
+		var target: Vector2 = boss.global_position - pilot.global_position
 		# Demonstração simplificada: acerta se a mira passa pelo corpo do chefe.
 		var along := target.dot(direction)
 		var perpendicular := absf(target.cross(direction))
@@ -81,13 +88,15 @@ func _on_defeated() -> void:
 
 func _draw() -> void:
 	draw_rect(ARENA, Color(0.035, 0.02, 0.07))
+	if shot_flash > 0.0:
+		draw_line(shot_from, shot_to, Color.CYAN, 2.0)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | botão esquerdo: disparar | R: reiniciar após fim", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d   Chefe: %d/%d   Fase: %d" % [player_health, boss_health, boss_max, phase], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 	if not status.is_empty():
 		draw_string(ThemeDB.fallback_font, Vector2(350, 360), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 
 class DemoPilot extends Node2D:
-	var demo: Node2D
+	var demo
 	func _ready() -> void:
 		name = "DemoPilot"
 	func _process(delta: float) -> void:
