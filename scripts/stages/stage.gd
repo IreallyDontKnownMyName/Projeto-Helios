@@ -362,6 +362,13 @@ func _on_boss_defeated() -> void:
 	if _cleared or _state == "reward" or _state == "legacy":
 		return
 	AudioManager.play_sfx("boss_death", -9.0, 0.0)
+	if is_instance_valid(_boss):
+		var effect := preload("res://scripts/weapons/weapon_fx.gd").new()
+		effect.kind = effect.Kind.BURST
+		effect.radius = 76.0
+		effect.duration = 0.6
+		_boss.get_parent().add_child(effect)
+		effect.global_position = _boss.global_position
 	if stage_index < 3:
 		_state = "reward"
 		if is_instance_valid(_player):

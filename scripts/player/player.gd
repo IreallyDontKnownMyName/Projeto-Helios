@@ -232,6 +232,13 @@ func _lose_life() -> void:
 func _die() -> void:
 	if not _alive:
 		return
+	if get_parent() != null:
+		var effect := preload("res://scripts/weapons/weapon_fx.gd").new()
+		effect.kind = effect.Kind.BURST
+		effect.radius = 42.0
+		effect.duration = 0.6
+		get_parent().add_child(effect)
+		effect.global_position = global_position
 	_alive = false
 	_controls_enabled = false
 	velocity = Vector2.ZERO

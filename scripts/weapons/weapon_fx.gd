@@ -3,7 +3,8 @@ extends Node2D
 
 enum Kind { BURST, BOLT, SPARK }
 
-const EFFECT_ART := preload("res://assets/placeholders/enemies/enemies_atlas.png")
+const SMALL_EXPLOSION := preload("res://assets/art/effects/explosion_small.png")
+const LARGE_EXPLOSION := preload("res://assets/art/effects/explosion_large.png")
 
 var kind: Kind = Kind.SPARK
 var color := Color.WHITE
@@ -36,7 +37,7 @@ func _draw() -> void:
 	match kind:
 		Kind.BURST:
 			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			draw_texture_rect_region(EFFECT_ART, Rect2(-radius, -radius, radius * 2, radius * 2), Rect2(1280, 450, 480, 410))
+			draw_texture_rect(LARGE_EXPLOSION, Rect2(-radius, -radius, radius * 2, radius * 2), false)
 		Kind.BOLT:
 			var local := PackedVector2Array()
 			for point in points_global:
@@ -47,4 +48,4 @@ func _draw() -> void:
 				draw_polyline(local, Color(1, 1, 1, fade), maxf(width * 0.4, 1.0))
 		Kind.SPARK:
 			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			draw_texture_rect_region(EFFECT_ART, Rect2(-radius * 0.5, -radius * 0.5, radius, radius), Rect2(1000, 540, 230, 240))
+			draw_texture_rect(SMALL_EXPLOSION, Rect2(-radius * 0.5, -radius * 0.5, radius, radius), false)

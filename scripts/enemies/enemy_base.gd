@@ -9,6 +9,7 @@ extends CharacterBody2D
 
 signal died(enemy: Node)
 
+const DEATH_EFFECT := preload("res://scripts/weapons/weapon_fx.gd")
 const ENEMY_BULLET_SCENE := preload("res://scenes/core/EnemyBullet.tscn")
 const BULLET_LIFETIME := 5.0
 const HIT_FLASH_TIME := 0.12
@@ -156,6 +157,13 @@ func _die() -> void:
 		return
 	_dead = true
 	is_dead = true
+	if get_parent() != null:
+		var effect := DEATH_EFFECT.new()
+		effect.kind = DEATH_EFFECT.Kind.SPARK
+		effect.radius = maxf(hit_radius * 2.5, 36.0)
+		effect.duration = 0.28
+		get_parent().add_child(effect)
+		effect.global_position = global_position
 	AudioManager.play_sfx("explosion_small", -17.0, 0.10)
 	_on_death()
 	died.emit(self)
