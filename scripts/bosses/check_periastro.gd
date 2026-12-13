@@ -208,17 +208,38 @@ func run_checks() -> void:
 	sequence.player_shield = 20.0
 	sequence.shield_time = 4.0
 	sequence.ultimate.remaining = 9.0
+	sequence.pilot.dash_remaining = 0.1
 	sequence.boss.take_damage(10000.0)
 	check(sequence.between_bosses and not sequence.ended and not sequence.weapon.is_physics_processing(), "primeiro chefe abre pausa de transição")
+	sequence._start_next_boss()
+	check(sequence.sequence_index == 0 and sequence.reward_open, "não avança antes da recompensa")
+	await process_frame
+	await process_frame
+	check(sequence.reward_screen != null and paused, "tela real de recompensa pausa o jogo")
+	sequence.reward_screen._process(0.6)
+	sequence.reward_screen._select(0)
+	check(not sequence.reward_open and not paused and sequence.weapon.level == 2, "melhoria real aplica e fecha recompensa")
+	var upgraded_weapon: Node = sequence.weapon
+	sequence._equip_weapon()
+	check(sequence.weapon.level == 2 and not upgraded_weapon.is_physics_processing(), "troca de teste preserva nível obtido")
 	var frozen_position: Vector2 = sequence.pilot.position
 	sequence.pilot._process(1.0)
 	check(sequence.pilot.position == frozen_position and not sequence.ultimate.is_processing(), "piloto e recarga aguardam na transição")
 	sequence_key.keycode = KEY_ENTER
 	sequence._unhandled_input(sequence_key)
 	check(sequence.boss_name == "Rainha das Marés" and sequence.sequence_index == 1, "sequência avança para a Rainha")
-	check(sequence.player_health == 73.0 and sequence.player_shield == 20.0 and sequence.shield_time == 4.0 and sequence.ultimate.remaining == 9.0 and sequence.weapon.weapon_id == &"laser_lance", "sequência preserva vida, escudo, arma e recarga")
+	check(sequence.pilot.dash_remaining == 0.0, "transição não retoma esquiva antiga")
+	check(sequence.player_health == 73.0 and sequence.player_shield == 20.0 and sequence.shield_time == 4.0 and sequence.ultimate.remaining == 9.0 and sequence.weapon.weapon_id == &"laser_lance" and sequence.weapon.level == 2, "sequência preserva vida, escudo, arma melhorada e recarga")
 	sequence.boss.take_damage(10000.0)
 	check(sequence.between_bosses and not sequence.ended, "segundo chefe abre transição")
+	await process_frame
+	await process_frame
+	check(sequence.reward_screen != null and paused, "segunda recompensa abre")
+	var old_id: StringName = sequence.weapon.weapon_id
+	var offered_id: StringName = sequence.reward_screen._ids[1]
+	sequence.reward_screen._process(0.6)
+	sequence.reward_screen._select(1)
+	check(not paused and not sequence.reward_open and sequence.weapon.weapon_id == offered_id and offered_id != old_id and sequence.weapon.level == 2, "troca real preserva nível da arma")
 	sequence._unhandled_input(sequence_key)
 	check(sequence.boss_name == "Guardião" and sequence.sequence_index == 2, "sequência avança para o Guardião")
 	sequence.boss.take_damage(10000.0)

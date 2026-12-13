@@ -6,6 +6,7 @@ const QUEEN_SCENE = preload("res://scenes/bosses/tide_queen.tscn")
 const MINION_SCENE = preload("res://scenes/bosses/demo_minion.tscn")
 const ULTIMATE_SCRIPT = preload("res://scripts/bosses/ultimate.gd")
 const WEAPON_CATALOG = preload("res://scripts/weapons/weapon_catalog.gd")
+const REWARD_SCENE = preload("res://scenes/weapons/weapon_reward.tscn")
 const WEAPON_IDS: Array[StringName] = [&"basic", &"laser_lance", &"ion_bomb", &"drone_swarm", &"voltaic_arc", &"fragment_cannon", &"containment_ring"]
 const ARENA = Rect2(0, 0, 1280, 720)
 var boss
@@ -32,6 +33,8 @@ var starting_phase := 1
 var sequence_mode := false
 var sequence_index := 0
 var between_bosses := false
+var reward_open := false
+var reward_screen
 
 func _ready() -> void:
 	_start()
@@ -148,9 +151,11 @@ func _on_phase_changed(new_phase: int) -> void:
 func _on_defeated() -> void:
 	if sequence_mode and sequence_index < 2:
 		between_bosses = true
-		status = "CHEFE DERROTADO — pressione Enter para continuar"
+		reward_open = true
+		status = "CHEFE DERROTADO — escolha uma recompensa"
 		_cleanup_encounter()
 		ultimate.set_process(false)
+		call_deferred("_open_reward")
 		queue_redraw()
 	else:
 		_end_encounter("VITÓRIA — pressione R para reiniciar")
@@ -179,7 +184,7 @@ func _cleanup_encounter() -> void:
 	queue_redraw()
 
 func _start_next_boss() -> void:
-	if not sequence_mode or not between_bosses:
+	if not sequence_mode or not between_bosses or reward_open:
 		return
 	sequence_index += 1
 	if sequence_index == 1:
@@ -189,6 +194,7 @@ func _start_next_boss() -> void:
 	between_bosses = false
 	status = ""
 	invulnerability = 0.0
+	pilot.dash_remaining = 0.0
 	boss.set_process(true)
 	weapon.set_physics_process(true)
 	ultimate.set_process(true)
@@ -204,13 +210,36 @@ func _choose(id: StringName) -> void:
 		weapon.set_physics_process(true)
 
 func _equip_weapon() -> void:
+	var old_level: int = weapon.level if is_instance_valid(weapon) else 1
+	var new_weapon = WEAPON_CATALOG.create(WEAPON_IDS[weapon_index])
+	new_weapon.set_level(old_level)
+	_set_weapon(new_weapon)
+
+func _set_weapon(new_weapon: Node2D) -> void:
 	if is_instance_valid(weapon):
 		weapon.set_physics_process(false)
 		weapon.queue_free()
-	weapon = WEAPON_CATALOG.create(WEAPON_IDS[weapon_index])
+	weapon = new_weapon
+	var index := WEAPON_IDS.find(weapon.weapon_id)
+	if index >= 0:
+		weapon_index = index
 	pilot.add_child(weapon)
 	weapon.setup(pilot, self)
-	weapon.set_physics_process(not choosing and not ended)
+	weapon.set_physics_process(not choosing and not ended and not between_bosses)
+
+func _open_reward() -> void:
+	if not reward_open or ended:
+		return
+	reward_screen = REWARD_SCENE.instantiate()
+	add_child(reward_screen)
+	reward_screen.closed.connect(_on_reward_closed)
+	reward_screen.open(pilot)
+
+func _on_reward_closed(_choice: StringName) -> void:
+	reward_open = false
+	reward_screen = null
+	status = "RECOMPENSA ESCOLHIDA — pressione Enter para continuar"
+	queue_redraw()
 
 func _switch_boss(scene: PackedScene, label: String) -> void:
 	boss.queue_free()
@@ -268,7 +297,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 410), "Chefe: %s — 7 Coletor | 8 Rainha | 9 Guardião" % boss_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 445), "Fase inicial: %d — 4: fase 1 | 5: fase 2 | 6: fase 3 (Guardião)" % starting_phase, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
-		draw_string(ThemeDB.fallback_font, Vector2(100, 480), "T: sequência de chefes %s (sem fases ou recompensas)" % ("ATIVADA" if sequence_mode else "desativada"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(100, 480), "T: sequência de chefes %s (com recompensa de arma)" % ("ATIVADA" if sequence_mode else "desativada"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 	elif sequence_mode and not ended:
 		draw_string(ThemeDB.fallback_font, Vector2(20, 140), "Sequência de chefes: %d/3 — %s" % [sequence_index + 1, boss_name], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if not status.is_empty():
@@ -283,6 +312,10 @@ class DemoPilot extends Area2D:
 	var dash_direction := Vector2.UP
 	var dash_remaining := 0.0
 	var dash_cooldown := 0.0
+	func get_weapon() -> Node2D:
+		return demo.weapon
+	func equip_weapon(new_weapon: Node2D) -> void:
+		demo._set_weapon(new_weapon)
 	func _ready() -> void:
 		name = "DemoPilot"
 		collision_layer = 1 << 1

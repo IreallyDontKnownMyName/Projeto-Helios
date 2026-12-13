@@ -19,8 +19,12 @@ Copy-Item -LiteralPath (Join-Path $repoRoot "scripts/bosses") -Destination (Join
 Copy-Item -LiteralPath (Join-Path $repoRoot "scenes/bosses") -Destination (Join-Path $target "scenes/bosses") -Recurse
 New-Item -ItemType Directory -Path (Join-Path $target "scripts/weapons") | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $repoRoot "scripts/weapons") -Filter "*.gd" -File |
-    Where-Object { $_.Name -ne "weapon_reward.gd" } |
     Copy-Item -Destination (Join-Path $target "scripts/weapons")
+Copy-Item -LiteralPath (Join-Path $repoRoot "scripts/powerups") -Destination (Join-Path $target "scripts/powerups") -Recurse
+New-Item -ItemType Directory -Path (Join-Path $target "scenes/weapons") | Out-Null
+Copy-Item -LiteralPath (Join-Path $repoRoot "scenes/weapons/weapon_reward.tscn") -Destination (Join-Path $target "scenes/weapons/weapon_reward.tscn")
+New-Item -ItemType Directory -Path (Join-Path $target "assets/placeholders") -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $repoRoot "assets/placeholders/items") -Destination (Join-Path $target "assets/placeholders/items") -Recurse
 
 $project = @'
 config_version=5
