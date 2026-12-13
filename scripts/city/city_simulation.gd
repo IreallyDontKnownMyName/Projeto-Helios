@@ -20,19 +20,13 @@ const COLOR_DOWN := Color(1.0, 0.42, 0.42, 1.0)
 
 @onready var _round_chip: Label = $Header/HeaderMargin/HeaderBox/RoundChip
 @onready var _budget_value: Label = $Header/HeaderMargin/HeaderBox/BudgetBox/BudgetValue
-@onready var _pressure_band: Label = $Header/HeaderMargin/HeaderBox/PressureBox/Row/PressureBand
 @onready var _pressure_bar: ProgressBar = $Header/HeaderMargin/HeaderBox/PressureBox/PressureBar
 @onready var _pressure_value: Label = $Header/HeaderMargin/HeaderBox/PressureBox/PressureValue
-@onready var _map_phase: Label = $Main/LeftCard/LeftMargin/LeftBox/MapHeader/MapPhase
 @onready var _city_map: Control = $Main/LeftCard/LeftMargin/LeftBox/CityMap
-@onready var _phase_overline: Label = $Main/RightCard/RightMargin/RightBox/PhaseOverline
 @onready var _phase_title: Label = $Main/RightCard/RightMargin/RightBox/PhaseTitle
 @onready var _phase_body: Label = $Main/RightCard/RightMargin/RightBox/PhaseBody
-@onready var _status_strip: HBoxContainer = $Main/RightCard/RightMargin/RightBox/StatusStrip
-@onready var _budget_hint: Label = $Main/RightCard/RightMargin/RightBox/BudgetHint
 @onready var _measure_list: VBoxContainer = $Main/RightCard/RightMargin/RightBox/MeasureScroll/MeasureList
 @onready var _action_button: Button = $Main/RightCard/RightMargin/RightBox/ActionButton
-@onready var _hint_label: Label = $Main/RightCard/RightMargin/RightBox/HintLabel
 @onready var _result_overlay: Control = $ResultOverlay
 @onready var _result_scroll: ScrollContainer = $ResultOverlay/Center/ResultCard/ResultMargin/ResultColumn/ResultScroll
 @onready var _result_content: VBoxContainer = $ResultOverlay/Center/ResultCard/ResultMargin/ResultColumn/ResultScroll/ResultContent
@@ -43,7 +37,6 @@ var model: CityModel
 var _previous_result: Dictionary = {}
 var _campaign_lines: PackedStringArray = PackedStringArray()
 var _current_result: Dictionary = {}
-var _result_is_final: bool = false
 
 
 func _ready() -> void:
@@ -96,7 +89,6 @@ func _refresh_all(focus_measure: String = "") -> void:
 	var statuses := model.get_service_statuses()
 	_refresh_header()
 	_refresh_phase_copy()
-	_refresh_status_strip(statuses)
 	_refresh_measure_cards(focus_measure)
 	_city_map.call("set_state", statuses, model.get_installed_ids(), model.phase, true)
 
@@ -111,69 +103,22 @@ func _refresh_header() -> void:
 	_budget_value.text = str(model.budget)
 	var pressure := model.get_pressure()
 	_pressure_bar.value = pressure
-	_pressure_band.text = model.get_pressure_band()
-	_pressure_band.add_theme_color_override("font_color", _pressure_color(pressure))
-	_pressure_value.text = "%d/100 · %s" % [pressure, _pressure_hint(pressure)]
+	_pressure_value.text = "%d / 100" % pressure
+	_pressure_bar.tooltip_text = "Índice do jogo para a dependência de combustível e materiais novos."
 
 
 func _refresh_phase_copy() -> void:
 	if model.phase == CityModel.PHASE_RESILIENCE:
-		_phase_overline.text = "FASE 2 · PRÓXIMOS 5 ANOS"
-		_phase_title.text = "Construir resiliência"
-		_phase_body.text = "A emergência passou, mas o próximo apagão virá. Invista o novo orçamento em microrredes renováveis com armazenamento, eficiência energética e reparo/reaproveitamento de materiais."
-		_action_button.text = "Simular apagão após 5 anos"
-		_hint_label.text = "A cobertura de hoje não se converte automaticamente em resiliência. O teste do ano +5 considera apenas o que foi mantido e investido."
-		_map_phase.text = "ANO +5 · PREVISÃO"
+		_phase_title.text = "Cuide da rede existente"
+		_phase_body.text = "O que foi mantido ajuda no próximo teste. Reduza o consumo e reaproveite equipamentos."
 	elif model.phase == CityModel.PHASE_RESULT:
-		_phase_overline.text = "LINHA DO TEMPO CONCLUÍDA"
 		_phase_title.text = "Resultado do teste"
-		_phase_body.text = "Compare este resultado com a emergência e com a sua tentativa anterior."
-		_action_button.text = "Ver resultado"
-		_hint_label.text = "Use Jogar de novo na tela de resultado para comparar escolhas."
-		_map_phase.text = "RESULTADO"
+		_phase_body.text = "Veja quais serviços ficaram ativos."
 	else:
-		_phase_overline.text = "FASE 1 · HOJE"
-		_phase_title.text = "Pronto para o apagão?"
-		_phase_body.text = "Uma tempestade geomagnética se aproxima. Instale medidas de emergência com orçamento limitado e teste a rede antes de avançar no tempo."
-		_action_button.text = "Testar apagão de emergência"
-		_hint_label.text = "Confira a cobertura prevista no mapa. Você pode revisar as medidas até iniciar o teste."
-		_map_phase.text = "HOJE · TESTE" if model.has_tested_emergency() else "HOJE · PREVISÃO"
+		_phase_title.text = "Medidas de emergência"
+		_phase_body.text = "Prepare o hospital, a água e as comunicações para a queda da rede."
+	_action_button.text = "Testar apagão"
 	_action_button.disabled = model.phase == CityModel.PHASE_RESULT
-	var budget_limit := CityModel.EMERGENCY_BUDGET if model.is_emergency_phase() else CityModel.RESILIENCE_BUDGET
-	_budget_hint.text = "Orçamento: %d de %d · gasto %d" % [model.budget, budget_limit, budget_limit - model.budget]
-
-
-func _refresh_status_strip(statuses: Dictionary) -> void:
-	for child in _status_strip.get_children():
-		child.visible = false
-		child.queue_free()
-	for service in CityModel.SERVICES:
-		var info: Dictionary = CityModel.SERVICE_INFO[service]
-		var status := String(statuses.get(service, ""))
-		var color := _status_color(status)
-		var panel := PanelContainer.new()
-		panel.size_flags_horizontal = 3
-		panel.add_theme_stylebox_override("panel", _make_panel_style(
-				Color(0.02, 0.05, 0.065, 0.8),
-				Color(color.r, color.g, color.b, 0.55), 1))
-		_status_strip.add_child(panel)
-		var margin := MarginContainer.new()
-		margin.add_theme_constant_override("margin_left", 6)
-		margin.add_theme_constant_override("margin_top", 4)
-		margin.add_theme_constant_override("margin_right", 6)
-		margin.add_theme_constant_override("margin_bottom", 4)
-		panel.add_child(margin)
-		var box := VBoxContainer.new()
-		box.add_theme_constant_override("separation", 0)
-		margin.add_child(box)
-		var name_label := _make_label(String(info.get("short_name", service)), 10, COLOR_MUTED)
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(name_label)
-		var status_label := _make_label(
-				model.get_status_label(status) if not status.is_empty() else "—",
-				12, color)
-		status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(status_label)
 
 
 func _refresh_measure_cards(focus_measure: String) -> void:
@@ -220,34 +165,24 @@ func _make_measure_card(id: String) -> PanelContainer:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 6)
 	box.add_child(head)
-	var title := _make_label(String(info.get("title", id)), 14, COLOR_TEXT)
+	var title := _make_label(String(info.get("title", id)), 9, COLOR_TEXT)
 	title.size_flags_horizontal = 3
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head.add_child(title)
-	var cost := _make_label("%d créditos" % int(info.get("cost", 0)), 12, COLOR_ACCENT)
-	cost.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	head.add_child(cost)
-
-	var tag_label := _make_label(tag, 9, _tag_color(tag))
-	box.add_child(tag_label)
-	var summary := _make_label(String(info.get("summary", "")), 12, COLOR_MUTED)
+	var summary := _make_label(String(info.get("summary", "")), 9, COLOR_MUTED)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(summary)
-	var effects := _make_label(_effects_text(info), 11, Color(0.73, 0.88, 0.85, 1))
-	effects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(effects)
-	var detail := _make_label(String(info.get("detail", "")), 10, Color(0.52, 0.66, 0.7, 1))
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(detail)
 	var pressure_delta := int(info.get("pressure_delta", 0))
-	var pressure_text := "Pressão extrativa: %+d" % pressure_delta
-	var pressure_label := _make_label(pressure_text, 10,
+	var pressure_label := _make_label("Extração %+d" % pressure_delta, 9,
 			COLOR_DOWN if pressure_delta > 0 else (COLOR_ACTIVE if pressure_delta < 0 else COLOR_MUTED))
 	box.add_child(pressure_label)
 
 	var install_button := Button.new()
 	install_button.name = "MeasureButton"
-	install_button.text = "Remover medida" if installed else "Instalar · %d" % int(info.get("cost", 0))
+	install_button.text = "Remover" if installed else "Aplicar · %d créditos" % int(info.get("cost", 0))
+	var details := "\n".join([_effects_text(info), String(info.get("detail", ""))])
+	install_button.tooltip_text = details
+	card.tooltip_text = details
 	install_button.disabled = not model.can_edit_plan() if installed else not affordable
 	install_button.custom_minimum_size = Vector2(0, 32)
 	_style_button(install_button, false)
@@ -309,7 +244,6 @@ func _on_restart_pressed() -> void:
 	_previous_result = _current_result.duplicate(true)
 	AudioManager.play_sfx("ui_click", -8.0)
 	_current_result = {}
-	_result_is_final = false
 	_result_overlay.visible = false
 	model.reset()
 	_refresh_all(model.get_measure_ids()[0])
@@ -327,7 +261,6 @@ func _on_menu_pressed() -> void:
 
 func _show_result(result: Dictionary, final: bool) -> void:
 	_current_result = result
-	_result_is_final = final
 	for child in _result_content.get_children():
 		child.visible = false
 		child.queue_free()
@@ -336,15 +269,13 @@ func _show_result(result: Dictionary, final: bool) -> void:
 		child.queue_free()
 
 	_add_result_overlines(result, final)
-	_add_pressure_section(result, final)
 	_add_service_rows(result)
+	_add_pressure_section(result, final)
 	if final:
 		_add_comparison_over_time(result)
-	_add_choices_section(final)
-	_add_lessons_section(result, final)
-	_add_comparison_section(result, final)
-	_add_campaign_section(final)
-	_add_education_note()
+		if not _previous_result.is_empty():
+			_add_comparison_section(result, final)
+	_add_result_details(result, final)
 
 	var primary_button: Button
 	if final:
@@ -362,6 +293,27 @@ func _show_result(result: Dictionary, final: bool) -> void:
 	_result_scroll.set_deferred("scroll_vertical", 0)
 
 
+func _add_result_details(result: Dictionary, final: bool) -> void:
+	var toggle := CheckButton.new()
+	toggle.text = "Mostrar detalhes"
+	toggle.add_theme_font_size_override("font_size", 10)
+	toggle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_result_content.add_child(toggle)
+	var start := toggle.get_index() + 1
+	_add_education_note()
+	_add_service_details(result)
+	_add_lessons_section(result, final)
+	_add_choices_section(final)
+	_add_campaign_section(final)
+	var details := _result_content.get_children().slice(start)
+	for item in details:
+		item.hide()
+	toggle.toggled.connect(func(expanded: bool) -> void:
+		for item in details:
+			item.visible = expanded
+	)
+
+
 func _add_result_overlines(result: Dictionary, final: bool) -> void:
 	var overline := "TESTE DE APAGÃO · ANO +5" if final else "TESTE DE APAGÃO · HOJE"
 	_add_label(_result_content, overline, 12, COLOR_ACCENT)
@@ -369,16 +321,7 @@ func _add_result_overlines(result: Dictionary, final: bool) -> void:
 	var total := CityModel.SERVICES.size()
 	var title := "%d DE %d SERVIÇOS ATIVOS" % [active, total]
 	var color := COLOR_ACTIVE if active == total else (COLOR_PARTIAL if active > 0 else COLOR_DOWN)
-	_add_label(_result_content, title, 32, color)
-	var subtitle := _make_label(String(result.get("summary", "")), 15, COLOR_TEXT)
-	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_result_content.add_child(subtitle)
-	var counts := "Ativos: %d · Parciais: %d · Sem cobertura: %d" % [
-		active,
-		int(result.get("partial_count", 0)),
-		int(result.get("down_count", 0)),
-	]
-	_add_label(_result_content, counts, 12, COLOR_MUTED)
+	_add_label(_result_content, title, 19, color)
 
 
 func _add_service_rows(result: Dictionary) -> void:
@@ -409,54 +352,40 @@ func _add_service_rows(result: Dictionary) -> void:
 		dot.custom_minimum_size = Vector2(6, 20)
 		dot.color = color
 		head.add_child(dot)
-		var name_label := _make_label(String(info.get("name", service)), 15, COLOR_TEXT)
+		var name_label := _make_label(String(info.get("name", service)), 10, COLOR_TEXT)
 		name_label.size_flags_horizontal = 3
 		head.add_child(name_label)
-		var status_label := _make_label(String(info.get("status_label", "")), 12, color)
+		var status_label := _make_label(String(info.get("status_label", "")), 9, color)
 		head.add_child(status_label)
-		var reason := _make_label(String(info.get("reason", "")), 11, COLOR_MUTED)
-		reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(reason)
+		row.tooltip_text = String(info.get("reason", ""))
+
+
+func _add_service_details(result: Dictionary) -> void:
+	_add_section_title("O QUE PROTEGEU CADA SERVIÇO")
+	var services: Dictionary = result.get("services", {})
+	for service in CityModel.SERVICES:
+		var info: Dictionary = services.get(service, {})
+		_add_label(_result_content, String(info.get("reason", "")), 10, COLOR_MUTED, true)
 
 
 func _add_comparison_over_time(result: Dictionary) -> void:
-	_add_section_title("HOJE × ANO +5")
 	var today := model.get_emergency_result()
 	if today.is_empty():
 		return
-	var today_line := "Hoje: " + _status_line(today)
-	var future_line := "Ano +5: " + _status_line(result)
-	_add_label(_result_content, today_line, 13, Color(0.8, 0.82, 0.72, 1))
-	_add_label(_result_content, future_line, 13, Color(0.72, 0.93, 0.9, 1))
-	_add_label(_result_content,
-		"Energia de emergência mantém serviços por horas. Resiliência é a capacidade de mantê-los ao longo dos anos. No teste futuro, contam a proteção da rede, a equipe local e investimentos como eficiência e reaproveitamento.",
-		12, COLOR_MUTED, true)
+	_add_section_title("SERVIÇOS ATIVOS NOS DOIS TESTES")
+	_add_label(_result_content, "Hoje %d/%d  →  Ano +5 %d/%d" % [
+		int(today.get("active_count", 0)), CityModel.SERVICES.size(),
+		int(result.get("active_count", 0)), CityModel.SERVICES.size(),
+	], 11, COLOR_TEXT)
 
 
 func _add_pressure_section(result: Dictionary, final: bool) -> void:
 	_add_section_title("PRESSÃO EXTRATIVA")
 	var start := int(result.get("pressure_start", CityModel.START_PRESSURE))
 	var current := int(result.get("pressure", start))
-	var text := ""
-	if final:
-		var emergency_pressure := int(result.get("emergency_pressure", start))
-		text = "Presente %d → emergência %d → ano +5 %d de 100" % [start, emergency_pressure, current]
-	else:
-		text = "Presente %d → depois das medidas %d de 100" % [start, current]
-	_add_label(_result_content, text, 17, _pressure_color(current))
-	var delta := int(result.get("pressure_delta", 0))
-	if delta < 0:
-		_add_label(_result_content,
-			"A cidade reduziu a pressão extrativa em %d pontos. Menos combustível e menos material novo significam menos dependência de extração." % -delta,
-			12, COLOR_ACTIVE, true)
-	elif delta > 0:
-		_add_label(_result_content,
-			"A pressão extrativa subiu %d pontos. A continuidade foi comprada com mais extração, o que aumenta a vulnerabilidade no futuro." % delta,
-			12, COLOR_DOWN, true)
-	else:
-		_add_label(_result_content,
-			"A pressão extrativa ficou no mesmo nível. Houve continuidade, mas não redução da dependência de extração.",
-			12, COLOR_MUTED, true)
+	var emergency_pressure := int(result.get("emergency_pressure", start))
+	var text := "Antes %d  →  Hoje %d  →  Ano +5 %d" % [start, emergency_pressure, current] if final else "Antes %d  →  Hoje %d" % [start, current]
+	_add_label(_result_content, text, 11, _pressure_color(current), true)
 
 
 func _add_choices_section(final: bool) -> void:
@@ -537,22 +466,8 @@ func _add_campaign_section(final: bool) -> void:
 func _add_education_note() -> void:
 	_add_section_title("NOTA EDUCATIVA")
 	_add_label(_result_content,
-		"A Malha Hélio e a viagem no tempo são ficção científica desta história. O risco real explorado aqui é a tempestade geomagnética: correntes induzidas em linhas longas podem danificar transformadores e interromper serviços. A simulação é simplificada para fins educativos; as soluções reais exigem estudo de rede, manutenção, armazenamento, eficiência e planejamento local.",
+		"Tempestades geomagnéticas podem induzir correntes na rede e afetar transformadores. Uma microrrede preparada para operar isolada pode alimentar cargas essenciais durante um apagão. O índice de extração é uma simplificação do jogo.",
 		11, Color(0.62, 0.74, 0.78, 1), true)
-
-
-func _status_line(result: Dictionary) -> String:
-	var parts := PackedStringArray()
-	var services: Dictionary = result.get("services", {})
-	for service in CityModel.SERVICES:
-		if not services.has(service):
-			continue
-		var info: Dictionary = services[service]
-		parts.append("%s %s" % [
-			String(info.get("short_name", service)),
-			String(info.get("status_label", "")),
-		])
-	return " · ".join(parts)
 
 
 func _add_section_title(text: String) -> void:
@@ -606,36 +521,13 @@ func _pressure_color(value: int) -> Color:
 	return COLOR_DOWN
 
 
-func _pressure_hint(value: int) -> String:
-	if value <= 25:
-		return "extração sob controle"
-	if value <= 50:
-		return "a extração ainda pesa"
-	if value <= 75:
-		return "dependência alta"
-	return "pressão crítica"
-
-
-func _tag_color(tag: String) -> Color:
-	match tag:
-		"EMERGÊNCIA":
-			return Color(1.0, 0.7, 0.38, 1)
-		"EMERGÊNCIA DURÁVEL", "CAPACIDADE LOCAL":
-			return Color(0.55, 0.9, 0.72, 1)
-		"PROTEÇÃO DE REDE", "GERAÇÃO LIMPA", "EFICIÊNCIA", "CIRCULARIDADE", "ARMAZENAMENTO", "REDE":
-			return Color(0.5, 0.86, 0.9, 1)
-		"ARMADILHA":
-			return COLOR_DOWN
-	return COLOR_MUTED
-
-
 func _style_button(button: Button, primary: bool) -> void:
 	if button == null:
 		return
 	var normal_bg := Color(0.18, 0.13, 0.045, 0.96) if primary else Color(0.03, 0.075, 0.095, 0.96)
 	var normal_border := COLOR_ACCENT if primary else Color(0.3, 0.58, 0.62, 0.8)
 	var normal_text := Color(1.0, 0.9, 0.68, 1.0) if primary else COLOR_TEXT
-	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_font_size_override("font_size", 11)
 	button.add_theme_color_override("font_color", normal_text)
 	button.add_theme_color_override("font_hover_color", Color(1.0, 0.97, 0.86, 1.0))
 	button.add_theme_color_override("font_pressed_color", Color(0.95, 0.82, 0.6, 1.0))
@@ -658,7 +550,6 @@ func _make_button_style(fill: Color, border: Color, border_width: int) -> StyleB
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(4)
 	style.content_margin_left = 14.0
 	style.content_margin_right = 14.0
 	style.content_margin_top = 8.0
@@ -671,5 +562,4 @@ func _make_panel_style(fill: Color, border: Color, border_width: int) -> StyleBo
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(4)
 	return style

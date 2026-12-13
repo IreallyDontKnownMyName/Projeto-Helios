@@ -157,12 +157,12 @@ theme_override_constants/separation = 14
 [node name="Title" type="Label" parent="TutorialPanel/Center/Card/Margin/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 20
 text = "COMO JOGAR"
 
 [node name="Controls" type="Label" parent="TutorialPanel/Center/Card/Margin/Content"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 13
 text = "COMBATE\nWASD ou setas  ·  Mover a nave\nMouse  ·  Mirar\nClique esquerdo segurado  ·  Atirar\nEspaço  ·  Esquivar\nQ  ·  Ativar ultimate\nEsc  ·  Pausar\n\nESCOLHAS E CIDADE\nClique nos cartões ou pressione 1, 2 ou 3 nas recompensas.\nNa cidade, use o mouse para instalar ou remover medidas e testar o apagão.\nUse Tab e Enter para navegar pelos botões."
 autowrap_mode = 3
 
@@ -222,7 +222,7 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 22
 text = "CONFIGURAÇÕES"
 horizontal_alignment = 1
 
@@ -230,7 +230,7 @@ horizontal_alignment = 1
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.62, 0.72, 0.82, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "Controles, áudio e progresso permanente"
 horizontal_alignment = 1
 
@@ -245,49 +245,49 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "Mover — WASD / setas"
 
 [node name="AimLabel" type="Label" parent="SettingsPanel/Center/Card/Margin/Content/ControlsGrid"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "Mirar — mouse"
 
 [node name="ShootLabel" type="Label" parent="SettingsPanel/Center/Card/Margin/Content/ControlsGrid"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "Atirar — clique esquerdo segurado"
 
 [node name="DashLabel" type="Label" parent="SettingsPanel/Center/Card/Margin/Content/ControlsGrid"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "Dash — Espaço"
 
 [node name="UltimateLabel" type="Label" parent="SettingsPanel/Center/Card/Margin/Content/ControlsGrid"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "Ultimate — Q"
 
 [node name="PauseLabel" type="Label" parent="SettingsPanel/Center/Card/Margin/Content/ControlsGrid"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "Pausa — Esc"
 
 [node name="AudioTitle" type="Label" parent="SettingsPanel/Center/Card/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.62, 0.82, 0.94, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 13
 text = "Áudio"
 
 [node name="AudioGrid" type="GridContainer" parent="SettingsPanel/Center/Card/Margin/Content"]
@@ -301,7 +301,7 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.82, 0.86, 0.92, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "Volume geral"
 
 [node name="MasterSlider" type="HSlider" parent="SettingsPanel/Center/Card/Margin/Content/AudioGrid"]
@@ -317,7 +317,7 @@ value = 80.0
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.82, 0.86, 0.92, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "Música"
 
 [node name="MusicSlider" type="HSlider" parent="SettingsPanel/Center/Card/Margin/Content/AudioGrid"]
@@ -333,7 +333,7 @@ value = 45.0
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.82, 0.86, 0.92, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "Efeitos"
 
 [node name="SfxSlider" type="HSlider" parent="SettingsPanel/Center/Card/Margin/Content/AudioGrid"]
@@ -349,7 +349,7 @@ value = 75.0
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.7, 0.76, 0.84, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 9
 text = "Geral 80%  ·  Música 45%  ·  Efeitos 75%"
 horizontal_alignment = 1
 
@@ -357,7 +357,7 @@ horizontal_alignment = 1
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.5, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 10
 text = "Legado permanente: nenhum"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -371,7 +371,7 @@ mouse_filter = 2
 [node name="FullscreenToggle" type="CheckButton" parent="SettingsPanel/Center/Card/Margin/Content/OptionsRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.86, 0.7, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 11
 text = "Tela cheia"
 
 [node name="ResetButton" type="Button" parent="SettingsPanel/Center/Card/Margin/Content/OptionsRow"]
@@ -383,7 +383,7 @@ text = "Apagar progresso permanente"
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.55, 0.62, 0.7, 0.9)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 9
 text = "Legado, recordes e volumes são salvos automaticamente."
 horizontal_alignment = 1
 

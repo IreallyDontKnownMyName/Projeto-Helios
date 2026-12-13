@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/ultimate_select.gd" id="1_select"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ScreenFrame.tscn" id="2_frame"]
+
+[ext_resource type="Script" path="res://scripts/powerups/ui/choice_card.gd" id="3_card"]
 
 [node name="UltimateSelect" type="Control"]
 layout_mode = 3
@@ -35,7 +37,6 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Content" type="VBoxContainer" parent="Center"]
-custom_minimum_size = Vector2(1080, 0)
 layout_mode = 2
 theme_override_constants/separation = 18
 mouse_filter = 2
@@ -45,8 +46,8 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.62, 1)
 theme_override_colors/font_outline_color = Color(1, 0.35, 0.1, 0.2)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 48
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 22
 text = "ESCOLHA SUA ULTIMATE"
 horizontal_alignment = 1
 
@@ -54,8 +55,8 @@ horizontal_alignment = 1
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.66, 0.76, 0.86, 1)
-theme_override_font_sizes/font_size = 19
-text = "Ela fica fixa durante a expedição e recarrega com o tempo. Ative com Q."
+theme_override_font_sizes/font_size = 11
+text = "Ative com Q. A habilidade recarrega durante a expedição."
 horizontal_alignment = 1
 
 [node name="Options" type="HBoxContainer" parent="Center/Content"]
@@ -65,39 +66,27 @@ alignment = 1
 mouse_filter = 2
 
 [node name="PulseButton" type="Button" parent="Center/Content/Options"]
-custom_minimum_size = Vector2(340, 160)
 layout_mode = 2
-text = "1  PULSO SOLAR
-
-Dano em área ao redor da nave e
-limpeza de projéteis próximos."
+script = ExtResource("3_card")
 
 [node name="BeamButton" type="Button" parent="Center/Content/Options"]
-custom_minimum_size = Vector2(340, 160)
 layout_mode = 2
-text = "2  RAIO SOLAR
-
-Feixe largo e forte na direção
-da mira."
+script = ExtResource("3_card")
 
 [node name="ShieldButton" type="Button" parent="Center/Content/Options"]
-custom_minimum_size = Vector2(340, 160)
 layout_mode = 2
-text = "3  ESCUDO SOLAR
-
-Proteção extra temporária
-aplicada ao escudo."
+script = ExtResource("3_card")
 
 [node name="Hint" type="Label" parent="Center/Content"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.65, 0.72, 0.8, 0.85)
-theme_override_font_sizes/font_size = 15
-text = "WASD move  ·  mouse mira  ·  clique atira  ·  Espaço dash  ·  Q ultimate  ·  Esc pausa"
+theme_override_font_sizes/font_size = 10
+text = "Clique ou pressione 1, 2 ou 3"
 horizontal_alignment = 1
 
 [node name="BackButton" type="Button" parent="Center/Content"]
-custom_minimum_size = Vector2(240, 46)
+custom_minimum_size = Vector2(150, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Voltar"

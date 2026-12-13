@@ -511,6 +511,9 @@ func _test_game_flow() -> void:
 				await get_tree().process_frame
 				_check(game.state == "extraction_failed", "tentativa de extração falha")
 				extraction.call("_on_primary_pressed")
+				_check(game.state == "return_intro", "extração abre a introdução do presente")
+				if game.state == "return_intro":
+					game.get_overlay().call("_finish")
 				await get_tree().process_frame
 				await get_tree().process_frame
 				_check(game.state == "city", "falha na extração leva à cidade no presente")

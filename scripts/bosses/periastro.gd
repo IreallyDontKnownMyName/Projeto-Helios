@@ -9,6 +9,8 @@ signal phase_changed(phase: int)
 signal health_changed(current: float, maximum: float)
 
 @export var max_health: float = 600.0
+const ATTACK_CROSS := 5
+
 @export var player_path: NodePath
 @export var arena_rect: Rect2 = Rect2(0, 0, 1280, 720)
 @export var projectile_damage: int = 1
@@ -125,7 +127,10 @@ func _process(delta: float) -> void:
 
 func _prepare_attack() -> void:
 	warning_angle = spiral_base_angle if phase == 3 else global_position.angle_to_point(player.global_position)
-	warning_kind = 3 if phase == 3 else (2 if phase == 2 else attack_index % 2)
+	if phase == 1:
+		warning_kind = [0, 1, ATTACK_CROSS][attack_index % 3]
+	else:
+		warning_kind = 3 if phase == 3 else 2
 	attack_index += 1
 	warning_time = 0.9
 	if warning_kind == 1:
@@ -146,6 +151,11 @@ func _fire_warned() -> void:
 				_spawn(warning_angle + (float(i) - 3.0) * 0.14, projectile_speed)
 		2:
 			_fire_plasma_ring(warning_angle, projectile_speed * 0.62)
+		ATTACK_CROSS:
+			for arm in range(4):
+				var angle := warning_angle + arm * PI * 0.5
+				for offset in [-0.10, 0.10]:
+					_spawn(angle + offset, projectile_speed * 0.92)
 		3:
 			# Dois braços abertos, espaçados e emitidos ao longo do tempo.
 			spiral_angle = warning_angle
@@ -237,6 +247,9 @@ func _draw() -> void:
 		elif warning_kind == 1:
 			draw_line(Vector2.ZERO, direction.rotated(-0.5) * 700.0, Color(1.0, 0.8, 0.2, 0.7), 3.0)
 			draw_line(Vector2.ZERO, direction.rotated(0.5) * 700.0, Color(1.0, 0.8, 0.2, 0.7), 3.0)
+		elif warning_kind == ATTACK_CROSS:
+			for arm in range(4):
+				draw_line(Vector2.ZERO, direction.rotated(arm * PI * 0.5) * 500.0, Color(1.0, 0.65, 0.25, 0.6), 4.0)
 		elif warning_kind == 3:
 			draw_arc(Vector2.ZERO, 75.0, 0.0, TAU, 40, Color(1.0, 0.3, 0.3, 0.7), 4.0)
 			# As faixas ciano indicam as duas brechas entre os braços da espiral.

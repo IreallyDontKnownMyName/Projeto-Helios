@@ -35,7 +35,7 @@ func _on_continue_pressed() -> void:
 func _style_button(button: Button) -> void:
 	if button == null:
 		return
-	button.add_theme_font_size_override("font_size", 21)
+	button.add_theme_font_size_override("font_size", 14)
 	button.add_theme_color_override("font_color", Color(0.82, 0.97, 1.0, 1.0))
 	button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
 	button.add_theme_color_override("font_pressed_color", Color(0.66, 0.9, 1.0, 1.0))

@@ -76,14 +76,14 @@ theme_override_constants/separation = 10
 [node name="Overline" type="Label" parent="Center/Card/Margin/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.84, 0.87, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 9
 text = "CORAÇÃO DA FORNALHA · ÚLTIMO LEGADO"
 horizontal_alignment = 1
 
 [node name="Title" type="Label" parent="Center/Card/Margin/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.65, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 22
 text = "A SEMENTE DE ALFA CENTAURI"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -95,7 +95,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 130)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.89, 0.92, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 11
 text = "O Guardião do Periastro caiu. O núcleo de ignição pulsa no berço da estrela de Alfa Centauri, e a Malha Hélio abre uma janela de extração por poucos segundos.\n\nElias pode tentar. A operação é perigosa: a estrela é maior que qualquer sistema humano, e a semente não foi feita para ser arrancada."
 autowrap_mode = 3
 
@@ -113,14 +113,14 @@ theme_override_constants/margin_bottom = 9
 [node name="Note" type="Label" parent="Center/Card/Margin/Content/NotePanel/NoteMargin"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.8, 0.82, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 9
 text = "Ficção científica: a Malha Hélio, a semente de ignição e a viagem no tempo são invenções da história. O risco real que inspira o capítulo é a tempestade geomagnética e a necessidade de redes elétricas resilientes."
 autowrap_mode = 3
 
 [node name="Hint" type="Label" parent="Center/Card/Margin/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.68, 0.72, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 9
 text = "Esta escolha encerra a campanha de combate e abre a reconstrução na Terra."
 horizontal_alignment = 1
 autowrap_mode = 3

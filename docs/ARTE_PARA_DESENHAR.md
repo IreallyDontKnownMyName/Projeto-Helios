@@ -1,145 +1,51 @@
-# Lista de arte final para desenhar
+# Artes para substituir na branch tempo
 
-## Como usar esta lista
-A demo pode usar formas geométricas, cores e rótulos temporários. Esses placeholders servem apenas para validar tamanho, contraste, leitura e funcionamento. Desenhe a arte final depois que o jogo estiver jogável. Use versões orientadas para o mesmo ângulo top-down e mantenha projéteis inimigos, projéteis do jogador e itens coletáveis fáceis de distinguir.
+## Medidas dos ícones
 
-## Arte já integrada
+Desenhe os ícones de powerups e armas em **16 × 16 px**, com transparência e sem antialiasing. Os cartões exibem a arte em **48 × 48 px**, com ampliação de 3× por vizinho mais próximo. Deixe 1 px livre nas bordas e use uma silhueta que continue legível a 16 px. Pode enviar PNGs individuais ou os arquivos Aseprite. Para uma troca direta no projeto, mantenha os nomes e o formato SVG de 16 × 16 px usados hoje.
 
-- [x] Sprite da nave de Elias e sprite do Drone de Manutenção.
-- [x] Disparo básico e feixe vermelho da ultimate Raio Solar.
-- [x] Fundo do menu, Sol morto, Alfa Centauri, faixas de Dyson e moldura do HUD.
-- [x] 21 tiles selecionados do Claude. Cada arena tem duas paredes, quatro bordas direcionais e um obstáculo móvel. Os arquivos em `assets/tiles/` usam uma grade de 64 × 64 pixels.
+### Os 14 ícones em `assets/placeholders/items/`
 
-A lista a seguir cobre a arte que ainda precisa ser desenhada ou finalizada. Quando há uma versão funcional em tela, o item descreve o acabamento que falta.
+| Arte | Arquivo atual |
+| --- | --- |
+| Dano | `powerup_damage.svg` |
+| Cadência | `powerup_fire_rate.svg` |
+| Velocidade | `powerup_speed.svg` |
+| Escudo Reforçado e Escudo Solar | `powerup_shield.svg` |
+| Recarga Rápida | `powerup_recharge.svg` |
+| Vida Extra | `powerup_extra_life.svg` |
+| Canhão de Serviço | `weapon_basic.svg` |
+| Lança-Laser e Raio Solar | `weapon_laser_lance.svg` |
+| Bomba de Íons | `weapon_ion_bomb.svg` |
+| Enxame de Drones | `weapon_drone_swarm.svg` |
+| Arco Voltaico | `weapon_voltaic_arc.svg` |
+| Canhão de Fragmentos | `weapon_fragment_cannon.svg` |
+| Anel de Contenção e Pulso Solar | `weapon_containment_ring.svg` |
+| Melhorar arma | `weapon_upgrade.svg` |
 
-## Prioridade 1 — necessário para uma demo completa
+O Legado Solar também reaproveita ícones desse conjunto.
 
-### Jogador e nave
-- [ ] Animação da nave em movimento, esquiva e parada, além da rotação já implementada.
-- [ ] Estado de dano e estado de escudo ativo.
-- [ ] Explosão/derrota do jogador.
-- [ ] Perda de vida e reaparecimento com invencibilidade (piscar ou brilho).
-- [ ] Ícone pequeno do jogador para HUD ou retrato.
+## Elementos provisórios em uso
 
-### Três cenários
-Para cada estágio, desenhar um fundo em loop ou uma composição que preencha a arena; um segundo plano/parallax é opcional.
-- [ ] Cinturão das Cinzas: destroços, coletores solares quebrados, estruturas abandonadas.
-- [ ] Coroa de Vidro: superfície/atmosfera luminosa, arcos elétricos e plasma.
-- [ ] Coração da Fornalha: interior estelar abstrato, filamentos magnéticos e núcleo ao fundo.
-- [ ] Sinais visuais dos perigos ambientais e do contato com os obstáculos. Paredes, bordas e obstáculos já usam os tiles selecionados.
-- [ ] Transição ou imagem de entrada para cada estágio.
+As artes abaixo substituem formas e efeitos que já aparecem nas cenas. Entregue apenas as peças que quiser finalizar.
 
-### Inimigos
-Desenhar uma silhueta distinta para cada tipo; incluir animação de movimento ou ataque quando aplicável. Máquinas devem parecer mecânicas; a fauna estelar, orgânica e viva.
-- [ ] Torreta Órfã, estacionária e giratória (Cinturão das Cinzas).
-- [ ] Coletor Avariado, grande e lento, e seus fragmentos ao explodir (Cinturão das Cinzas).
-- [ ] Sentinela da Estação (Coroa de Vidro).
-- [ ] Medusa de Plasma, fauna estelar (Coroa de Vidro).
-- [ ] Enxame Solar, criaturas pequenas e rápidas da fauna estelar (Coroa de Vidro).
-- [ ] Variações de dano/destruição para os inimigos (ao menos efeito de impacto e explosão).
+| Área | Elementos a substituir |
+| --- | --- |
+| Inimigos | Torreta Órfã, Coletor Avariado, Sentinela da Estação, Medusa de Plasma e Enxame Solar. |
+| Chefes | Corpo do Coletor-Mãe e painéis giratórios, corpo da Rainha das Marés, corpo e núcleo exposto do Guardião do Periastro. |
+| Combate | Um projétil inimigo compartilhado por recoloração, efeitos existentes de impacto e explosão, escudo e esquiva da nave, avisos de ataque, arco elétrico da Rainha e chamas da arena final. |
+| Armas e ultimates | Feixe do Lança-Laser, carga e explosão da Bomba de Íons, drone aliado, Arco Voltaico, fragmento, Anel de Contenção, Pulso Solar e Escudo Solar. O feixe do Raio Solar já tem arte. |
+| Cenários | Fundos atuais do Cinturão das Cinzas, da Coroa de Vidro e do Coração da Fornalha. |
+| Cidade | Mapa atual com ruas, quadras e rede. Hospital, água e comunicações, cada um com as mesmas três cores de estado. |
+| Marcadores da cidade | Gerador, reservatório, rádio, proteção da rede, unidade solar móvel, equipe de reparo e combustível. Microrrede solar, eficiência, reaproveitamento, armazenamento, modernização da rede, turbinas eólicas e expansão extrativa. Reaproveite os mesmos desenhos no mapa sempre que couber. |
+| Interface | Se for finalizar as molduras atuais, reutilize o mesmo estilo entre cartões de escolha, menus e resultado da cidade. |
 
-### Bosses
-- [ ] Coletor-Mãe: estação coletora gigante e danificada.
-- [ ] Painéis solares soltos que giram ao redor do Coletor-Mãe na fase 2.
-- [ ] Rainha das Marés: criatura enorme de plasma, a "mãe" das Medusas.
-- [ ] Guardião do Periastro, com corpo e silhueta reconhecíveis.
-- [ ] Variações de aparência/sinalização que diferenciem as fases de cada boss, incluindo o núcleo exposto do Guardião.
-- [ ] Partes/armas móveis ou elementos visuais que telegrafem ataques.
-- [ ] Chamas nas bordas da arena que encolhe na fase 3 do Guardião.
+## Arte integrada
 
-### Projéteis e ataques
-- [ ] Efeito de cada arma especial, todos distintos entre si:
-  - [ ] Lança-Laser: feixe estreito e penetrante.
-  - [ ] Bomba de Íons: carga e área de explosão.
-  - [ ] Enxame de Drones: os drones aliados e seus tiros.
-  - [ ] Arco Voltaico: raio que salta entre inimigos.
-  - [ ] Canhão de Fragmentos: tiro em leque.
-  - [ ] Anel de Contenção: círculo de laser ao redor da nave.
-- [ ] Projéteis inimigos básicos em pelo menos três silhuetas ou cores.
-- [ ] Projéteis rápidos, lentos, em leque, anéis, espirais e direcionados usados pelos bosses.
-- [ ] Arcos elétricos da Rainha das Marés.
-- [ ] Avisos de ataque na arena: linha, círculo, cone ou faixa, conforme os padrões implementados.
-- [ ] Impactos, explosões pequenas e explosão de cada boss.
+Na revisão atual, a abertura e o retorno usam o mesmo Sol animado do menu. Os arquivos a seguir já estão integrados e só precisam ser exportados novamente se forem retocados.
 
-### Powerups e armas
-Desenhar ícones quadrados simples e legíveis em tamanho pequeno.
-- [ ] Powerup Dano.
-- [ ] Powerup Cadência.
-- [ ] Powerup Velocidade.
-- [ ] Powerup Escudo Reforçado.
-- [ ] Powerup Recarga Rápida.
-- [ ] Powerup Vida Extra.
-- [ ] Ícone da arma básica.
-- [ ] Ícone do Lança-Laser.
-- [ ] Ícone da Bomba de Íons.
-- [ ] Ícone do Enxame de Drones.
-- [ ] Ícone do Arco Voltaico.
-- [ ] Ícone do Canhão de Fragmentos.
-- [ ] Ícone do Anel de Contenção.
-- [ ] Ícone ou selo de "melhorar arma atual" e indicador de nível da arma.
-
-### Ultimates
-- [ ] Ícone de escolha do Pulso Solar.
-- [ ] Ícone de escolha do Raio Solar.
-- [ ] Ícone de escolha do Escudo Solar.
-- [ ] Efeito circular do pulso e dissipação de projéteis.
-- [ ] Efeito de ativação e aparência do escudo da ultimate.
-- [ ] Indicador de recarga e estado pronto da ultimate na HUD.
-
-### Interface
-- [ ] Logo/título Apagão Solar.
-- [ ] Acabamento visual dos botões novos de tutorial, voltar, continuar e reiniciar, incluindo foco e toque visual ao pressionar.
-- [ ] HUD: 3 vidas, cargas de escudo e recarga, arma equipada, estágio e chefe.
-- [ ] Indicador legível de powerup escolhido e ícones das melhorias acumuladas.
-- [ ] Três cartões de opção de powerup, incluindo estado normal e selecionado.
-- [ ] Tela de recompensa pós-boss: cartão de melhorar arma e dois cartões de arma nova.
-- [ ] Aviso de boss e indicador de fase/vida do boss.
-- [ ] Telas de pausa, derrota e resultado/vitória.
-- [ ] Elementos gráficos para controles e dicas de esquiva.
-
-## Prioridade 2 — acabamento narrativo e feedback
-- [ ] Retrato de Elias para diálogos, briefing ou tela de resultado.
-- [ ] Ilustrações de briefing para os três estágios.
-- [ ] Ilustração do retorno ao Sistema Solar e das colônias reacendendo, para o final da `safe`.
-- [ ] Retratos/ícones dos três bosses para avisos.
-- [ ] Retratos ou emblemas da Malha Hélio e das colônias.
-- [ ] Partículas de plasma, faíscas, rastros, distorção térmica e brilho do núcleo.
-- [ ] Animações de disparo, recarga, troca de arma e escudo quebrando.
-- [ ] Elementos de fundo em parallax para dar profundidade sem reduzir a leitura dos projéteis.
-
-## Abertura animada
-
-- [ ] Quadro da humanidade espalhada pelas estrelas.
-- [ ] Quadro da Malha Hélio e seus coletores ao redor do Sol.
-- [ ] Quadro do Apagão Solar e das colônias escurecendo.
-- [ ] Quadro do briefing de Elias e do núcleo de ignição.
-- [ ] Quadro da partida da nave para Alfa Centauri.
-
-A versão integrada gera estrelas, Sol e transições por código. As ilustrações podem substituir os quadros provisórios ao longo da sequência.
-
-## Capítulo da cidade na `tempo`
-
-- [ ] Ilustração da tentativa de extração em Alfa Centauri.
-- [ ] Efeito de ressonância e transição para a Terra no presente.
-- [ ] Mapa final da cidade com quarteirões, ruas, rede elétrica e pontos de serviço.
-- [ ] Hospital e seus estados ativo, parcial e sem cobertura.
-- [ ] Sistema de abastecimento de água e seus três estados.
-- [ ] Central de comunicações e seus três estados.
-- [ ] Ícones das medidas de emergência: gerador a diesel, bomba manual e reservatório, rádio com bateria, proteção de transformadores, gerador solar móvel, equipe comunitária e reserva de combustível.
-- [ ] Ícones dos investimentos: microrrede solar, eficiência, reparo e reaproveitamento, armazenamento comunitário, rede inteligente, microrrede eólica e expansão extrativa.
-- [ ] Efeitos de tempestade geomagnética, queda e restauração da rede no mapa.
-- [ ] Acabamento dos cartões de medidas, selos de estado dos serviços e indicador de pressão extrativa.
-- [ ] Acabamento das telas de resultado do apagão e da comparação entre tentativas.
-
-## Prioridade 3 — polimento opcional
-- [ ] Variações visuais de inimigos e recolorações por estágio.
-- [ ] Arte para upgrades raros ou combinações especiais, se forem implementadas.
-- [ ] Molduras e transições animadas para menus e recompensas.
-- [ ] Efeitos de tela para mudanças de fase do chefe, usados com moderação.
-- [ ] Créditos e agradecimentos em uma tela final.
-
-## Especificações a decidir ao produzir a arte
-- Confirmar resolução interna, tamanho de sprite, proporção da arena e estilo (pixel art, vetorial ou pintado) antes de exportar o conjunto.
-- Entregar imagens com fundo transparente para personagens, inimigos, projéteis, pickups e interface; fundos de estágio podem ser opacos ou em camadas.
-- Nomear arquivos de modo descritivo e consistente, sem depender de nomes temporários de placeholder.
-- Priorizar contraste e leitura em movimento: a arte de projéteis precisa continuar clara sobre os três fundos.
+- `assets/art/ui/main_menu/` tem o fundo, as faixas de Dyson e as duas animações. O Sol usa `planet_lava_sheet.png`, com 64 quadros de 160 × 160 px em grade 8 × 8. Alfa Centauri usa `planet_star_sheet.png`, com 66 quadros de 64 × 64 px em grade 8 × 9.
+- `assets/art/player/elias_ship.png` e `assets/art/enemies/maintenance_drone.png` são a nave de Elias e o Drone de Manutenção.
+- `assets/art/projectiles/` tem o tiro básico `basic_shot_sheet.png`, com seis quadros de 7 × 17 px, e o feixe `solar_beam.png`, de 8 × 64 px.
+- `assets/art/stages/planet_1_sheet.png` até `planet_4_sheet.png` são os quatro planetas de cenário. Cada folha tem quadros de 96 × 96 px em grade 10 × 6.
+- `assets/art/ui/interface/` tem as seis partes da moldura. `assets/tiles/` tem os 21 tiles das três arenas em 64 × 64 px.

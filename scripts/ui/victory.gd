@@ -54,7 +54,7 @@ func _style_button(button: Button, primary: bool) -> void:
 	var normal_bg := Color(0.16, 0.12, 0.045, 0.96) if primary else Color(0.045, 0.07, 0.105, 0.96)
 	var normal_border := COLOR_ACCENT if primary else COLOR_BORDER
 	var normal_text := Color(1.0, 0.9, 0.68, 1.0) if primary else COLOR_TEXT
-	button.add_theme_font_size_override("font_size", 21)
+	button.add_theme_font_size_override("font_size", 14)
 	button.add_theme_color_override("font_color", normal_text)
 	button.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.84, 1.0))
 	button.add_theme_color_override("font_pressed_color", Color(0.94, 0.82, 0.62, 1.0))

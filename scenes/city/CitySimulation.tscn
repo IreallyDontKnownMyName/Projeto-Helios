@@ -10,10 +10,6 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.32, 0.72, 0.76, 0.42)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 bg_color = Color(0.03, 0.065, 0.085, 0.94)
@@ -22,10 +18,6 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.25, 0.56, 0.62, 0.38)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_result"]
 bg_color = Color(0.025, 0.055, 0.075, 0.99)
@@ -34,10 +26,6 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.95, 0.72, 0.32, 0.8)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 shadow_color = Color(0, 0, 0, 0.65)
 shadow_size = 22
 
@@ -94,26 +82,15 @@ theme_override_constants/separation = 20
 
 [node name="TitleBox" type="VBoxContainer" parent="Header/HeaderMargin/HeaderBox"]
 layout_mode = 2
+alignment = 1
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
-
-[node name="Overline" type="Label" parent="Header/HeaderMargin/HeaderBox/TitleBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.42, 0.84, 0.87, 1)
-theme_override_font_sizes/font_size = 12
-text = "TERRA · PRESENTE"
 
 [node name="Title" type="Label" parent="Header/HeaderMargin/HeaderBox/TitleBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.93, 0.97, 0.98, 1)
-theme_override_font_sizes/font_size = 26
-text = "Conselho de Resiliência"
-
-[node name="Subtitle" type="Label" parent="Header/HeaderMargin/HeaderBox/TitleBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.72, 0.78, 1)
-theme_override_font_sizes/font_size = 13
-text = "A semente ficou em Alfa Centauri. A rede elétrica da Terra ainda corre risco."
+theme_override_font_sizes/font_size = 17
+text = "Proteja a cidade"
 
 [node name="Spacer" type="Control" parent="Header/HeaderMargin/HeaderBox"]
 layout_mode = 2
@@ -122,7 +99,7 @@ size_flags_horizontal = 3
 [node name="RoundChip" type="Label" parent="Header/HeaderMargin/HeaderBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.78, 0.42, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 9
 text = "HOJE"
 vertical_alignment = 1
 
@@ -134,14 +111,14 @@ alignment = 1
 [node name="Label" type="Label" parent="Header/HeaderMargin/HeaderBox/BudgetBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.7, 0.77, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 9
 text = "ORÇAMENTO"
 horizontal_alignment = 2
 
 [node name="BudgetValue" type="Label" parent="Header/HeaderMargin/HeaderBox/BudgetBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.76, 0.96, 0.8, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 20
 text = "8"
 horizontal_alignment = 2
 
@@ -158,15 +135,8 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.55, 0.7, 0.77, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 9
 text = "PRESSÃO EXTRATIVA"
-
-[node name="PressureBand" type="Label" parent="Header/HeaderMargin/HeaderBox/PressureBox/Row"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.42, 1)
-theme_override_font_sizes/font_size = 11
-text = "BAIXA"
-horizontal_alignment = 2
 
 [node name="PressureBar" type="ProgressBar" parent="Header/HeaderMargin/HeaderBox/PressureBox"]
 custom_minimum_size = Vector2(230, 14)
@@ -178,7 +148,7 @@ show_percentage = false
 [node name="PressureValue" type="Label" parent="Header/HeaderMargin/HeaderBox/PressureBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.82, 0.68, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 9
 text = "20/100"
 horizontal_alignment = 2
 
@@ -219,14 +189,8 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.86, 0.94, 0.96, 1)
-theme_override_font_sizes/font_size = 17
-text = "CIDADE-PILOTO · MAPA DE SERVIÇOS ESSENCIAIS"
-
-[node name="MapPhase" type="Label" parent="Main/LeftCard/LeftMargin/LeftBox/MapHeader"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.48, 0.82, 0.86, 1)
-theme_override_font_sizes/font_size = 12
-text = "HOJE"
+theme_override_font_sizes/font_size = 11
+text = "COBERTURA PREVISTA"
 
 [node name="CityMap" type="Control" parent="Main/LeftCard/LeftMargin/LeftBox"]
 custom_minimum_size = Vector2(0, 260)
@@ -242,37 +206,24 @@ theme_override_constants/separation = 14
 [node name="ActiveLegend" type="Label" parent="Main/LeftCard/LeftMargin/LeftBox/Legend"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.38, 0.9, 0.65, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 9
 text = "● ATIVO"
 
 [node name="PartialLegend" type="Label" parent="Main/LeftCard/LeftMargin/LeftBox/Legend"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.78, 0.36, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 9
 text = "● PARCIAL"
 
 [node name="DownLegend" type="Label" parent="Main/LeftCard/LeftMargin/LeftBox/Legend"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.42, 0.42, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 9
 text = "● SEM COBERTURA"
 
 [node name="Spacer" type="Control" parent="Main/LeftCard/LeftMargin/LeftBox/Legend"]
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="InstallLegend" type="Label" parent="Main/LeftCard/LeftMargin/LeftBox/Legend"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.72, 0.78, 1)
-theme_override_font_sizes/font_size = 11
-text = "ÍCONES = MEDIDAS INSTALADAS"
-
-[node name="ScienceNote" type="Label" parent="Main/LeftCard/LeftMargin/LeftBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.64, 0.78, 0.82, 1)
-theme_override_font_sizes/font_size = 12
-text = "Tempestades geomagnéticas podem induzir correntes em linhas longas, danificar transformadores e interromper comunicações. A Malha Hélio e a viagem no tempo são a ficção desta história; a resiliência da rede é o desafio real que inspira a simulação."
-autowrap_mode = 3
 
 [node name="RightCard" type="PanelContainer" parent="Main"]
 custom_minimum_size = Vector2(470, 0)
@@ -292,36 +243,18 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 theme_override_constants/separation = 7
 
-[node name="PhaseOverline" type="Label" parent="Main/RightCard/RightMargin/RightBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.42, 1)
-theme_override_font_sizes/font_size = 12
-text = "FASE 1 · HOJE"
-
 [node name="PhaseTitle" type="Label" parent="Main/RightCard/RightMargin/RightBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.93, 0.97, 0.98, 1)
-theme_override_font_sizes/font_size = 23
-text = "Pronto para o apagão?"
+theme_override_font_sizes/font_size = 15
+text = "Medidas de emergência"
 autowrap_mode = 3
 
 [node name="PhaseBody" type="Label" parent="Main/RightCard/RightMargin/RightBox"]
-custom_minimum_size = Vector2(0, 74)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.8, 0.84, 1)
-theme_override_font_sizes/font_size = 13
-text = "Uma tempestade geomagnética se aproxima. Instale medidas de emergência com orçamento limitado e teste a rede antes de avançar no tempo."
-autowrap_mode = 3
-
-[node name="StatusStrip" type="HBoxContainer" parent="Main/RightCard/RightMargin/RightBox"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="BudgetHint" type="Label" parent="Main/RightCard/RightMargin/RightBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.86, 0.72, 1)
-theme_override_font_sizes/font_size = 12
-text = "Orçamento disponível: 8"
+theme_override_font_sizes/font_size = 9
+text = "Prepare o hospital, a água e as comunicações."
 autowrap_mode = 3
 
 [node name="Separator" type="HSeparator" parent="Main/RightCard/RightMargin/RightBox"]
@@ -341,14 +274,7 @@ theme_override_constants/separation = 7
 [node name="ActionButton" type="Button" parent="Main/RightCard/RightMargin/RightBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "Testar apagão de emergência"
-
-[node name="HintLabel" type="Label" parent="Main/RightCard/RightMargin/RightBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.56, 0.68, 0.72, 1)
-theme_override_font_sizes/font_size = 11
-text = "O teste mostra quais serviços continuam ativos. Depois, avance cinco anos para investir em resiliência."
-autowrap_mode = 3
+text = "Testar apagão"
 
 [node name="ResultOverlay" type="Control" parent="."]
 visible = false

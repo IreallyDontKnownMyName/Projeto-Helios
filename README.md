@@ -52,7 +52,7 @@ continua disponível para todas as armas.
 ## Parte 2 — a cidade no presente
 
 Depois do último Legado Solar, selecione **Tentar extrair a semente em Alfa
-Centauri** e depois **Acordar na Terra**. Para testar a simulação diretamente,
+Centauri** e depois **Acordar na Terra**. A introdução explica o retorno ao presente antes de abrir o mapa. Para testar a simulação diretamente,
 abra `scenes/city/CitySimulation.tscn` e pressione **F6**. A cena
 `scenes/city/ExtractionPrompt.tscn` também abre a transição completa com **F6**.
 

@@ -33,13 +33,19 @@ func run_checks() -> void:
 	var hurtbox := boss.get_node("BossHurtbox") as Area2D
 	check(hurtbox.collision_layer == 8, "hurtbox do chefe na camada 4")
 	boss._prepare_attack()
-	boss.warning_kind = 0
+	check(boss.warning_kind == 0, "Guardião começa com anel aberto")
 	boss._fire_warned()
 	check(boss.bullets.size() > 0, "cria padrão de projéteis")
 	check(boss.bullets[0].is_in_group("enemy_projectiles") and boss.bullets[0].collision_layer == 16 and boss.bullets[0].collision_mask == 2, "projétil usa grupo e camadas")
 	boss.clear_projectiles_in_radius(boss.global_position, 100.0)
 	check(boss.bullets.is_empty(), "remove projéteis na área")
-	boss.warning_kind = 1
+	boss._prepare_attack()
+	check(boss.warning_kind == 1, "Guardião alterna para o leque")
+	boss._prepare_attack()
+	check(boss.warning_kind == boss.ATTACK_CROSS, "Guardião anuncia a rajada cruzada")
+	boss._fire_warned()
+	check(boss.bullets.size() == 8, "rajada cruzada dispara oito projéteis")
+	boss._clear_all_projectiles()
 	boss.warning_time = 0.1
 	boss.take_damage(210.0)
 	check(boss.phase == 2, "entra na fase 2")
@@ -308,6 +314,16 @@ func run_checks() -> void:
 		root.add_child(encounter)
 		await process_frame
 		check(encounter.is_in_group("enemies"), path + ": grupo enemies")
+		encounter.player = player
+		encounter._prepare_attack()
+		check(encounter.warning_kind == 2, path + ": abre com um anel")
+		encounter._prepare_attack()
+		var variation: int = encounter.ATTACK_CROSS if path.contains("tide_queen") else 1
+		check(encounter.warning_kind == variation, path + ": alterna o padrão básico")
+		encounter._fire_warned()
+		check(encounter.bullets.size() > 0, path + ": o ataque alternativo dispara")
+		encounter._clear_all_projectiles()
+		encounter.attack_index = 0
 		encounter.take_damage(encounter.max_health * 0.51)
 		check(encounter.phase == 2, path + ": segunda fase")
 		encounter.warning_kind = 2

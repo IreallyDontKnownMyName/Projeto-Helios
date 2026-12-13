@@ -133,31 +133,32 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 14)
 	center.add_child(column)
 
-	_title = _make_label(40, Color(1.0, 0.85, 0.45))
+	_title = _make_label(22, Color(1.0, 0.85, 0.45))
 	column.add_child(_title)
-	_subtitle = _make_label(20, Color(0.8, 0.82, 0.9))
+	_subtitle = _make_label(11, Color(0.8, 0.82, 0.9))
 	column.add_child(_subtitle)
 
 	_row = HBoxContainer.new()
 	_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_row.add_theme_constant_override("separation", 24)
+	_row.add_theme_constant_override("separation", 16)
 	column.add_child(_row)
 
-	_hint = _make_label(18, Color(1, 1, 1, 0.55))
-	_hint.text = "Clique em um cartão ou pressione 1, 2 ou 3"
+	_hint = _make_label(10, Color(1, 1, 1, 0.55))
+	_hint.text = "Clique ou pressione 1, 2 ou 3"
 	column.add_child(_hint)
 
-	_footer = _make_label(16, Color(0.7, 0.85, 1.0, 0.8))
+	_footer = _make_label(9, Color(0.7, 0.85, 1.0, 0.8))
 	column.add_child(_footer)
 
 
 ## Resumo de uma linha da configuração atual, para o rodapé.
 static func loadout_footer(player: Node) -> String:
-	return "Configuração atual — " + "  ·  ".join(RunLoadout.describe(player))
+	return "  ·  ".join(RunLoadout.describe(player))
 
 
 func _make_label(size: int, color: Color) -> Label:
 	var label := Label.new()
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)

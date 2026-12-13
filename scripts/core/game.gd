@@ -12,6 +12,7 @@ const GAME_OVER_SCENE := preload("res://scenes/ui/GameOver.tscn")
 const VICTORY_SCENE := preload("res://scenes/ui/Victory.tscn")
 const ULTIMATE_SCRIPT := preload("res://scripts/bosses/ultimate.gd")
 const EXTRACTION_PROMPT_SCENE := preload("res://scenes/city/ExtractionPrompt.tscn")
+const INTRO := preload("res://scripts/ui/intro.gd")
 const CITY_SCENE := preload("res://scenes/city/CitySimulation.tscn")
 const SOLAR_BEAM_TEXTURE := preload("res://assets/art/projectiles/solar_beam.png")
 const SOLAR_BEAM_WIDTH := 58.0
@@ -217,7 +218,7 @@ func _show_extraction_prompt() -> void:
 	if prompt.has_signal("extraction_requested"):
 		prompt.connect("extraction_requested", Callable(self, "_on_extraction_requested"))
 	if prompt.has_signal("city_requested"):
-		prompt.connect("city_requested", Callable(self, "_enter_city"))
+		prompt.connect("city_requested", Callable(self, "_show_return_intro"))
 	if prompt.has_signal("menu_requested"):
 		prompt.connect("menu_requested", Callable(self, "_go_to_menu"))
 	overlay_root.add_child(prompt)
@@ -230,8 +231,21 @@ func _on_extraction_requested() -> void:
 	AudioManager.play_sfx("boss_warning", -6.0, 0.0)
 
 
-func _enter_city() -> void:
+func _show_return_intro() -> void:
 	if state != "extraction_failed":
+		return
+	state = "return_intro"
+	_clear_overlay()
+	var intro := INTRO.new()
+	intro.cards = INTRO.RETURN
+	intro.finish_label = "ENTRAR NA CIDADE"
+	intro.finished.connect(_enter_city, CONNECT_ONE_SHOT)
+	_overlay = intro
+	overlay_root.add_child(intro)
+
+
+func _enter_city() -> void:
+	if state != "return_intro":
 		return
 	var screen := CITY_SCENE.instantiate() as Control
 	if screen == null:

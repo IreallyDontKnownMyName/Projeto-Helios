@@ -97,11 +97,19 @@ func _draw_body(color: Color) -> void:
 	draw_line(Vector2(-33, 0), Vector2(33, 0), Color.WHITE, 2.0)
 
 func _prepare_attack() -> void:
-	warning_angle = elapsed * 0.5
-	warning_kind = 2
-	warning_time = 1.0
+	if attack_index % 2 == 0:
+		warning_angle = elapsed * 0.5
+		warning_kind = 2
+	else:
+		warning_angle = global_position.angle_to_point(player.global_position)
+		warning_kind = 1
+	warning_time = 0.85
+	attack_index += 1
+
 
 func _fire_warned() -> void:
+	if warning_kind != 2:
+		super._fire_warned()
+		return
 	for i in range(14):
 		_spawn(warning_angle + TAU * float(i) / 14.0, projectile_speed * 0.72)
-

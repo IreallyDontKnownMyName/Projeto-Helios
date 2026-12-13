@@ -1,6 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-<!-- PLACEHOLDER: substituir pela arte final mantendo o mesmo nome de arquivo. -->
-<rect x="6" y="6" width="116" height="116" rx="18" fill="#10131c" stroke="#ff4d80" stroke-width="6"/>
-<g fill="none" stroke="#ff4d80" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 64 H106" stroke-width="12" stroke-opacity="0.35"/><path d="M22 64 H106"/><circle cx="24" cy="64" r="8" fill="#ffffff"/></g>
-<text x="64" y="116" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ff4d80" text-anchor="middle">LASER</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#101521" stroke="#ff916b" d="M2.5 1.5h11v1h1v11h-1v1h-11v-1h-1v-11h1z"/>
+  <path fill="#ff916b" d="M10 3h1v1h-1zM11 3h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1z"/>
 </svg>

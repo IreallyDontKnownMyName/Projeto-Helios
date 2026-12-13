@@ -37,13 +37,13 @@ func _ready() -> void:
 func open() -> void:
 	_state = "prompt"
 	visible = true
-	_overline.text = "CORAÇÃO DA FORNALHA · ÚLTIMO LEGADO"
+	_overline.text = "CORACAO DA FORNALHA"
 	_title.text = "A SEMENTE DE ALFA CENTAURI"
 	_title.add_theme_color_override("font_color", Color(1.0, 0.9, 0.65, 1.0))
-	_body.text = "O Guardião do Periastro caiu. O núcleo de ignição pulsa no berço da estrela de Alfa Centauri, e a Malha Hélio abre uma janela de extração por poucos segundos.\n\nElias pode tentar. A operação é perigosa: a estrela é maior que qualquer sistema humano, e a semente não foi feita para ser arrancada."
-	_note.text = "Ficção científica: a Malha Hélio, a semente de ignição e a viagem no tempo são invenções da história. O risco real que inspira o capítulo é a tempestade geomagnética e a necessidade de redes elétricas resilientes."
-	_hint.text = "Esta escolha encerra a campanha de combate e abre a reconstrução na Terra."
-	_primary_button.text = "Tentar extrair a semente em Alfa Centauri"
+	_body.text = "Com o Guardiao derrotado, Elias tem poucos segundos para tentar extrair a semente."
+	_note.text = "A operacao pode ferir a estrela."
+	_hint.hide()
+	_primary_button.text = "Tentar extrair a semente"
 	_secondary_button.text = "Voltar ao menu"
 	_primary_button.grab_focus()
 
@@ -65,14 +65,12 @@ func _on_primary_pressed() -> void:
 
 func _show_failure() -> void:
 	_state = "failure"
-	_overline.text = "ALFA CENTAURI · A TENTATIVA"
-	_title.text = "A EXTRAÇÃO FALHA"
+	_overline.text = "ALFA CENTAURI"
+	_title.text = "A EXTRACAO FALHOU"
 	_title.add_theme_color_override("font_color", Color(1.0, 0.54, 0.4, 1.0))
-	_body.text = "O campo da nave entra em ressonância com o núcleo. A extração falha e a semente permanece em Alfa Centauri.\n\nPor um instante, a Malha Hélio dobra o sinal e devolve Elias à Terra, nos dias de hoje. Uma tempestade geomagnética ameaça a rede da cidade. A missão agora é preparar os serviços essenciais."
-	_note.text = "A viagem no tempo é ficção. A pergunta que fica é real: como manter hospital, água e comunicações funcionando quando a rede elétrica falha?"
-	_hint.text = "O mapa de construção e gestão começa no presente, com um orçamento de emergência."
+	_body.text = "O nucleo entra em ressonancia com a nave. A semente permanece na estrela."
+	_note.text = "A Malha Helio muda as coordenadas da nave."
 	_primary_button.text = "Acordar na Terra"
-	_secondary_button.text = "Voltar ao menu"
 	_primary_button.grab_focus()
 	AudioManager.stop_music()
 	AudioManager.play_sfx("life_lost", -5.0)

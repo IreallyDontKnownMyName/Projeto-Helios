@@ -42,10 +42,14 @@ func _prepare_attack() -> void:
 		arc_warning = 1.2
 		warning_kind = 4
 		warning_time = 1.2
+	elif phase == 1 and attack_index % 2 == 1:
+		warning_kind = ATTACK_CROSS
+		warning_angle = global_position.angle_to_point(player.global_position)
+		warning_time = 0.85
 	else:
 		warning_kind = 2
 		warning_angle = elapsed * 0.3
-		warning_time = 1.0
+		warning_time = 0.85
 	attack_index += 1
 
 func _fire_warned() -> void:
@@ -54,6 +58,9 @@ func _fire_warned() -> void:
 		arc_hit = false
 		arc_warning = -1.0
 		_try_arc_hit()
+		return
+	if warning_kind == ATTACK_CROSS:
+		super._fire_warned()
 		return
 	_fire_plasma_ring(warning_angle, projectile_speed * 0.62)
 

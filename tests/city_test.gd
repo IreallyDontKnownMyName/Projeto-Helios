@@ -63,6 +63,21 @@ func _test_model() -> void:
 	_check(future["lessons"].size() > 0, "resultado final explica as escolhas")
 	_check(model.get_campaign_lesson().contains("menos"), "lição final conecta resiliência e extração")
 
+	var conservation := CityModelScript.new()
+	conservation.reset()
+	conservation.install("grid_hardening")
+	conservation.install("community_team")
+	var protected := conservation.test_emergency_blackout()
+	_check(protected["active_count"] == 3 and protected["pressure"] == CityModel.START_PRESSURE,
+			"proteção e equipe local cobrem os três serviços com a pressão inicial")
+	conservation.advance_years()
+	conservation.install("reuse")
+	conservation.install("efficiency")
+	conservation.install("smart_grid")
+	var sustained := conservation.test_resilience_blackout()
+	_check(sustained["active_count"] == 3 and sustained["pressure"] == 10,
+			"conservar a rede preserva os serviços e reduz a pressão de 20 para 10")
+
 	var uncovered = CityModelScript.new()
 	uncovered.reset()
 	uncovered.install("hospital_generator")
@@ -182,9 +197,10 @@ func _test_integrated_transition() -> void:
 	if prompt != null:
 		prompt.call("_on_primary_pressed")
 		_check(prompt.call("get_state") == "failure", "extração integrada falha")
-		var city_messages := [0]
-		prompt.connect("city_requested", func() -> void: city_messages[0] += 1)
 		prompt.call("_on_primary_pressed")
+		_check(game.state == "return_intro", "extração abre a introdução do presente")
+		if game.state == "return_intro":
+			game.get_overlay().call("_finish")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_check(game.state == "city", "falha integrada leva ao mapa da cidade")

@@ -329,8 +329,6 @@ func _draw_storm_overlay(view: Vector2, font: Font) -> void:
 		Vector2(view.x * 0.88, view.y * 0.10), Vector2(view.x * 0.80, view.y * 0.30),
 	])
 	draw_polyline(bolt2, Color(0.62, 0.88, 1.0, flash * 0.8), 1.5)
-	_draw_centered(font, "RISCO DE REDE", Vector2(view.x * 0.5, view.y - 10.0), 11,
-		Color(1.0, 0.72, 0.45, 0.72))
 
 
 func _draw_centered(font: Font, text: String, center: Vector2, font_size: int, color: Color) -> void:

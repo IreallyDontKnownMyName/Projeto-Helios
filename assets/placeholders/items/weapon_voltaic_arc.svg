@@ -1,6 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-<!-- PLACEHOLDER: substituir pela arte final mantendo o mesmo nome de arquivo. -->
-<rect x="6" y="6" width="116" height="116" rx="18" fill="#10131c" stroke="#fff259" stroke-width="6"/>
-<g fill="none" stroke="#fff259" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 80 L42 50 L56 72 L72 38 L86 64 L106 34"/><circle cx="42" cy="50" r="5" fill="#fff259"/><circle cx="72" cy="38" r="5" fill="#fff259"/><circle cx="106" cy="34" r="5" fill="#fff259"/></g>
-<text x="64" y="116" font-family="sans-serif" font-size="16" font-weight="bold" fill="#fff259" text-anchor="middle">ARCO</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#101521" stroke="#7ceaff" d="M2.5 1.5h11v1h1v11h-1v1h-11v-1h-1v-11h1z"/>
+  <path fill="#7ceaff" d="M4 3h1v1h-1zM5 3h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1z"/>
 </svg>
