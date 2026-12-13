@@ -15,7 +15,7 @@ const ULTIMATES := {
 	},
 	"shield": {
 		"name": "Escudo Solar",
-		"text": "ESCUDO SOLAR\nProteção extra temporária aplicada ao escudo.",
+		"text": "ESCUDO SOLAR\n+2 cargas de escudo extras por 8 segundos.",
 	},
 }
 

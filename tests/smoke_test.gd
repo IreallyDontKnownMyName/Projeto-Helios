@@ -376,10 +376,10 @@ func _test_solar_beam_visual() -> void:
 	target.global_position = game.player.global_position + Vector2(180.0, 0.0)
 	game.call("_activate_ultimate")
 	_check(is_equal_approx(target.damage_received, 150.0), "Raio Solar atinge o alvo na mira")
-	var beam := game.get_node_or_null("SolarBeam") as Sprite2D
-	_check(beam != null and beam.texture == SolarGame.SOLAR_BEAM_TEXTURE,
+	var beam := game.get_node_or_null("SolarBeam") as Node2D
+	_check(beam != null and beam.get("BEAM_TEXTURE") == SolarGame.SOLAR_BEAM_TEXTURE,
 			"Raio Solar exibe a textura fornecida")
-	await get_tree().create_timer(0.35).timeout
+	await get_tree().create_timer(0.8).timeout
 	_check(not is_instance_valid(beam), "efeito do Raio Solar é removido depois da animação")
 	target.queue_free()
 	game.queue_free()

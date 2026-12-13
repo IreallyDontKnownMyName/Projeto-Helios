@@ -50,6 +50,7 @@ func _ready() -> void:
 	await _test_pause_during_choice()
 	await _test_stage_transition_keeps_loadout()
 	await _test_moving_obstacles()
+	await _test_ultimate_visuals_and_shield()
 	_report()
 
 
@@ -285,6 +286,47 @@ func _test_moving_obstacles() -> void:
 	var shot_ref: WeakRef = weakref(shot)
 	await _seconds(0.5)
 	_check(shot_ref.get_ref() == null, "obstáculo bloqueia projétil do jogador")
+
+
+# --- Ultimates: efeitos e Escudo Solar temporário -------------------------------
+
+func _test_ultimate_visuals_and_shield() -> void:
+	_stop_current_stage()
+	for enemy in get_tree().get_nodes_in_group("obstacles"):
+		enemy.process_mode = Node.PROCESS_MODE_DISABLED
+	player.global_position = Vector2(640.0, 600.0)
+
+	game.call("_show_solar_pulse", player.global_position)
+	game.call("_show_solar_beam", player.global_position, Vector2.UP)
+	await _frames(2)
+	_check(game.get_node_or_null("SolarPulse") != null, "Pulso Solar mostra o efeito na tela")
+	_check(game.get_node_or_null("SolarBeam") != null, "Raio Solar mostra o feixe na tela")
+	await _seconds(0.8)
+	_check(game.get_node_or_null("SolarPulse") == null, "efeito do Pulso some sozinho")
+	_check(game.get_node_or_null("SolarBeam") == null, "efeito do Raio some sozinho")
+
+	var maximum: int = player.get_shield_max()
+	player.shield = maximum
+	player.set("_invulnerable", 0.0)
+	player.grant_ultimate_shield(40.0)
+	_check(player.get_shield() == maximum + 2, "Escudo Solar dá 2 cargas extras")
+	await _seconds(4.0)
+	_check(player.get_shield() == maximum + 2, "cargas extras ainda valem aos 4 s")
+	await _seconds(4.3)
+	_check(player.get_shield() == maximum, "cargas extras somem depois de 8 s")
+
+	player.grant_ultimate_shield(40.0)
+	player.set("_invulnerable", 0.0)
+	player.take_damage(1)
+	_check(player.get_shield() == maximum + 1, "dano gasta primeiro uma carga extra")
+	await _seconds(8.3)
+	_check(player.get_shield() == maximum, "ao expirar some só a carga extra que sobrou")
+
+	player.grant_ultimate_shield(40.0)
+	player.grant_ultimate_shield(40.0)
+	_check(player.get_shield() == maximum + 2, "Escudo Solar não acumula entre ativações")
+	await _seconds(8.3)
+	_check(player.get_shield() == maximum, "segunda ativação também expira")
 
 
 # --- Apoio --------------------------------------------------------------------------

@@ -85,8 +85,8 @@ custom_minimum_size = Vector2(340, 160)
 layout_mode = 2
 text = "3  ESCUDO SOLAR
 
-Proteção extra temporária
-aplicada ao escudo."
++2 cargas de escudo extras
+por 8 segundos."
 
 [node name="Hint" type="Label" parent="Center/Content"]
 layout_mode = 2
