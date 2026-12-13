@@ -103,6 +103,20 @@ func run_checks() -> void:
 	demo._unhandled_input(key)
 	await process_frame
 	check(not demo.choosing and demo.boss.is_processing(), "demo inicia após escolha")
+	var initial_position: Vector2 = demo.pilot.position
+	key.keycode = KEY_SPACE
+	demo._unhandled_input(key)
+	check(demo.pilot.dash_remaining > 0.0 and demo.invulnerability > 0.0, "esquiva com Espaço concede invulnerabilidade")
+	var before_dash_health: float = demo.player_health
+	demo.hurt(10.0)
+	check(demo.player_health == before_dash_health, "esquiva impede dano")
+	demo.pilot._process(0.08)
+	check(demo.pilot.position.distance_to(initial_position) > 40.0, "esquiva move o piloto")
+	check(not demo.pilot.try_dash(), "esquiva aguarda recarga")
+	demo.pilot._process(2.0)
+	check(demo.pilot.dash_remaining == 0.0 and demo.pilot.try_dash(), "esquiva termina e recarrega")
+	demo.pilot.dash_remaining = 0.0
+	demo.invulnerability = 0.0
 	demo._on_shield(40.0)
 	check(demo.player_shield == 40.0 and demo.shield_time == 8.0, "demo ativa escudo temporário")
 	demo._process(8.1)

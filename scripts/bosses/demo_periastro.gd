@@ -123,6 +123,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif not ended and event.keycode == KEY_Q:
 		var targets: Array[Node] = get_tree().get_nodes_in_group("enemies")
 		ultimate.activate(pilot.global_position, pilot.global_position.direction_to(get_global_mouse_position()), targets)
+	elif not ended and event.keycode == KEY_SPACE:
+		pilot.try_dash()
 
 func hurt(amount: float) -> void:
 	if ended or invulnerability > 0.0:
@@ -218,8 +220,9 @@ func _draw() -> void:
 			&"shield": draw_arc(effect_origin, 35.0, 0.0, TAU, 32, Color.CYAN, 6.0)
 	if shot_flash > 0.0:
 		draw_line(shot_from, shot_to, Color.CYAN, 2.0)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | botão esquerdo: disparar | R: reiniciar após fim", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | clique: atirar | Espaço: esquiva | R: reiniciar", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d  Escudo: %d (%.1fs)  Chefe: %d/%d  Fase: %d  Ultimate: %s (%.1fs) — Q" % [player_health, player_shield, shield_time, boss_health, boss_max, phase, ultimate.selected, ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 85), "Esquiva: pronta" if pilot.dash_cooldown <= 0.0 else "Esquiva: %.1fs" % pilot.dash_cooldown, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if choosing:
 		draw_string(ThemeDB.fallback_font, Vector2(100, 330), "Escolha sua ultimate: 1 Pulso | 2 Raio Solar | 3 Escudo", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
@@ -229,7 +232,14 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(350, 360), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 
 class DemoPilot extends Area2D:
+	const DASH_DURATION := 0.16
+	const DASH_COOLDOWN := 1.4
+	const DASH_SPEED := 700.0
 	var demo
+	var last_direction := Vector2.UP
+	var dash_direction := Vector2.UP
+	var dash_remaining := 0.0
+	var dash_cooldown := 0.0
 	func _ready() -> void:
 		name = "DemoPilot"
 		collision_layer = 1 << 1
@@ -242,14 +252,35 @@ class DemoPilot extends Area2D:
 	func _process(delta: float) -> void:
 		if demo.ended or demo.choosing:
 			return
+		dash_cooldown = maxf(0.0, dash_cooldown - delta)
 		var move := Vector2(
 			float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
 			float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
 		).normalized()
-		position += move * 260.0 * delta
+		if move != Vector2.ZERO and dash_remaining <= 0.0:
+			last_direction = move
+		if dash_remaining > 0.0:
+			var dash_step := minf(delta, dash_remaining)
+			position += dash_direction * DASH_SPEED * dash_step
+			dash_remaining = maxf(0.0, dash_remaining - delta)
+			position += move * 260.0 * (delta - dash_step)
+		else:
+			position += move * 260.0 * delta
 		position.x = clampf(position.x, 16.0, 1264.0)
 		position.y = clampf(position.y, 75.0, 704.0)
 		queue_redraw()
+	func try_dash() -> bool:
+		if demo.ended or demo.choosing or dash_cooldown > 0.0:
+			return false
+		var move := Vector2(
+			float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
+			float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
+		).normalized()
+		dash_direction = move if move != Vector2.ZERO else last_direction
+		dash_remaining = DASH_DURATION
+		dash_cooldown = DASH_COOLDOWN
+		demo.invulnerability = maxf(demo.invulnerability, DASH_DURATION)
+		return true
 	func take_damage(amount: float) -> void:
 		demo.hurt(amount * 10.0)
 	func _draw() -> void:
