@@ -65,6 +65,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_start_pressed() -> void:
 	AudioManager.play_sfx("ui_click", -8.0)
+	var intro := Control.new()
+	intro.set_script(load("res://scripts/ui/intro.gd"))
+	intro.connect("finished", Callable(self, "_on_intro_finished"))
+	add_child(intro)
+
+
+func _on_intro_finished() -> void:
 	get_tree().change_scene_to_file(GAME_PATH)
 
 
