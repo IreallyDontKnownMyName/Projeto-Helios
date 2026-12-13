@@ -11,6 +11,8 @@ const STAGE_CLEAR_SCENE := preload("res://scenes/ui/StageClear.tscn")
 const GAME_OVER_SCENE := preload("res://scenes/ui/GameOver.tscn")
 const VICTORY_SCENE := preload("res://scenes/ui/Victory.tscn")
 const ULTIMATE_SCRIPT := preload("res://scripts/bosses/ultimate.gd")
+const SOLAR_BEAM_TEXTURE := preload("res://assets/art/projectiles/solar_beam.png")
+const SOLAR_BEAM_WIDTH := 58.0
 
 const MAIN_MENU_PATH := "res://scenes/ui/MainMenu.tscn"
 const ULTIMATE_SELECT_PATH := "res://scenes/ui/UltimateSelect.tscn"
@@ -295,10 +297,28 @@ func _on_ultimate_shield_requested(amount: float) -> void:
 	player.grant_ultimate_shield(amount)
 
 
-func _on_ultimate_activated(id: StringName, _origin: Vector2, _direction: Vector2) -> void:
+func _on_ultimate_activated(id: StringName, origin: Vector2, direction: Vector2) -> void:
 	var name := String(ULTIMATE_NAMES.get(id, "Ultimate"))
 	hud.call("show_banner", name + "!", 1.4)
 	AudioManager.play_sfx("ultimate", -3.0, 0.0)
+	if id == &"beam":
+		_show_solar_beam(origin, direction)
+
+
+func _show_solar_beam(origin: Vector2, direction: Vector2) -> void:
+	var length := get_viewport().get_visible_rect().size.length()
+	var beam := Sprite2D.new()
+	beam.name = "SolarBeam"
+	beam.texture = SOLAR_BEAM_TEXTURE
+	beam.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	beam.z_index = 8
+	beam.scale = Vector2(SOLAR_BEAM_WIDTH, length) / SOLAR_BEAM_TEXTURE.get_size()
+	beam.rotation = direction.angle() - PI * 0.5
+	add_child(beam)
+	beam.global_position = origin + direction * length * 0.5
+	var fade := beam.create_tween()
+	fade.tween_property(beam, "modulate:a", 0.0, 0.28)
+	fade.tween_callback(beam.queue_free)
 
 
 # --- Pausa e navegação ----------------------------------------------------------

@@ -2,8 +2,8 @@
 
 Shooter roguelike 2D top-down de ficção científica. Elias Varga atravessa três
 estágios, enfrenta os três chefes e recupera a semente de ignição para estabilizar
-o Sol. Esta branch entrega a campanha completa da demo com placeholders, save
-local, áudio procedural e a arte de tela inicial fornecida pela equipe.
+o Sol. A branch `safe` fecha o escopo da Parte 1 para a hackathon. A campanha usa
+save local, áudio procedural, arte fornecida pela equipe e imagens provisórias.
 
 ## Requisitos e execução
 
@@ -91,7 +91,9 @@ scripts/stages/                   ondas, escolhas, chefes e transições
 scripts/ui/                       telas e configurações
 assets/art/ui/main_menu/          arte fornecida para a tela inicial
 assets/art/ui/interface/          moldura dourada fornecida
-assets/art/projectiles/           tiro básico fornecido
+assets/art/player/                nave de Elias fornecida
+assets/art/enemies/               arte fornecida para o Drone de Manutenção
+assets/art/projectiles/           tiro básico e arte da ultimate Raio Solar
 assets/placeholders/items/        ícones provisórios de armas/powerups
 tests/SmokeTest.tscn              teste integrado headless
 docs/                             direção, contratos, arte e áudio
@@ -100,8 +102,8 @@ docs/                             direção, contratos, arte e áudio
 A tela inicial usa a arte fornecida pelo autor; o planeta de lava animado fica
 com o centro exato no canto inferior esquerdo e é envolvido pelas esferas de
 Dyson. A estrela animada pequena fica com o centro no canto superior direito.
-Os arquivos originais permanecem na raiz do repositório e as cópias usadas pelo
-jogo estão em `assets/art/ui/main_menu/`.
+O Raio Solar usa `solar_beam.png`, exportado de `solar_beam.aseprite`. Para
+conferir o efeito, selecione **Raio Solar** antes de iniciar e pressione `Q`.
 
 ## Integração
 
@@ -139,10 +141,11 @@ Também foram executadas as verificações da main:
 "$GODOT" --headless --path . --script res://scripts/bosses/check_restart.gd
 ```
 
-Resultado registrado: importação sem erros, SmokeTest com **198 verificações e 0
-falhas**, laboratório Claude com 3033 verificações e 0 falhas, e verificações de
-chefes/integração com 0 falhas. Também foram feitas capturas manuais da tela
-inicial, opções, HUD, escolha de powerup, recompensa, chefe e pausa.
+O SmokeTest verifica a transição pelos três estágios e o debrief. Ele também
+confere vidas, escudo, recompensas, gravação do legado e o efeito do Raio Solar.
+Em Godot 4.7.2 no macOS, foram **204 verificações e 0 falhas** tanto com janela
+quanto em modo headless. O laboratório Claude exercita armas e powerups
+separadamente.
 
 ### Checklist manual
 
@@ -168,14 +171,12 @@ Não há preset de exportação versionado. No Godot:
    `build/`. O `.gitignore` já ignora `build/`.
 4. Teste o executável fora do editor, incluindo save em `user://`.
 
-## Limitações conhecidas
+## O que falta para a apresentação da Parte 1
 
-- A maior parte da arte de gameplay, dos chefes e dos ícones ainda é placeholder;
-  a tela inicial, a moldura e o tiro básico são arte fornecida.
-- Áudio é procedural provisório; as músicas finais e licenças ainda precisam ser
-  escolhidas e registradas.
-- Balanceamento de armas, bosses e legado ainda precisa de playtest humano.
-- O save é local; não há nuvem, múltiplos perfis ou exportação de preset.
-- Não há suporte a controle/gamepad nem opções gráficas além de tela cheia.
-- O arquivo `docs/DIRECAO_DE_JOGO.md` foi restaurado na main; consulte a seção de
-  alinhamento em `docs/BRANCHES_E_TAREFAS.md` para a decisão sobre legado.
+- Jogar uma partida completa com a arma básica e ajustar a dificuldade, a leitura
+  dos ataques, o volume e a duração dos três estágios.
+- Exportar e abrir o executável na máquina da apresentação. Conferir controles,
+  áudio e persistência do Legado Solar fora do editor.
+- Caso a apresentação exija acabamento final, substituir os placeholders de
+  cenários, chefes, inimigos restantes e ícones, e registrar os créditos da arte
+  e as licenças do áudio. A lista está em `docs/ARTE_PARA_DESENHAR.md`.

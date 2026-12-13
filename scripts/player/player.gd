@@ -2,8 +2,8 @@ class_name Player
 extends CharacterBody2D
 ## Elias: movimento, dash, mira, vidas, escudo e montagem de arma.
 ##
-## O visual é placeholder geométrico. O jogador consome a arma do módulo Claude
-## por meio de equip_weapon() e expõe os atributos lidos pelos powerups.
+## O jogador consome a arma do módulo Claude por meio de equip_weapon()
+## e expõe os atributos lidos pelos powerups.
 
 signal lives_changed(current: int, maximum: int)
 signal life_lost(lives_left: int)
@@ -50,6 +50,7 @@ var _weapon: Node2D = null
 
 @onready var _weapon_mount: Node2D = $WeaponMount
 @onready var _collision: CollisionShape2D = $CollisionShape2D
+@onready var _ship: Sprite2D = $Ship
 
 
 func _ready() -> void:
@@ -106,6 +107,7 @@ func _update_aim() -> void:
 	var to_mouse := get_global_mouse_position() - global_position
 	if to_mouse.length_squared() > 1.0:
 		_aim_direction = to_mouse.normalized()
+		_ship.rotation = _aim_direction.angle() - PI * 0.5
 
 
 func _handle_movement(delta: float) -> void:
@@ -362,29 +364,11 @@ func _shield_max_charges() -> int:
 	return maxi(1, roundi(float(_stats.get(STAT_SHIELD_MAX, base_shield_max))))
 
 
-# --- Placeholder geométrico ----------------------------------------------------
+# --- Efeitos do jogador -------------------------------------------------------
 
 func _draw() -> void:
 	if not _alive:
 		return
-
-	var hull_color := Color("58c8ff")
-	var body_color := Color("0b1a2a")
-
-	draw_circle(Vector2.ZERO, 18.0, Color(0.2, 0.6, 1.0, 0.08))
-	draw_circle(Vector2.ZERO, 15.0, body_color)
-	draw_arc(Vector2.ZERO, 16.0, 0.0, TAU, 40, hull_color, 2.0)
-
-	draw_set_transform(Vector2.ZERO, _aim_direction.angle() + PI * 0.5, Vector2.ONE)
-	var ship := PackedVector2Array([
-		Vector2(0.0, -19.0),
-		Vector2(12.0, 12.0),
-		Vector2(0.0, 7.0),
-		Vector2(-12.0, 12.0),
-	])
-	draw_colored_polygon(ship, hull_color)
-	draw_line(Vector2(0.0, -8.0), Vector2(0.0, -25.0), Color("d9fbff"), 3.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	if shield > 0:
 		var ring_alpha := 0.18 + 0.08 * float(mini(shield, 4))

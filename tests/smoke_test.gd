@@ -48,6 +48,7 @@ func _ready() -> void:
 	await _test_powerups_and_reward()
 	await _test_stage_wave_flow()
 	await _test_ultimate_component()
+	await _test_solar_beam_visual()
 	await _test_game_over()
 	await _test_game_flow()
 	_report()
@@ -353,6 +354,29 @@ func _test_ultimate_component() -> void:
 	shield_ultimate.call("activate", Vector2.ZERO, Vector2.RIGHT, empty_targets)
 	_check(is_equal_approx(requested[0], 40.0), "ultimate de escudo pede proteção ao jogador")
 	shield_ultimate.queue_free()
+	await get_tree().process_frame
+
+
+func _test_solar_beam_visual() -> void:
+	GameState.ultimate_id = &"beam"
+	var game := GAME_SCENE.instantiate() as SolarGame
+	add_child(game)
+	await get_tree().process_frame
+	game.player.set("_aim_direction", Vector2.RIGHT)
+	var target := DummyEnemy.new()
+	target.add_to_group("enemies")
+	add_child(target)
+	target.global_position = game.player.global_position + Vector2(180.0, 0.0)
+	game.call("_activate_ultimate")
+	_check(is_equal_approx(target.damage_received, 150.0), "Raio Solar atinge o alvo na mira")
+	var beam := game.get_node_or_null("SolarBeam") as Sprite2D
+	_check(beam != null and beam.texture == SolarGame.SOLAR_BEAM_TEXTURE,
+			"Raio Solar exibe a textura fornecida")
+	await get_tree().create_timer(0.35).timeout
+	_check(not is_instance_valid(beam), "efeito do Raio Solar é removido depois da animação")
+	target.queue_free()
+	game.queue_free()
+	GameState.ultimate_id = &"pulse"
 	await get_tree().process_frame
 
 

@@ -5,6 +5,7 @@ const SHOT_INTERVAL := 2.4
 const SHOT_SPEED := 200.0
 const BODY_COLOR := Color("5fe6ff")
 const LABEL_COLOR := Color("a9f3ff")
+const DRONE_TEXTURE := preload("res://assets/art/enemies/maintenance_drone.png")
 
 var _shot_timer := 0.0
 var _weave_time := 0.0
@@ -13,6 +14,7 @@ var _visual_angle := 0.0
 
 func _ready() -> void:
 	super._ready()
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_shot_timer = randf_range(0.9, 1.8)
 	_weave_time = randf_range(0.0, TAU)
 
@@ -45,9 +47,7 @@ func _behaviour(delta: float) -> void:
 func _draw() -> void:
 	draw_arc(Vector2.ZERO, 20.0, 0.0, TAU, 28, Color(0.37, 0.90, 1.0, 0.18), 1.0, true)
 	draw_set_transform(Vector2.ZERO, _visual_angle, Vector2.ONE)
-	var hull := PackedVector2Array([Vector2(0, -18), Vector2(15, 13), Vector2(-15, 13)])
-	draw_colored_polygon(hull, Color(0.08, 0.42, 0.52, 0.62))
-	draw_polyline(_closed(hull), BODY_COLOR, 2.0, true)
-	draw_circle(Vector2.ZERO, 4.0, Color("e4fcff"))
+	var sprite_size := DRONE_TEXTURE.get_size()
+	draw_texture(DRONE_TEXTURE, -sprite_size * 0.5)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_centered_label("DRONE", 31.0, LABEL_COLOR)
