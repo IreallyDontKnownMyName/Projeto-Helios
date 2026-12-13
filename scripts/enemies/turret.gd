@@ -48,6 +48,5 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _charge_time > 0.0:
 		var direction := Vector2.from_angle(_aim_angle)
-		draw_line(direction * 22.0, direction * 90.0, Color(1.0, 0.8, 0.25, 0.75), 2.0)
 		draw_circle(direction * 24.0, 4.0, Color(1.0, 0.95, 0.62, 0.9))
 	_draw_centered_label("TORRETA", 35.0, LABEL_COLOR)
