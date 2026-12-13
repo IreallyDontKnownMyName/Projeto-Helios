@@ -107,9 +107,9 @@ Estas tarefas ainda precisam ser verificadas e implementadas. A arena existente 
 
 ### claude — poucas tarefas difíceis: armas e escolhas
 - [ ] Integrar armas e recompensas existentes ao jogador real, com mira, cadência, colisões, troca e preservação de melhorias.
-- [ ] Validar as seis armas, sorteios sem duplicatas, três opções de powerup, vida extra, pausa e reinício.
-- [ ] Ajustar interface e descrições e tornar os gatilhos de escolha reutilizáveis pela campanha.
-- [ ] Testar interações entre armas, chefes e melhorias acumuladas; documentar contrato e limitações.
+- [x] Validar as seis armas, sorteios sem duplicatas, três opções de powerup, vida extra, pausa e reinício.
+- [x] Ajustar interface e descrições e tornar os gatilhos de escolha reutilizáveis pela campanha.
+- [x] Testar interações entre armas, chefes e melhorias acumuladas; documentar contrato e limitações.
 
 ### main — integração estável
 - [ ] Revisar e integrar o trabalho das branches após testes no Godot e resolução de conflitos.
