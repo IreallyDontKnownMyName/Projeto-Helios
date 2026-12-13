@@ -21,6 +21,11 @@ var warning_kind: int = -1
 var bullets: Array[Dictionary] = []
 var dead: bool = false
 var player: Node2D
+var phase_time := 0.0
+var flame_damage_timer := 0.0
+var spiral_timer := 0.0
+var spiral_remaining := 0
+var spiral_angle := 0.0
 
 func clear_projectiles_in_radius(center: Vector2, radius: float) -> void:
 	for i in range(bullets.size() - 1, -1, -1):
@@ -37,9 +42,17 @@ func _ready() -> void:
 	health_changed.emit(health, max_health)
 	phase_changed.emit(phase)
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, source_position: Vector2 = Vector2.INF) -> void:
 	if dead or amount <= 0.0:
 		return
+	# Ataques com origem conhecida podem ser bloqueados por dois painéis orbitais.
+	if phase == 2 and source_position != Vector2.INF:
+		var source_angle := global_position.angle_to_point(source_position)
+		if absf(wrapf(source_angle - elapsed, -PI, PI)) < 0.30 or absf(wrapf(source_angle - elapsed - PI, -PI, PI)) < 0.30:
+			return
+	# Na terceira fase, o núcleo pulsa por 2 segundos em cada ciclo de 8.
+	if phase == 3 and fmod(phase_time, 8.0) < 2.0:
+		amount *= 1.5
 	health = maxf(0.0, health - amount)
 	health_changed.emit(health, max_health)
 	if health <= 0.0:
@@ -56,6 +69,8 @@ func take_damage(amount: float) -> void:
 		next_phase = 2
 	if next_phase != phase:
 		phase = next_phase
+		phase_time = 0.0
+		spiral_remaining = 0
 		attack_timer = maxf(attack_timer, 1.5)
 		phase_changed.emit(phase)
 
@@ -63,9 +78,12 @@ func _process(delta: float) -> void:
 	if dead:
 		return
 	elapsed += delta
+	phase_time += delta
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group("player") as Node2D
 	_update_bullets(delta)
+	if phase == 3:
+		_update_final_phase(delta)
 	if warning_kind >= 0:
 		warning_time -= delta
 		if warning_time <= 0.0:
@@ -80,7 +98,7 @@ func _process(delta: float) -> void:
 
 func _prepare_attack() -> void:
 	warning_angle = global_position.angle_to_point(player.global_position)
-	warning_kind = attack_index % (phase + 1)
+	warning_kind = 3 if phase == 3 else attack_index % (phase + 1)
 	attack_index += 1
 	warning_time = 0.9
 	if warning_kind == 1:
@@ -104,9 +122,31 @@ func _fire_warned() -> void:
 			for i in range(10):
 				_spawn(TAU * float(i) / 10.0 + elapsed * 0.3, projectile_speed * 0.85)
 		3:
-			# Rajada estreita com aviso de linha.
-			for i in range(3):
-				_spawn(warning_angle + (float(i) - 1.0) * 0.08, projectile_speed * 1.35)
+			# Dois braços abertos, espaçados e emitidos ao longo do tempo.
+			spiral_angle = warning_angle
+			spiral_remaining = 18
+			spiral_timer = 0.0
+
+func _safe_arena() -> Rect2:
+	# Três segundos de aviso; depois encolhe gradualmente e para em 60%.
+	var progress := clampf((phase_time - 3.0) / 40.0, 0.0, 1.0)
+	var inset := arena_rect.size * (0.2 * progress)
+	return Rect2(arena_rect.position + inset, arena_rect.size - inset * 2.0)
+
+func _update_final_phase(delta: float) -> void:
+	if spiral_remaining > 0:
+		spiral_timer -= delta
+		if spiral_timer <= 0.0:
+			_spawn(spiral_angle, projectile_speed * 0.8)
+			_spawn(spiral_angle + PI, projectile_speed * 0.8)
+			spiral_angle += 0.18
+			spiral_remaining -= 1
+			spiral_timer += 0.12
+	flame_damage_timer -= delta
+	if phase_time >= 3.0 and is_instance_valid(player) and not _safe_arena().has_point(player.global_position) and flame_damage_timer <= 0.0:
+		if player.has_method("take_damage"):
+			player.call("take_damage", projectile_damage)
+		flame_damage_timer = 1.0
 
 func _spawn(angle: float, speed: float) -> void:
 	bullets.append({"position": global_position + Vector2.from_angle(angle) * 42.0,
@@ -129,6 +169,21 @@ func _update_bullets(delta: float) -> void:
 func _draw() -> void:
 	var colors := [Color(0.9, 0.55, 0.12), Color(0.95, 0.27, 0.12), Color(0.85, 0.12, 0.35)]
 	draw_circle(Vector2.ZERO, 38.0, colors[phase - 1])
+	if phase == 2:
+		for offset in [0.0, PI]:
+			draw_arc(Vector2.ZERO, 62.0, elapsed + offset - 0.30, elapsed + offset + 0.30, 12, Color.CYAN, 9.0)
+	if phase == 3:
+		var safe := _safe_arena()
+		var flame := Color(1.0, 0.18, 0.03, 0.24)
+		draw_rect(Rect2(to_local(arena_rect.position), Vector2(arena_rect.size.x, safe.position.y - arena_rect.position.y)), flame)
+		draw_rect(Rect2(to_local(Vector2(arena_rect.position.x, safe.end.y)), Vector2(arena_rect.size.x, arena_rect.end.y - safe.end.y)), flame)
+		draw_rect(Rect2(to_local(Vector2(arena_rect.position.x, safe.position.y)), Vector2(safe.position.x - arena_rect.position.x, safe.size.y)), flame)
+		draw_rect(Rect2(to_local(Vector2(safe.end.x, safe.position.y)), Vector2(arena_rect.end.x - safe.end.x, safe.size.y)), flame)
+		draw_rect(Rect2(to_local(safe.position), safe.size), Color(1.0, 0.25, 0.05, 0.8), false, 5.0)
+		if phase_time < 3.0:
+			draw_rect(Rect2(to_local(arena_rect.position + arena_rect.size * 0.2), arena_rect.size * 0.6), Color(1.0, 0.65, 0.1, 0.7), false, 3.0)
+		if fmod(phase_time, 8.0) < 2.0:
+			draw_arc(Vector2.ZERO, 52.0, 0.0, TAU, 32, Color.WHITE, 5.0)
 	draw_arc(Vector2.ZERO, 45.0, 0.0, TAU, 40, Color.WHITE, 3.0)
 	for i in range(phase):
 		draw_circle(Vector2.from_angle(elapsed + i * TAU / phase) * 24.0, 5.0, Color.WHITE)
@@ -142,7 +197,7 @@ func _draw() -> void:
 			draw_line(Vector2.ZERO, direction.rotated(-0.5) * 700.0, Color(1.0, 0.8, 0.2, 0.7), 3.0)
 			draw_line(Vector2.ZERO, direction.rotated(0.5) * 700.0, Color(1.0, 0.8, 0.2, 0.7), 3.0)
 		elif warning_kind == 3:
-			draw_line(Vector2.ZERO, direction * 900.0, Color(1.0, 0.3, 0.3, 0.7), 5.0)
+			draw_arc(Vector2.ZERO, 75.0, 0.0, TAU, 40, Color(1.0, 0.3, 0.3, 0.7), 4.0)
 		else:
 			draw_arc(Vector2.ZERO, 60.0, 0.0, TAU, 40, Color(1.0, 0.8, 0.2), 3.0)
 
