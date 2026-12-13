@@ -1,6 +1,7 @@
 extends Control
 ## Tela inicial baseada na arte fornecida pelo autor.
 
+const INTRO := preload("res://scripts/ui/intro.gd")
 const GAME_PATH := "res://scenes/ui/UltimateSelect.tscn"
 const LAVA_FRAMES := 64
 const STAR_FRAMES := 66
@@ -64,10 +65,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_start_pressed() -> void:
+	if _start_button.disabled:
+		return
 	AudioManager.play_sfx("ui_click", -8.0)
-	var intro := Control.new()
-	intro.set_script(load("res://scripts/ui/intro.gd"))
-	intro.connect("finished", Callable(self, "_on_intro_finished"))
+	for child in get_children():
+		if child is Button:
+			child.disabled = true
+	var intro := INTRO.new()
+	intro.finished.connect(_on_intro_finished, CONNECT_ONE_SHOT)
 	add_child(intro)
 
 

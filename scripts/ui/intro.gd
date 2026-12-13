@@ -64,6 +64,7 @@ func _ready() -> void:
 	skip.add_theme_stylebox_override("focus", hover)
 	skip.pressed.connect(_finish)
 	add_child(skip)
+	skip.grab_focus()
 	_update_card()
 
 func _process(delta: float) -> void:
