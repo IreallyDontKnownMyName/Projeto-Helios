@@ -20,6 +20,8 @@ const ENEMY_SCENES := {
 	"medusa": preload("res://scenes/enemies/Medusa.tscn"),
 	"swarm": preload("res://scenes/enemies/Swarm.tscn"),
 }
+const StageTilesScript := preload("res://scripts/stages/stage_tiles.gd")
+const StageObstaclesScript := preload("res://scripts/stages/stage_obstacles.gd")
 const POWERUP_CHOICE_SCENE := preload("res://scenes/powerups/powerup_choice.tscn")
 const WEAPON_REWARD_SCENE := preload("res://scenes/weapons/weapon_reward.tscn")
 const LEGACY_CHOICE_SCENE := preload("res://scenes/ui/LegacyChoice.tscn")
@@ -107,7 +109,25 @@ func _ready() -> void:
 	stage_name = String(_data.get("name", "Estágio"))
 	_rng.seed = 7919 + stage_index * 131
 	_generate_backdrop()
+	_add_tile_walls()
 	queue_redraw()
+
+
+## Paredes de tiles e obstáculos móveis em volta e dentro da arena.
+func _add_tile_walls() -> void:
+	var walls := StageTilesScript.new()
+	walls.name = "TileWalls"
+	walls.stage_index = stage_index
+	add_child(walls)
+	# Primeiro filho: fica acima do fundo e abaixo dos inimigos e do chefe.
+	move_child(walls, 0)
+	# Obstáculos móveis com colisão (scripts/stages/stage_obstacles.gd).
+	var obstacles := StageObstaclesScript.new()
+	obstacles.name = "Obstacles"
+	obstacles.stage_index = stage_index
+	obstacles.boss_root = get_node_or_null("BossRoot")
+	add_child(obstacles)
+	move_child(obstacles, 1)
 
 
 func start_stage(player: Node2D) -> void:
