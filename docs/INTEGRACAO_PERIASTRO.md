@@ -11,7 +11,7 @@ As fases mudam em 2/3 e 1/3 da vida. Na fase 2, dois painéis giratórios bloque
 
 ## Chefes dos estágios 1 e 2
 
-Instancie scenes/bosses/collector.tscn ou scenes/bosses/tide_queen.tscn. Ambos usam os mesmos sinais, jogador, dano, arena e regras de remoção do Guardião. O Coletor muda de fase em metade da vida e usa painéis giratórios; a Rainha muda de fase em metade da vida e alterna anéis e um arco elétrico anunciado por uma linha amarela.
+Instancie scenes/bosses/collector.tscn ou scenes/bosses/tide_queen.tscn. Ambos usam os mesmos sinais, jogador, dano, arena e regras de remoção do Guardião. O Coletor muda de fase em metade da vida e usa painéis giratórios; a Rainha muda de fase em metade da vida e alterna anéis e um arco elétrico anunciado por uma linha amarela. O arco pode causar dano uma vez ao jogador enquanto permanece visível.
 
 Configure drone_scene no Coletor e swarm_scene na Rainha com a PackedScene de inimigo correspondente. Conecte summon_requested(scene, where) no controlador do estágio e instancie a cena recebida na posição global where; sem essa conexão ou sem cena configurada, a invocação não acontece. A Rainha só pede invocações na segunda fase; por padrão solicita três inimigos separados, configuráveis em swarm_size. O Coletor solicita um drone. A demonstração isolada usa um inimigo geométrico temporário para representar as invocações; o jogo final deve substituí-lo pelas cenas dos inimigos comuns.
 
@@ -25,7 +25,7 @@ O componente scripts/bosses/ultimate.gd é independente do Player. Antes da part
 
 Ao pressionar o botão de ultimate, chame activate(origin_global, direction, targets), passando um Array[Node] contendo todos os inimigos e chefes relevantes. Recebe true se ativou. Alvos precisam ser Node2D e implementar take_damage(amount); o pulso remove projéteis no grupo enemy_projectiles dentro de 300 unidades, inclusive de inimigos comuns. Os projéteis precisam entrar nesse grupo para responder ao pulso.
 
-A recarga padrão é de 18 segundos. O jogador pode escolher antes da primeira ativação; após a primeira ativação a escolha fica travada pelo restante da instância. Crie uma instância nova ao reiniciar a partida. activated(id, origin, direction) permite exibir o efeito; charge_changed(remaining, maximum) atualiza a HUD. A lógica do escudo permanece com o Player para respeitar o contrato da base.
+A recarga padrão é de 18 segundos. O jogador pode escolher antes da primeira ativação; após a primeira ativação a escolha fica travada pelo restante da instância. Crie uma instância nova ao reiniciar a partida. activated(id, origin, direction) permite exibir o efeito; charge_changed(remaining, maximum) atualiza a HUD. A lógica do escudo permanece com o Player para respeitar o contrato da base. Na arena de teste a proteção dura até 8 segundos ou até ser consumida; a implementação do Player deve definir sua proteção temporária na integração.
 
 ## Arena de demonstração
 scenes/bosses/demo_periastro.tscn inclui um piloto temporário. Antes da escolha de ultimate, use 7 para Coletor-Mãe, 8 para Rainha das Marés ou 9 para Guardião. Escolha 1 (pulso), 2 (raio) ou 3 (escudo), mova com WASD ou setas, mire com o mouse, atire com o botão esquerdo e use a ultimate com Q. Após vitória ou derrota, pressione R.

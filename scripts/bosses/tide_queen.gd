@@ -5,6 +5,7 @@ extends "res://scripts/bosses/collector.gd"
 var arc_warning := -1.0
 var arc_y := 0.0
 var arc_active := 0.0
+var arc_hit := false
 
 func _ready() -> void:
 	drone_scene = swarm_scene
@@ -33,6 +34,7 @@ func _on_enter_phase() -> void:
 	super._on_enter_phase()
 	arc_warning = -1.0
 	arc_active = 0.0
+	arc_hit = false
 
 func _prepare_attack() -> void:
 	if phase == 2 and attack_index % 2 == 1 and is_instance_valid(player):
@@ -49,18 +51,27 @@ func _prepare_attack() -> void:
 func _fire_warned() -> void:
 	if warning_kind == 4:
 		arc_active = 0.2
+		arc_hit = false
 		arc_warning = -1.0
-		if is_instance_valid(player) and absf(player.global_position.y - arc_y) < 22.0 and player.has_method("take_damage"):
-			player.call("take_damage", projectile_damage)
+		_try_arc_hit()
 		return
 	for i in range(20):
 		_spawn(warning_angle + TAU * float(i) / 20.0, projectile_speed * 0.62)
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if not dead and arc_active > 0.0:
+		_try_arc_hit()
 	arc_active = maxf(0.0, arc_active - delta)
 	if not dead:
 		queue_redraw()
+
+func _try_arc_hit() -> void:
+	if arc_hit or not is_instance_valid(player):
+		return
+	if absf(player.global_position.y - arc_y) < 22.0 and player.has_method("take_damage"):
+		arc_hit = true
+		player.call("take_damage", projectile_damage)
 
 func _draw() -> void:
 	super._draw()

@@ -53,6 +53,10 @@ func run_checks() -> void:
 	check(boss.phase == 3, "entra na fase 3")
 	boss.phase_time = 50.0
 	check(is_equal_approx(boss._safe_arena().size.x, boss.arena_rect.size.x * 0.6), "arena para em 60%")
+	boss.warning_kind = 3
+	boss.warning_time = 0.01
+	boss._process(0.02)
+	check(boss.spiral_remaining == 18 and boss.attack_timer >= 2.16, "espiral tem tempo para terminar antes do próximo aviso")
 	boss.phase_time = 3.0
 	var ultimate = load("res://scripts/bosses/ultimate.gd").new()
 	arena.add_child(ultimate)
@@ -99,6 +103,10 @@ func run_checks() -> void:
 	demo._unhandled_input(key)
 	await process_frame
 	check(not demo.choosing and demo.boss.is_processing(), "demo inicia após escolha")
+	demo._on_shield(40.0)
+	check(demo.player_shield == 40.0 and demo.shield_time == 8.0, "demo ativa escudo temporário")
+	demo._process(8.1)
+	check(demo.player_shield == 0.0, "escudo temporário expira")
 	demo.boss.summon_timer = 0.0
 	demo.boss._process(0.1)
 	var demo_minions := get_nodes_in_group("demo_minions")
@@ -141,10 +149,20 @@ func run_checks() -> void:
 		check(summon_count == expected_summons, path + ": solicita quantidade correta de invocações")
 		summon_count = 0
 		if path.contains("tide_queen"):
+			var arc_player := TestPlayer.new()
+			root.add_child(arc_player)
+			arc_player.global_position = Vector2(640, 400)
+			encounter.player = arc_player
 			encounter.warning_kind = 4
 			encounter.arc_y = 500.0
 			encounter._fire_warned()
 			check(encounter.arc_active > 0.0, "arco elétrico é ativado")
+			check(arc_player.hits == 0, "jogador fora do arco não recebe dano")
+			arc_player.global_position.y = 500.0
+			encounter._process(0.05)
+			encounter._process(0.05)
+			check(arc_player.hits == 1, "entrada durante arco ativo causa dano uma vez")
+			arc_player.queue_free()
 		encounter.queue_free()
 	var physics_player := TestPlayer.new()
 	physics_player.add_to_group("player")

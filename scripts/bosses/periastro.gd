@@ -108,7 +108,8 @@ func _process(delta: float) -> void:
 		if warning_time <= 0.0:
 			_fire_warned()
 			warning_kind = -1
-			attack_timer = 1.45 if phase < 3 else 1.05
+			# Uma espiral dura aproximadamente 2,16 s; não sobrepor ciclos.
+			attack_timer = 1.45 if phase < 3 else 2.4
 	else:
 		attack_timer -= delta
 		if attack_timer <= 0.0 and is_instance_valid(player):

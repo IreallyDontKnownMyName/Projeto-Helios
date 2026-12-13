@@ -22,6 +22,7 @@ var phase: int = 1
 var ultimate
 var choosing := true
 var player_shield: float = 0.0
+var shield_time: float = 0.0
 var effect_time: float = 0.0
 var effect_origin := Vector2.ZERO
 var effect_direction := Vector2.UP
@@ -66,6 +67,10 @@ func _process(delta: float) -> void:
 	if ended:
 		return
 	invulnerability = maxf(0.0, invulnerability - delta)
+	if shield_time > 0.0:
+		shield_time = maxf(0.0, shield_time - delta)
+		if shield_time == 0.0:
+			player_shield = 0.0
 	shot_flash = maxf(0.0, shot_flash - delta)
 	effect_time = maxf(0.0, effect_time - delta)
 	shot_timer -= delta
@@ -120,6 +125,8 @@ func hurt(amount: float) -> void:
 		return
 	var absorbed := minf(player_shield, amount)
 	player_shield -= absorbed
+	if player_shield <= 0.0:
+		shield_time = 0.0
 	player_health = maxf(0.0, player_health - (amount - absorbed))
 	invulnerability = 0.5
 	if player_health <= 0.0:
@@ -186,6 +193,7 @@ func _on_summon(scene: PackedScene, where: Vector2) -> void:
 
 func _on_shield(amount: float) -> void:
 	player_shield = minf(80.0, player_shield + amount)
+	shield_time = 8.0
 
 func _on_ultimate(id: StringName, origin: Vector2, direction: Vector2) -> void:
 	effect_kind = id
@@ -203,7 +211,7 @@ func _draw() -> void:
 	if shot_flash > 0.0:
 		draw_line(shot_from, shot_to, Color.CYAN, 2.0)
 	draw_string(ThemeDB.fallback_font, Vector2(20, 30), "WASD/setas: mover | mouse: mirar | botão esquerdo: disparar | R: reiniciar após fim", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
-	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d  Escudo: %d  Chefe: %d/%d  Fase: %d  Ultimate: %s (%.1fs) — Q" % [player_health, player_shield, boss_health, boss_max, phase, ultimate.selected, ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(20, 58), "Vida: %d  Escudo: %d (%.1fs)  Chefe: %d/%d  Fase: %d  Ultimate: %s (%.1fs) — Q" % [player_health, player_shield, shield_time, boss_health, boss_max, phase, ultimate.selected, ultimate.remaining], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if choosing:
 		draw_string(ThemeDB.fallback_font, Vector2(100, 330), "Escolha sua ultimate: 1 Pulso | 2 Raio Solar | 3 Escudo", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		draw_string(ThemeDB.fallback_font, Vector2(100, 370), "Pulso: área e limpa tiros | Raio: dano em linha | Escudo: proteção", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
