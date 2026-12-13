@@ -3,6 +3,7 @@ var failures := 0
 var defeated_count := 0
 var shield_received := 0.0
 var summon_count := 0
+var summon_positions: Array[Vector2] = []
 class TestPlayer extends Area2D:
 	var hits := 0
 	func take_damage(amount: int) -> void:
@@ -145,6 +146,8 @@ func run_checks() -> void:
 	check(demo.player_shield == 0.0, "escudo temporário expira")
 	demo.boss.summon_timer = 0.0
 	demo.boss._process(0.1)
+	check(get_nodes_in_group("demo_minions").is_empty(), "demo avisa antes da invocação")
+	demo.boss._process(1.1)
 	var demo_minions := get_nodes_in_group("demo_minions")
 	check(demo_minions.size() == 1, "demo instancia o drone solicitado")
 	if not demo_minions.is_empty():
@@ -197,13 +200,24 @@ func run_checks() -> void:
 		encounter._fire_warned()
 		check(encounter.bullets.size() > 0, path + ": anel de projéteis")
 		encounter.drone_scene = PackedScene.new()
-		encounter.summon_requested.connect(func(_scene, _where): summon_count += 1)
+		encounter.summon_requested.connect(func(_scene, where): summon_count += 1; summon_positions.append(where))
 		encounter.player = player
+		encounter.arena_rect = Rect2(0, 0, 400, 300)
+		encounter.global_position = Vector2(395, 295)
 		encounter.summon_timer = 0.0
 		encounter._process(0.1)
+		check(summon_count == 0 and encounter.summon_warning > 0.0, path + ": aguarda aviso antes de invocar")
+		encounter._process(1.1)
 		var expected_summons := 3 if path.contains("tide_queen") else 1
 		check(summon_count == expected_summons, path + ": solicita quantidade correta de invocações")
+		var positions_inside := true
+		for where in summon_positions:
+			positions_inside = positions_inside and encounter.arena_rect.has_point(where)
+		check(positions_inside, path + ": invoca dentro dos limites")
+		if expected_summons == 3:
+			check(summon_positions[0].distance_to(summon_positions[1]) >= 45.0 and summon_positions[1].distance_to(summon_positions[2]) >= 45.0, "enxame mantém espaçamento perto da borda")
 		summon_count = 0
+		summon_positions.clear()
 		if path.contains("tide_queen"):
 			var arc_player := TestPlayer.new()
 			root.add_child(arc_player)

@@ -3,7 +3,10 @@ extends "res://scripts/bosses/periastro.gd"
 signal summon_requested(scene: PackedScene, where: Vector2)
 @export var drone_scene: PackedScene
 @export var summon_interval: float = 8.0
+@export var summon_warning_duration: float = 1.0
 var summon_timer := 5.0
+var summon_warning := 0.0
+var summon_points: Array[Vector2] = []
 
 func _ready() -> void:
 	super._ready()
@@ -34,13 +37,50 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if dead or not is_instance_valid(player):
 		return
-	summon_timer -= delta
-	if summon_timer <= 0.0:
-		summon_timer = summon_interval
-		if drone_scene != null and _can_summon():
-			for i in range(_summon_count()):
-				var x_offset := (float(i) - float(_summon_count() - 1) * 0.5) * 46.0
-				summon_requested.emit(drone_scene, global_position + Vector2(x_offset, 70))
+	if summon_warning > 0.0:
+		summon_warning = maxf(0.0, summon_warning - delta)
+		if summon_warning == 0.0:
+			if drone_scene != null and _can_summon():
+				for point in summon_points:
+					summon_requested.emit(drone_scene, point)
+			summon_points.clear()
+			summon_timer = maxf(summon_interval, 0.1)
+	else:
+		summon_timer -= delta
+		if summon_timer <= 0.0 and drone_scene != null and _can_summon():
+			_prepare_summon()
+
+func _prepare_summon() -> void:
+	summon_points.clear()
+	var safe := arena_rect.grow(-24.0)
+	if safe.size.x <= 0.0 or safe.size.y <= 0.0:
+		safe = arena_rect
+	var count := _summon_count()
+	var spacing := minf(46.0, safe.size.x / float(maxi(count - 1, 1)))
+	var half_span := float(count - 1) * spacing * 0.5
+	var center_x := clampf(global_position.x, safe.position.x + half_span, safe.end.x - half_span)
+	for i in range(count):
+		var x_offset := (float(i) - float(count - 1) * 0.5) * spacing
+		var point := Vector2(center_x + x_offset, global_position.y + 70)
+		point.y = clampf(point.y, safe.position.y, safe.end.y)
+		summon_points.append(point)
+	summon_warning = maxf(summon_warning_duration, 0.1)
+	queue_redraw()
+
+func _on_enter_phase() -> void:
+	super._on_enter_phase()
+	summon_warning = 0.0
+	summon_points.clear()
+	summon_timer = maxf(summon_timer, 1.5)
+
+func _draw() -> void:
+	super._draw()
+	if dead or summon_warning <= 0.0:
+		return
+	for point in summon_points:
+		draw_arc(to_local(point), 24.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.2, 0.9), 3.0)
+		draw_line(to_local(point) + Vector2(-8, 0), to_local(point) + Vector2(8, 0), Color.WHITE, 2.0)
+		draw_line(to_local(point) + Vector2(0, -8), to_local(point) + Vector2(0, 8), Color.WHITE, 2.0)
 
 func _has_panels() -> bool:
 	return true
